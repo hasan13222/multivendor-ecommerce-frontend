@@ -62,6 +62,7 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 
 ## Workflow
 - Branch off `main` and open a PR into `main`. Never commit directly to `main`.
+- PR descriptions must follow `.github/pull_request_template.md`: `# Description`, `## Evidence` (screenshots for UI changes, otherwise test output), `# Type of change` with the matching box ticked. `gh pr create --body` skips the template, so fill it in yourself.
 - Use Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, …). Older history is informal, so don't copy its style.
 - Before you report work as done, `npm run lint`, `npm test` and `npm run build` must all pass. Use `/verify`.
 - When you add or change behaviour, add or update tests in `tests/`.

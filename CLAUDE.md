@@ -1,0 +1,64 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, deployed to Vercel. `vercel.json` rewrites every path to `index.html`. The backend is a separate repo.
+
+## Commands
+- `npm run dev`, `npm run build` (`tsc -b && vite build`), `npm run lint`.
+- `lint` runs with `--max-warnings 0`, so ESLint **warnings fail it**, including `no-explicit-any` and `react-refresh/only-export-components`.
+- `tsconfig.app.json` is `strict` with `noUnusedLocals` and `noUnusedParameters`. Unused vars or params break `build`.
+- There is no test framework and no Prettier. Match the formatting of the surrounding file.
+
+## Architecture
+- **Entry point:** `src/main.tsx` sets up the providers in this order: Redux `Provider`, sonner `Toaster`, Stripe `Elements` (key from `VITE_PAYMENT_PK`), then `RouterProvider`.
+- **Routing:** everything is in `src/routes/Routes.tsx`. There is one `createBrowserRouter` with flat children under `/`.
+- **Dashboard routes** are wrapped as `<Guard><DashboardLayout><Page/></DashboardLayout></Guard>`. The guards live in `src/pages/`:
+  - `ProtectedPage` allows any logged-in user.
+  - `VendorProtected` requires `role === "Vendor"`.
+  - `AdminProtected` requires `role === "Admin"`.
+- **Server state** goes through RTK Query only.
+  - The single API is `src/redux/api/baseApi.ts`.
+  - Each feature adds endpoints from `src/redux/features/<domain>/<domain>Api.ts` via `baseApi.injectEndpoints`.
+  - Every cache tag must be declared in `baseApi`'s `tagTypes`.
+- **Client state** uses slices in `src/redux/features/*/<domain>Slice.ts`, registered in `src/redux/store.ts`. Use `useAppDispatch` and `useAppSelector` from `src/redux/hooks.ts`, not the raw hooks.
+- **Auth:**
+  - The JWT lives in `localStorage.token`, and `baseApi` attaches it as a Bearer header.
+  - The role is read with `jwtDecode(token) as CustomJwtPayload` (from the root `types.d.ts`). Roles are `"Customer"`, `"Vendor"` and `"Admin"`.
+  - There is no refresh flow and no global 401 handling.
+- **Cart** is kept both in Redux (`cartSlice`) and in `localStorage.cartItems`. Update both together.
+- **Navigation menus** in `Menu.tsx` and `DashboardLayout.tsx` are driven by `src/constants/menuItems.ts` (`access`: `"public"` or a role).
+- **Image uploads** go straight to the imgbb API with axios. Everything else uses RTK Query.
+
+## Conventions
+- **UI:**
+  - Use antd for complex widgets (Table, Modal, Spin, Card) and Tailwind for layout and styling.
+  - Use the theme colours from `tailwind.config.js` (`primary`, `secondary`, `bgColor`, `accentColor`, `txtColor`), not raw hex values.
+  - Don't add new DaisyUI-only patterns.
+- **Feedback:** show it with `toast` from `sonner`. Show loading state with antd `Spin` and `content` from `components/ui/Loading`.
+- **Forms:** use react-hook-form with inline `register` rules. Each form is a component in `src/components/form/<Name>Form.tsx`. Cast API errors to `CustomError` (`src/types/baseQueryApi.ts`).
+- **File layout:**
+  - Pages go in `src/pages/<feature>/`.
+  - Page-specific parts go in `src/components/page/<Page>/`.
+  - Reusable parts go in `src/components/ui/`.
+- **Naming:**
+  - Components and pages are PascalCase `.tsx` files with a **default export**.
+  - API hooks and slice actions are named exports.
+  - Types use a `T` prefix (`TCartItem`).
+- **Imports:** relative paths only. There is no `@/` alias, so don't add one.
+- **Misspelled names:** existing names like `OrderToRecieve` and the `my-order-to-recieve` route stay as they are. Don't "fix" them piecemeal.
+
+## Workflow
+- Branch off `main` and open a PR into `main`. Never commit directly to `main`.
+- Use Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, …). Older history is informal, so don't copy its style.
+- Before you report work as done, `npm run lint` and `npm run build` must both pass. Use `/verify`.
+
+## Guardrails
+- **Never change the `baseUrl` in `src/redux/api/baseApi.ts`.** The maintainer switches between prod and localhost by hand. Adding to `tagTypes` is fine.
+- **Never hardcode secrets or API keys.** Use `import.meta.env.VITE_*`.
+  - The imgbb key currently hardcoded in `ShopForm.tsx` and `ProductForm.tsx` is known debt. Don't copy it into new code.
+- **Don't add new `any` or `as any`.** Type props, endpoint args and responses properly.
+- **Don't add npm dependencies without asking first.**
+- **Every new dashboard or role-specific route must be wrapped in the matching guard.**
+  - Known gap: the vendor `my-shop-*` routes are currently unguarded.
+- **Known bug:** `cartSlice` uses `name: "product"`, which collides with `productSlice`. Keep this in mind when you debug action types.

@@ -8,7 +8,19 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 - `npm run dev`, `npm run build` (`tsc -b && vite build`), `npm run lint`.
 - `lint` runs with `--max-warnings 0`, so ESLint **warnings fail it**, including `no-explicit-any` and `react-refresh/only-export-components`.
 - `tsconfig.app.json` is `strict` with `noUnusedLocals` and `noUnusedParameters`. Unused vars or params break `build`.
-- There is no test framework and no Prettier. Match the formatting of the surrounding file.
+- There is no Prettier. Match the formatting of the surrounding file.
+
+## Testing
+- Tests use Vitest, React Testing Library and MSW. Run them with `npm test`.
+  - One file: `npx vitest run tests/redux/cartSlice.test.ts`.
+  - Type-check the tests: `npm run typecheck:test` (`tsconfig.test.json`). `npm run build` does not type-check them.
+- **All tests live in the root `tests/` folder, which mirrors `src/`.** Never put test files inside `src/`. Vitest only picks up `tests/**/*.test.{ts,tsx}`.
+- Test config lives in `vitest.config.ts`, not `vite.config.ts`. `tsc -b` emits a stale `vite.config.js` that Vite loads first.
+- Render with `tests/utils/renderWithProviders.tsx`, which creates a fresh store and a `MemoryRouter`. Build JWTs with `tests/utils/makeToken.ts`.
+- **Mock HTTP only through MSW** (`tests/mocks/`). Unhandled requests fail the test. Override a handler with `server.use(...)` inside the test, and don't mock RTK Query hooks.
+- `localStorage` is cleared after every test.
+- `cartSlice` reads `localStorage` when its module loads. Use `vi.resetModules()` and re-import it, as `tests/redux/cartSlice.test.ts` does.
+- Known bugs are recorded as `it.fails` or `it.todo`. When you fix one, flip the test.
 
 ## Architecture
 - **Entry point:** `src/main.tsx` sets up the providers in this order: Redux `Provider`, sonner `Toaster`, Stripe `Elements` (key from `VITE_PAYMENT_PK`), then `RouterProvider`.
@@ -51,7 +63,8 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 ## Workflow
 - Branch off `main` and open a PR into `main`. Never commit directly to `main`.
 - Use Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, …). Older history is informal, so don't copy its style.
-- Before you report work as done, `npm run lint` and `npm run build` must both pass. Use `/verify`.
+- Before you report work as done, `npm run lint`, `npm test` and `npm run build` must all pass. Use `/verify`.
+- When you add or change behaviour, add or update tests in `tests/`.
 
 ## Guardrails
 - **Never change the `baseUrl` in `src/redux/api/baseApi.ts`.** The maintainer switches between prod and localhost by hand. Adding to `tagTypes` is fine.

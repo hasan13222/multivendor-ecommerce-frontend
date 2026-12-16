@@ -31,7 +31,7 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 ## Architecture
 - **Entry point:** `src/main.tsx` sets up the providers in this order: Redux `Provider`, sonner `Toaster`, Stripe `Elements` (key from `VITE_PAYMENT_PK`), then `RouterProvider`.
 - **Routing:** everything is in `src/routes/Routes.tsx`. There is one `createBrowserRouter` with flat children under `/`.
-- **Dashboard routes** are wrapped as `<Guard><DashboardLayout><Page/></DashboardLayout></Guard>`. The guards live in `src/pages/`:
+- **Dashboard routes** are wrapped as `<Guard><DashboardLayout><Page/></DashboardLayout></Guard>`. The guards live in `src/pages/` and all use `components/ui/RoleGuard.tsx`, which sends the user to `/login` with `state.from` so login can return them:
   - `ProtectedPage` allows any logged-in user.
   - `VendorProtected` requires `role === "Vendor"`.
   - `AdminProtected` requires `role === "Admin"`.
@@ -42,8 +42,9 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 - **Client state** uses slices in `src/redux/features/*/<domain>Slice.ts`, registered in `src/redux/store.ts`. Use `useAppDispatch` and `useAppSelector` from `src/redux/hooks.ts`, not the raw hooks.
 - **Auth:**
   - The JWT lives in `localStorage.token`, and `baseApi` attaches it as a Bearer header.
-  - The role is read with `jwtDecode(token) as CustomJwtPayload` (from the root `types.d.ts`). Roles are `"Customer"`, `"Vendor"` and `"Admin"`.
-  - There is no refresh flow and no global 401 handling.
+  - Read the user with `getStoredAuth()` / `hasRole()` from `src/utils/auth.ts` (they never throw and treat expired tokens as logged out), not `jwtDecode` directly. Roles are `"Customer"`, `"Vendor"` and `"Admin"`.
+  - `baseApi` refreshes the access token with `localStorage.refreshToken` on a 401 and retries once; if that fails it clears the session and calls `sessionEvents.onExpired()` (goes to `/login`). A 403 means wrong role and doesn't log out.
+  - Logout clears both tokens, the cart and the RTK Query cache.
 - **Checkout:** the server prices orders. `CheckoutForm` shows totals from `POST /order/quote`, starts payment with `POST /order/checkout` (products and quantities only, never amounts), confirms the card with Stripe, then calls `POST /order/confirm-payment`.
 - **Cart** is kept both in Redux (`cartSlice`) and in `localStorage.cartItems`. Update both together.
 - **Navigation menus** in `Menu.tsx` and `DashboardLayout.tsx` are driven by `src/constants/menuItems.ts` (`access`: `"public"` or a role).
@@ -79,6 +80,5 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 - **Never hardcode secrets or API keys.** Use `import.meta.env.VITE_*`.
 - **Don't add new `any` or `as any`.** Type props, endpoint args and responses properly.
 - **Don't add npm dependencies without asking first.**
-- **Every new dashboard or role-specific route must be wrapped in the matching guard.**
-  - Known gap: the vendor `my-shop-*` routes are currently unguarded.
+- **Every new dashboard or role-specific route must be wrapped in the matching guard.** `tests/pages/guards.test.tsx` checks the existing ones.
 - **Known bug:** `cartSlice` uses `name: "product"`, which collides with `productSlice`. Keep this in mind when you debug action types.

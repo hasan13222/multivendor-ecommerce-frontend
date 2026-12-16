@@ -1,6 +1,5 @@
-import { jwtDecode } from "jwt-decode";
-import { CustomJwtPayload } from "../../../types";
 import { menuItems } from "../../constants/menuItems";
+import { getStoredAuth } from "../../utils/auth";
 import { NavLink } from "react-router-dom";
 import { ReactNode, useState } from "react";
 import { Button, Drawer } from "antd";
@@ -17,11 +16,7 @@ const DashboardLayout = ({children}: { children: ReactNode }) => {
     setOpen(false);
   };
 
-  let decoded: CustomJwtPayload | undefined;
-  const token = localStorage.getItem("token");
-  if (token) {
-    decoded = jwtDecode(token) as CustomJwtPayload;
-  }
+  const decoded = getStoredAuth();
 
   return (
     <div className="dashboard container mx-auto px-3 py-8">

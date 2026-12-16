@@ -6,15 +6,17 @@ import CategoryForm from "../../components/form/CategoryForm";
 import { useState } from "react";
 import { useDeleteCategoryMutation, useGetCategoriesQuery } from "../../redux/features/category/categoryApi";
 import { toast } from "sonner";
+import { TCategory } from "../../types/categoryType";
+import { DEFAULT_CATEGORY_IMAGE, showDefaultCategoryImage } from "../../utils/categoryImage";
 
 const ManageCategories = () => {
-  const [catFormMode, setCatFormMode] = useState("add");
+  const [catFormMode, setCatFormMode] = useState<"add" | "update">("add");
   const [catModalOpen, setCatModalOpen] = useState(false);
-  const [catName, setCatName] = useState("");
-  const [catId, setCatId] = useState("");
+  const [editingCategory, setEditingCategory] = useState<TCategory>();
 
   // add product state update before query
   const showModal = () => {
+    setEditingCategory(undefined);
     setCatModalOpen(true);
     setCatFormMode("add");
   };
@@ -35,9 +37,8 @@ const ManageCategories = () => {
 
   const [deleteCategory] = useDeleteCategoryMutation(undefined)
 
-  async function updateCategoryHandler(id: string, name: string){
-    setCatName(name)
-    setCatId(id)
+  async function updateCategoryHandler(category: TCategory){
+    setEditingCategory(category)
     setCatFormMode("update");
     setCatModalOpen(true);
     
@@ -88,7 +89,13 @@ const ManageCategories = () => {
           footer={null}
           onCancel={handleCancel}
         >
-          <CategoryForm formMode={catFormMode} catName={catName} setCatModalOpen={setCatModalOpen} catId={catId} />
+          {/* key remounts the form so it starts from the category being edited */}
+          <CategoryForm
+            key={`${catFormMode}-${editingCategory?.id ?? "new"}-${catModalOpen}`}
+            formMode={catFormMode}
+            category={editingCategory}
+            setCatModalOpen={setCatModalOpen}
+          />
         </Modal>
 
         {/* products table */}
@@ -97,17 +104,26 @@ const ManageCategories = () => {
           <table className="overflow-auto border w-full">
             <thead className="">
               <tr>
+                <th className="bg-primary text-white px-3 py-2">Image</th>
                 <th className="bg-primary text-white px-3 py-2">Category Name</th>
                 <th className="bg-primary text-white px-3 py-2">Action</th>
               </tr>
             </thead>
             <tbody>
-              {categories?.data?.map((item: any) => (
+              {categories?.data?.map((item: TCategory) => (
                 <tr className="border-b" key={item.id}>
+                  <td className="p-3">
+                    <img
+                      className="w-10 h-10 object-cover mx-auto"
+                      src={item.image || DEFAULT_CATEGORY_IMAGE}
+                      alt={item.name}
+                      onError={showDefaultCategoryImage}
+                    />
+                  </td>
                   <td className="text-center p-3">{item.name}</td>
                   <td className="text-center flex justify-center p-3">
                     <button
-                      onClick={() => updateCategoryHandler(item.id, item.name)}
+                      onClick={() => updateCategoryHandler(item)}
                       className="bg-secondary text-white px-2 py-1"
                     >
                       Update

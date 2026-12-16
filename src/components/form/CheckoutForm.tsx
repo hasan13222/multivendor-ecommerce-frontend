@@ -14,6 +14,15 @@ import {
 import { useDispatch } from "react-redux";
 import { setCart } from "../../redux/features/cart/cartSlice";
 
+type TBillingValues = {
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  full_address: string;
+  payment_option: string;
+};
+
 const CheckoutForm = () => {
   const [loading, setLoading] = useState(false);
   const [discount, setDiscount] = useState(0);
@@ -36,7 +45,7 @@ const CheckoutForm = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm();
+  } = useForm<TBillingValues>();
 
   if (isError) {
     console.log(error);
@@ -48,7 +57,7 @@ const CheckoutForm = () => {
 
   const navigate = useNavigate();
   // checkout functionality
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: TBillingValues) => {
     placeOrder(data);
   };
 
@@ -61,7 +70,7 @@ const CheckoutForm = () => {
     }
   }
 
-  const placeOrder = async (billingData: any) => {
+  const placeOrder = async (billingData: TBillingValues) => {
     setLoading(true);
     if (!stripe || !elements) {
       toast.error("Stripe element is not found");
@@ -101,8 +110,8 @@ const CheckoutForm = () => {
           payment_method: {
             card: card,
             billing_details: {
-              name: billingData.data?.name,
-              email: billingData.data?.email,
+              name: billingData.name,
+              email: billingData.email,
             },
           },
         })

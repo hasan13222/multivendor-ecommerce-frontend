@@ -6,6 +6,7 @@ import {
 } from "../../redux/features/shop/shopApi";
 import { CustomError } from "../../types/baseQueryApi";
 import { toast } from "sonner";
+import { TShop } from "../../types/models";
 
 const ManageShops = () => {
   const { data, isLoading, isFetching, isError, error } =
@@ -60,9 +61,9 @@ const ManageShops = () => {
             </tr>
           </thead>
           <tbody>
-            {data?.data?.map((item: any) => (
+            {data?.data?.map((item: TShop) => (
               <tr className="border-b" key={item.id}>
-                <td className="text-center p-3"><img className="h-7 object-contain" src={item.logo}/></td>
+                <td className="text-center p-3"><img className="h-7 object-contain" src={item.logo ?? undefined} alt={item.name}/></td>
                 <td className="text-center p-3">{item.name}</td>
                 <td className="text-center p-3">{item.status}</td>
                 <td className="text-center flex justify-center p-3">

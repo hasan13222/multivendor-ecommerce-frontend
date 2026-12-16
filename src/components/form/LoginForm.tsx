@@ -38,7 +38,7 @@ const LoginForm = () => {
 
   const navigate = useNavigate();
   // getting client contact message
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: typeof defaultValues) => {
     const user = await login(data);
     if (user.data) {
       localStorage.setItem("token", user.data?.data?.token);

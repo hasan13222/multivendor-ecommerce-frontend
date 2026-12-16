@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 const Product = ({ item }: { item: TProduct }) => {
   const navigate = useNavigate();
 
-  const totalRating = item.Reviews.reduce((acc, val:any)=> {
+  const totalRating = item.Reviews.reduce((acc, val)=> {
     return acc + val.rating
   }, 0);
   return (

@@ -12,6 +12,7 @@ import { Fragment, useRef, useState } from "react";
 import RelatedProducts from "../../components/page/SingleProduct/RelatedProducts";
 import { useGetProductReviewQuery } from "../../redux/features/review/reviewApi";
 import { useGetCartProductsQuery } from "../../redux/features/cart/cartApi";
+import { TReview } from "../../types/models";
 
 export type TCartItem = {
   productId: string;
@@ -91,7 +92,7 @@ const SingleProduct = () => {
     }
   };
 
-  const totalRating = data?.data?.Reviews?.reduce((acc: number, val: any) => {
+  const totalRating = data?.data?.Reviews?.reduce((acc: number, val: TReview) => {
     return acc + val.rating;
   }, 0);
 
@@ -228,7 +229,7 @@ const SingleProduct = () => {
           {reviews?.data?.length === 0 && (
             <p>No Review found for the product</p>
           )}
-          {reviews?.data?.map((item: any) => (
+          {reviews?.data?.map((item: TReview) => (
             <Fragment key={item.id}>
               <div className="flex gap-4">
                 <img
@@ -237,7 +238,7 @@ const SingleProduct = () => {
                   alt="avatar"
                 />
                 <div>
-                  <h4 className="font-medium text-sm">{item.user.name}</h4>
+                  <h4 className="font-medium text-sm">{item.user?.name}</h4>
                   <Rating
                     placeholderRating={item.rating}
                     emptySymbol={<FaRegStar className="text-primary" />}

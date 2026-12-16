@@ -1,9 +1,9 @@
 import type { TableProps } from "antd";
-import { TProductManage } from "../types/productType";
+import { TOrderRow } from "../types/models";
 import Deliver from "../components/ui/Deliver";
 
 // manage product table
-export const shopOrderHistoryColumns: TableProps<TProductManage>["columns"] = [
+export const shopOrderHistoryColumns: TableProps<TOrderRow>["columns"] = [
   {
     title: "Date",
     dataIndex: "date",

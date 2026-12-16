@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
+import { TShop } from "../../types/models";
 
-const Shop = ({item}:any) => {
+const Shop = ({item}: { item: TShop }) => {
     const navigate = useNavigate();
 
   return (

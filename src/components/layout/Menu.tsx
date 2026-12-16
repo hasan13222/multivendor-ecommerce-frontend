@@ -11,7 +11,7 @@ const MenuSection = () => {
   console.log(cartItems);
 
   const navigate = useNavigate();
-  let decoded: any;
+  let decoded: CustomJwtPayload | undefined;
   const token = localStorage.getItem("token");
   if (token) {
     decoded = jwtDecode(token) as CustomJwtPayload;

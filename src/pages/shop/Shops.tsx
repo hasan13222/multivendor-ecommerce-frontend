@@ -3,6 +3,7 @@ import { useGetAllShopQuery } from "../../redux/features/shop/shopApi";
 import { content } from "../../components/ui/Loading";
 import { CustomError } from "../../types/baseQueryApi";
 import Shop from "../../components/ui/Shop";
+import { TShop } from "../../types/models";
 
 const Shops = () => {
   const {
@@ -22,8 +23,8 @@ const Shops = () => {
       )}
       {isError && <p>{(error as CustomError)?.data?.message}</p>}
       <div className="flex flex-col gap-5">
-        {allShops?.data?.map((itm: any) => (
-          <Shop item={itm} />
+        {allShops?.data?.map((itm: TShop) => (
+          <Shop key={itm.id} item={itm} />
         ))}
         
       </div>

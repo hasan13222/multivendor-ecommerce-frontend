@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useDeleteCouponMutation, useGetAllCouponQuery } from "../../redux/features/coupon/couponApi";
 import CouponForm from "../../components/form/CouponForm";
+import { TCoupon } from "../../types/models";
 
 const ManageCoupons = () => {
   const [couponFormMode, setCouponFormMode] = useState("add");
@@ -106,7 +107,7 @@ const ManageCoupons = () => {
               </tr>
             </thead>
             <tbody>
-              {couponegories?.data?.map((item: any) => (
+              {couponegories?.data?.map((item: TCoupon) => (
                 <tr className="border-b" key={item.id}>
                   <td className="text-center p-3">{item.name}</td>
                   <td className="text-center flex justify-center p-3">

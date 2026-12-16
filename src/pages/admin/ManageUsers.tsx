@@ -7,6 +7,7 @@ import {
   useGetAllUserQuery,
 } from "../../redux/features/auth/authApi";
 import { toast } from "sonner";
+import { TUser } from "../../types/models";
 
 const ManageUsers = () => {
   const { data, isLoading, isFetching, isError, error } =
@@ -75,7 +76,7 @@ const ManageUsers = () => {
             </tr>
           </thead>
           <tbody>
-            {data?.data?.map((item: any) => (
+            {data?.data?.map((item: TUser) => (
               <tr className="border-b" key={item.id}>
                 <td className="text-center p-3">{item.name}</td>
                 <td className="text-center p-3">{item.email}</td>

@@ -1,24 +1,25 @@
 import { Button, Modal } from "antd";
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { FaRegStar, FaStar } from "react-icons/fa";
 import Rating from "react-rating";
 import { useAddReviewMutation } from "../../redux/features/review/reviewApi";
 import { toast } from "sonner";
+import { TOrderRow } from "../../types/models";
 import { useChangeOrderStatusMutation } from "../../redux/features/order/orderApi";
 
-const Review = ({ orderItem }: any) => {
+const Review = ({ orderItem }: { orderItem: TOrderRow }) => {
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [rating, setRating] = useState(0);
 
-  const [cancelOrder] = useChangeOrderStatusMutation(orderItem);
-  const [addReview] = useAddReviewMutation(orderItem);
+  const [cancelOrder] = useChangeOrderStatusMutation();
+  const [addReview] = useAddReviewMutation();
 
-  async function addReviewHandler(e: any) {
-    console.log(orderItem);
+  async function addReviewHandler(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const reviewInput = e.currentTarget.elements.namedItem("review") as HTMLInputElement;
     const newReview = {
       rating,
-      description: e.target.review.value,
+      description: reviewInput.value,
       orderId: orderItem.id,
       productId: orderItem.productId,
     };

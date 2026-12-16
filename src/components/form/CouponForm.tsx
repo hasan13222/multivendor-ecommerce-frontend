@@ -6,16 +6,25 @@ import { content } from "../ui/Loading";
 import { toast } from "sonner";
 import { useCreateCouponMutation, useUpdateCouponMutation } from "../../redux/features/coupon/couponApi";
 
-const CouponForm = ({ formMode, couponName,couponCode, couponDiscount, couponId, setCouponModalOpen }:any) => {
+type TCouponFormProps = {
+  formMode: string;
+  couponName: string;
+  couponCode: string;
+  couponDiscount: number;
+  couponId: string;
+  setCouponModalOpen: (open: boolean) => void;
+};
 
-    console.log({ formMode, couponName,couponCode, couponDiscount, couponId, setCouponModalOpen })
+type TCouponFormValues = { name: string; code: string; discount: number };
+
+const CouponForm = ({ formMode, couponName,couponCode, couponDiscount, couponId, setCouponModalOpen }: TCouponFormProps) => {
   // react hook form options
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm({defaultValues: {name: couponName, code: couponCode, discount: couponDiscount}});
+  } = useForm<TCouponFormValues>({defaultValues: {name: couponName, code: couponCode, discount: couponDiscount}});
 
   const [updateCoupon, { isLoading, isError, error }] =
     useUpdateCouponMutation(undefined);
@@ -25,7 +34,7 @@ const CouponForm = ({ formMode, couponName,couponCode, couponDiscount, couponId,
   ] = useCreateCouponMutation(undefined);
 
   // getting client contact message
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: TCouponFormValues) => {
     if (formMode === "add") {
       const result = await createCoupon({...data, discount: Number(data.discount)});
       if (result.data) {

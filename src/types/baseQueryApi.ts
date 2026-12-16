@@ -7,7 +7,7 @@ export type CustomError = {
       path: string;
       message: string;
     }[];
-    stack?: any;
+    stack?: string | null;
   };
 }
 

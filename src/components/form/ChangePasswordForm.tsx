@@ -1,4 +1,6 @@
 import { useForm } from "react-hook-form";
+
+type TChangePasswordValues = { oldPassword: string; newPassword: string };
 import { useNavigate } from "react-router-dom";
 import { useChangePasswordMutation } from "../../redux/features/auth/authApi";
 import { CustomError } from "../../types/baseQueryApi";
@@ -9,13 +11,13 @@ const ChangePasswordForm = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm();
+  } = useForm<TChangePasswordValues>();
 
   const [changePassword, {isError, error}] = useChangePasswordMutation(undefined);
 
   const navigate = useNavigate();
   // getting client contact message
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: TChangePasswordValues) => {
     const user = await changePassword(data);
     if (user.data) {
       navigate("/");

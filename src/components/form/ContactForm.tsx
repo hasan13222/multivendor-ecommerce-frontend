@@ -1,4 +1,6 @@
 import { useForm } from "react-hook-form";
+
+type TContactValues = { name: string; email: string; message: string };
 import { useCreateContactMutation } from "../../redux/features/contact/contactApi";
 import { toast } from "sonner";
 
@@ -11,10 +13,10 @@ const ContactForm = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm();
+  } = useForm<TContactValues>();
 
   // getting client contact message
-  const onSubmit = async (data:any) => {
+  const onSubmit = async (data: TContactValues) => {
     const addedContact = await addContact(data);
     if (addedContact.data){
       toast("Your Message has been sent successfully");

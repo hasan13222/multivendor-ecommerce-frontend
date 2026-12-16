@@ -1,5 +1,7 @@
 import { Spin, Table } from "antd";
 import { content } from "../../components/ui/Loading";
+import { TOrder } from "../../types/models";
+import { toOrderRow } from "../../utils/orderRows";
 import { CustomError } from "../../types/baseQueryApi";
 import { useGetMyOrderQuery } from "../../redux/features/order/orderApi";
 import { orderHistoryColumns } from "../../constants/orderHistory";
@@ -13,9 +15,7 @@ const MyOrder = () => {
     isFetching,
     isLoading,
   } = useGetMyOrderQuery({});
-  const modifiedData = products?.data?.map((item:any) => {
-    return {id: item.id, name: item.product.name, status: item.status, price: item.product.price, qty: item.qty, code: item.product.code, date: item.createdAt, productId: item.product.id}
-  })
+  const modifiedData = (products?.data as TOrder[] | undefined)?.map(toOrderRow)
   return (
     <>
       <div className="container mx-auto">

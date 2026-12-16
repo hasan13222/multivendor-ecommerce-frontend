@@ -92,7 +92,8 @@ describe("dashboard route coverage", () => {
     for (const path of ["dashboard", "change-password", "my-order", "my-transaction", "checkout"]) {
       expect(guardOf(path), path).toBe("ProtectedPage");
     }
-  });
+    // Importing the whole route table (every lazy page module) is slow on a cold cache.
+  }, 20_000);
 });
 
 describe("a corrupted token", () => {

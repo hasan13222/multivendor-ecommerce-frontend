@@ -38,17 +38,15 @@ const Cart = () => {
 
   // cart item quantity decrement handler
   const decreaseCartHandler = (productId: string) => {
-    const decreasedQtyItems = cartItems.map((item: TCartItem) => {
-      if (item.productId === productId) {
-        if (item.qty === 1) {
-          toast("Qty reached the minimum limit");
-          return;
-        } else {
-          return { ...item, qty: item.qty - 1 };
-        }
-      }
-      return item;
-    });
+    const current = cartItems.find((item: TCartItem) => item.productId === productId);
+    // Below 1 the item would disappear (and used to corrupt the cart): use Remove for that.
+    if (!current || current.qty <= 1) {
+      toast("Qty reached the minimum limit");
+      return;
+    }
+    const decreasedQtyItems = cartItems.map((item: TCartItem) =>
+      item.productId === productId ? { ...item, qty: item.qty - 1 } : item
+    );
     localStorage.setItem("cartItems", JSON.stringify(decreasedQtyItems));
     dispatch(setCart(decreasedQtyItems));
   };

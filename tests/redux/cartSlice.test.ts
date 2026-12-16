@@ -8,7 +8,7 @@ const loadSlice = async () => {
   return import("../../src/redux/features/cart/cartSlice");
 };
 
-const item = (productId: string) => ({ productId, quantity: 1 }) as unknown as TCartItem;
+const item = (productId: string): TCartItem => ({ productId, qty: 1 });
 
 describe("cartSlice", () => {
   beforeEach(() => localStorage.clear());
@@ -53,10 +53,18 @@ describe("cartSlice", () => {
     });
   });
 
-  // Known bug: cartSlice is created with name "product", the same as productSlice.
-  // Remove .fails once the slice is renamed to "cart".
-  it.fails("uses its own action type prefix", async () => {
+  it("uses its own action type prefix", async () => {
     const { clearCart } = await loadSlice();
     expect(clearCart.type).toBe("cart/clearCart");
+  });
+
+  it("ignores a corrupted stored cart instead of crashing", async () => {
+    localStorage.setItem("cartItems", "{not json");
+    const { default: reducer } = await loadSlice();
+    expect(reducer(undefined, { type: "init" }).cartItems).toEqual([]);
+
+    localStorage.setItem("cartItems", JSON.stringify([null, { productId: "a", qty: 2 }]));
+    const { default: reducer2 } = await loadSlice();
+    expect(reducer2(undefined, { type: "init" }).cartItems).toEqual([{ productId: "a", qty: 2 }]);
   });
 });

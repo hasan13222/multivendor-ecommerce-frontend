@@ -40,7 +40,6 @@ const ManageProducts = () => {
     isLoading,
   } = useGetProductsQuery({});
 
-  console.log(products)
 
   return (
     <>

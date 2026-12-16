@@ -38,7 +38,7 @@ const MyShop = () => {
             <h4 className="font-medium text-sm">{myshop?.data?.name}</h4>
             <p>{myshop?.data?.description}</p>
             <span className="px-2 py-1 text-[12px] rounded-sm border-violet-600 border text-violet5-400">
-              {myshop?.data?.followedShop?.length || 0} following
+              {myshop?.data?._count?.followedShop ?? 0} following
             </span>
           </div>
         </div>

@@ -65,7 +65,6 @@ const AdminDashboard = () => {
     });
   }, [transactions]);
 
-  console.log(transactions, transactionsByMonth);
 
   useEffect(() => {
     const usersPerRole: Record<string, number> = {};

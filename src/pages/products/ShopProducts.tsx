@@ -71,7 +71,7 @@ const ShopProducts = () => {
             <h1 className="font-semibold text-xl">{shop?.data?.name}</h1>
             <p>{shop?.data?.description}</p>
             <span className="px-2 py-1 text-[12px] rounded-sm border-primary border text-primary">
-              {shop?.data?.followedShop?.length ?? 0} following
+              {shop?.data?._count?.followedShop ?? 0} following
             </span>
             <br />
             <button

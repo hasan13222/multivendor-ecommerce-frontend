@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form";
 import { useLoginMutation } from "../../redux/features/auth/authApi";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CustomError } from "../../types/baseQueryApi";
+import { getDemoAccounts, TDemoAccount } from "../../constants/demoAccounts";
 import { useEffect, useMemo, useState } from "react";
 
 const LoginForm = () => {
@@ -13,19 +14,12 @@ const LoginForm = () => {
     return {email: dfEmail, password: dfPassword}
   }, [dfEmail, dfPassword]);
 
-  function adminHandler(){
-    setDfEmail("jamil8305@gmail.com");
-    setDfPassword("123456");
+  const demoAccounts = useMemo(() => getDemoAccounts(), []);
+  function fillDemo(account: TDemoAccount) {
+    setDfEmail(account.email);
+    setDfPassword(account.password);
   }
-  function vendorHandler(){
-    setDfEmail("marzia8305@gmail.com");
-    setDfPassword("123456");
-  }
-  function customerHandler(){
-    setDfEmail("customer@gmail.com");
-    setDfPassword("123456");
-  }
-  
+
   // react hook form options
   const {
     reset,
@@ -89,11 +83,20 @@ const LoginForm = () => {
           type="submit"
           value="Submit"
         />
-        <div className="flex gap-3">
-          <button className="btn btn-secondary" onClick={adminHandler} type="button">Admin</button>
-          <button className="btn btn-secondary" onClick={vendorHandler} type="button">Vendor</button>
-          <button className="btn btn-secondary" onClick={customerHandler} type="button">Customer</button>
-        </div>
+        {demoAccounts.length > 0 && (
+          <div className="flex gap-3">
+            {demoAccounts.map((account) => (
+              <button
+                key={account.label}
+                className="btn btn-secondary"
+                onClick={() => fillDemo(account)}
+                type="button"
+              >
+                {account.label}
+              </button>
+            ))}
+          </div>
+        )}
       </form>
     </>
   );

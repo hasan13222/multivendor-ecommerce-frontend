@@ -35,3 +35,8 @@ test-results
 playwright-report
 blob-report
 playwright/.cache
+
+# tsc -b output for vite.config.ts (now emitted under node_modules/.tmp)
+vite.config.js
+vite.config.d.ts
+*.tsbuildinfo

@@ -23,8 +23,8 @@ export type TShop = {
   status: "Black" | "White";
   user?: TUser;
   Product?: TProduct[];
-  followedShop?: TFollowedShop[];
-  _count?: { Product: number };
+  /** Only counts are public: the API no longer lists who follows a shop. */
+  _count?: { Product?: number; followedShop?: number };
 };
 
 export type TCoupon = {

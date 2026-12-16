@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, makeToken, ok, test } from "./fixtures";
 
 // Every test uses the `api` fixture so dashboard pages get mocked (empty) data
 // instead of calling the real backend.
@@ -83,5 +83,16 @@ test.describe("route guards in a real browser", () => {
     await page.addInitScript(() => localStorage.setItem("token", "not-a-jwt"));
     await page.goto("/");
     await expect(page.getByRole("button", { name: "Login" }).first()).toBeVisible();
+  });
+
+  test("after logging in, the user lands on the page they asked for", async ({ page, api }) => {
+    api.on("POST", "/auth/login", ok({ token: makeToken("Customer"), refreshToken: "r", user: {} }));
+    await page.goto("/my-order");
+    await expect(page).toHaveURL("/login");
+
+    await page.getByLabel("Email").fill("c@e2e.test");
+    await page.getByLabel("Password").fill("secret-1");
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(page).toHaveURL("/my-order");
   });
 });

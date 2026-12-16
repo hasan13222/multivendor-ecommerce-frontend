@@ -44,7 +44,7 @@ const shopApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ["followedShop", "checkFollowedShop"]
     }),
-    unfollowShop: builder.mutation<TResponse<TFollowedShop>, string>({
+    unfollowShop: builder.mutation<TResponse<{ count: number }>, string>({
       query: (shopId) => {
         return {
           url: `/shop/unfollow/${shopId}`,

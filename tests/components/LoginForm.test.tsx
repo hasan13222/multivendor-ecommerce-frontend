@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import LoginForm from "../../src/components/form/LoginForm";
 import { api } from "../mocks/handlers";
 import { server } from "../mocks/server";
@@ -72,10 +72,23 @@ describe("LoginForm", () => {
     expect(localStorage.getItem("token")).toBeNull();
   });
 
-  it("fills demo credentials from the role buttons", async () => {
+  it("fills demo credentials from the role buttons set in env", async () => {
+    vi.stubEnv("VITE_DEMO_PASSWORD", "Demo@123");
+    vi.stubEnv("VITE_DEMO_CUSTOMER_EMAIL", "customer1@demo.com");
     const user = userEvent.setup();
     renderLogin();
     await user.click(screen.getByRole("button", { name: "Customer" }));
-    expect(emailInput()).toHaveValue("customer@gmail.com");
+    expect(emailInput()).toHaveValue("customer1@demo.com");
+    expect(passwordInput()).toHaveValue("Demo@123");
+    // Only accounts that are configured get a button.
+    expect(screen.queryByRole("button", { name: "Admin" })).not.toBeInTheDocument();
+    vi.unstubAllEnvs();
+  });
+
+  it("shows no demo buttons when none are configured", () => {
+    vi.stubEnv("VITE_DEMO_PASSWORD", "");
+    renderLogin();
+    expect(screen.queryByRole("button", { name: "Customer" })).not.toBeInTheDocument();
+    vi.unstubAllEnvs();
   });
 });

@@ -6,7 +6,7 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 
 ## Commands
 - `npm run dev`, `npm run build` (`tsc -b && vite build`), `npm run lint`.
-- `lint` runs with `--max-warnings 0`, so ESLint **warnings fail it**, including `no-explicit-any` and `react-refresh/only-export-components`.
+- `lint` runs with `--max-warnings 0` and blocks CI, so ESLint **warnings fail it**, including `no-explicit-any` and `react-refresh/only-export-components`.
 - `tsconfig.app.json` is `strict` with `noUnusedLocals` and `noUnusedParameters`. Unused vars or params break `build`.
 - There is no Prettier. Match the formatting of the surrounding file.
 
@@ -15,7 +15,7 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
   - One file: `npx vitest run tests/redux/cartSlice.test.ts`.
   - Type-check the tests: `npm run typecheck:test` (`tsconfig.test.json`). `npm run build` does not type-check them.
 - **All tests live in the root `tests/` folder, which mirrors `src/`.** Never put test files inside `src/`. Vitest only picks up `tests/**/*.test.{ts,tsx}`.
-- Test config lives in `vitest.config.ts`, not `vite.config.ts`. `tsc -b` emits a stale `vite.config.js` that Vite loads first.
+- Test config lives in `vitest.config.ts`, not `vite.config.ts`. `tsconfig.node.json` sends `tsc -b` output to `node_modules/.tmp`, so no stale `vite.config.js` appears in the root.
 - Render with `tests/utils/renderWithProviders.tsx`, which creates a fresh store and a `MemoryRouter`. Build JWTs with `tests/utils/makeToken.ts`.
 - In Vitest tests, **mock HTTP only through MSW** (`tests/mocks/`). Unhandled requests fail the test. Override a handler with `server.use(...)` inside the test, and don't mock RTK Query hooks.
 - `localStorage` is cleared after every test.
@@ -81,4 +81,5 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 - **Don't add new `any` or `as any`.** Type props, endpoint args and responses properly.
 - **Don't add npm dependencies without asking first.**
 - **Every new dashboard or role-specific route must be wrapped in the matching guard.** `tests/pages/guards.test.tsx` checks the existing ones.
+- Demo login buttons come from `VITE_DEMO_*` env vars (see `.env.example`); never put real accounts in source.
 - **Known bug:** `cartSlice` uses `name: "product"`, which collides with `productSlice`. Keep this in mind when you debug action types.

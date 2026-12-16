@@ -1,8 +1,18 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { TCartItem } from "../../../pages/products/SingleProduct";
 
-const cartItems = localStorage.getItem("cartItems");
-const parsedItems = cartItems ? JSON.parse(cartItems as string) : [];
+// A corrupted cartItems value must not crash the app on load: start with an empty cart.
+const readStoredCart = (): TCartItem[] => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("cartItems") ?? "[]");
+    return Array.isArray(parsed)
+      ? parsed.filter((item) => item && typeof item.productId === "string" && Number(item.qty) > 0)
+      : [];
+  } catch {
+    return [];
+  }
+};
+const parsedItems = readStoredCart();
 
 const cartItemIds = parsedItems?.map((item: TCartItem) => item.productId);
 const initialState = {
@@ -12,7 +22,7 @@ const initialState = {
 };
 
 const cartSlice = createSlice({
-  name: "product",
+  name: "cart",
   initialState,
   reducers: {
     setCart: (state, action) => {

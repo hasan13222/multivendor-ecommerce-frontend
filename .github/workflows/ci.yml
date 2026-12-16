@@ -19,10 +19,7 @@ jobs:
       - run: npm test
       - run: npm run typecheck:test
       - run: npm run build
-      # The existing code has 67 `any` warnings and lint uses --max-warnings 0,
-      # so lint can't block CI until those are fixed. Remove continue-on-error then.
       - run: npm run lint
-        continue-on-error: true
 
   e2e:
     runs-on: ubuntu-latest

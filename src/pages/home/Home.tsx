@@ -15,6 +15,8 @@ import {
 import { useNavigate } from "react-router-dom";
 import { Fragment } from "react";
 import { useGetCategoriesQuery } from "../../redux/features/category/categoryApi";
+import { TCategory } from "../../types/categoryType";
+import { DEFAULT_CATEGORY_IMAGE, showDefaultCategoryImage } from "../../utils/categoryImage";
 import Slider from "../../components/ui/Slider";
 import "../../styles/discount.css";
 import { useCreateNewsletterMutation } from "../../redux/features/newsletter/newsletterApi";
@@ -24,6 +26,7 @@ import { BsBox } from "react-icons/bs";
 import { GrDeliver } from "react-icons/gr";
 import { GoCreditCard } from "react-icons/go";
 import { TfiHeadphoneAlt } from "react-icons/tfi";
+import { FormEvent } from "react";
 
 const Home = () => {
   const dispatch = useAppDispatch();
@@ -31,7 +34,7 @@ const Home = () => {
 
   const { data: categories } = useGetCategoriesQuery(undefined);
 
-  const { data, isError, error, isLoading, isFetching }: Record<string, any> =
+  const { data, isError, error, isLoading, isFetching } =
     useGetProductsQuery({
       limit: 12,
     });
@@ -43,14 +46,16 @@ const Home = () => {
     navigate("/products");
   };
 
-  async function newsletterHandler(e: any) {
+  async function newsletterHandler(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const emailInput = form.elements.namedItem("email") as HTMLInputElement;
     const addedNewsletter = await addNewsletter({
-      email: e.target.email.value,
+      email: emailInput.value,
     });
     if (addedNewsletter.data) {
       toast("You have successfully subscribed to the newsletter");
-      e.target.reset();
+      form.reset();
     }
   }
 
@@ -166,12 +171,13 @@ const Home = () => {
       <div className="categories_section container mx-auto px-3 py-8">
         <h2 className="font-bold text-2xl mb-5">We Proudly Sell</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 justify-around gap-3 border rounded-md">
-          {categories?.data?.map((category: { name: string }, i: number) => (
-            <div key={i} className="item p-5 flex flex-col gap-3 items-center">
+          {categories?.data?.map((category: TCategory) => (
+            <div key={category.id} className="item p-5 flex flex-col gap-3 items-center">
               <img
                 className="w-16 h-16 object-cover"
-                src={`/category/${category.name.toLowerCase()}.png`}
-                alt="category"
+                src={category.image || DEFAULT_CATEGORY_IMAGE}
+                alt={category.name}
+                onError={showDefaultCategoryImage}
               />
               <button
                 className="hover:bg-white hover:text-primary cursor-pointer font-semibold px-1"

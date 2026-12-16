@@ -46,7 +46,7 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
   - There is no refresh flow and no global 401 handling.
 - **Cart** is kept both in Redux (`cartSlice`) and in `localStorage.cartItems`. Update both together.
 - **Navigation menus** in `Menu.tsx` and `DashboardLayout.tsx` are driven by `src/constants/menuItems.ts` (`access`: `"public"` or a role).
-- **Image uploads** go straight to the imgbb API with axios. Everything else uses RTK Query.
+- **Image uploads** go straight to the imgbb API, not through RTK Query. New code uses `src/utils/uploadToImgbb.ts`, which reads the key from `VITE_IMGBB_KEY`. Everything else uses RTK Query.
 
 ## Conventions
 - **UI:**
@@ -76,7 +76,6 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 ## Guardrails
 - **Never change the `baseUrl` in `src/redux/api/baseApi.ts`.** The maintainer switches between prod and localhost by hand. Adding to `tagTypes` is fine.
 - **Never hardcode secrets or API keys.** Use `import.meta.env.VITE_*`.
-  - The imgbb key currently hardcoded in `ShopForm.tsx` and `ProductForm.tsx` is known debt. Don't copy it into new code.
 - **Don't add new `any` or `as any`.** Type props, endpoint args and responses properly.
 - **Don't add npm dependencies without asking first.**
 - **Every new dashboard or role-specific route must be wrapped in the matching guard.**

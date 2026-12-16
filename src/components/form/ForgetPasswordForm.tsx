@@ -1,9 +1,9 @@
-import { useForm } from "react-hook-form";
+import { useForm } from "react-hook-form"
+import { useForgetPasswordMutation } from "../../redux/features/auth/authApi"
+import { CustomError } from "../../types/baseQueryApi"
+import { toast } from "sonner"
 
-type TForgetPasswordValues = { email: string };
-import { useForgetPasswordMutation } from "../../redux/features/auth/authApi";
-import { CustomError } from "../../types/baseQueryApi";
-import { toast } from "sonner";
+type TForgetPasswordValues = { email: string }
 
 const ForgetPasswordForm = () => {
   // react hook form options
@@ -11,18 +11,25 @@ const ForgetPasswordForm = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<TForgetPasswordValues>();
+  } = useForm<TForgetPasswordValues>()
 
   const [forgetPassword, { isError, error }] =
-    useForgetPasswordMutation(undefined);
+    useForgetPasswordMutation(undefined)
 
   // getting client contact message
   const onSubmit = async (data: TForgetPasswordValues) => {
-    const user = await forgetPassword(data);
-    if (user.data) {
-      toast("If an account exists for that email, we have sent a password reset link.")
+    try {
+      const user = await forgetPassword(data)
+      if (user.data) {
+        toast("We have sent a password reset link to your email.")
+      }
+    } catch (error) {
+      toast.error(
+        (error as CustomError).data?.message ||
+          "Failed to send password reset email.",
+      )
     }
-  };
+  }
   return (
     <>
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
@@ -40,9 +47,7 @@ const ForgetPasswordForm = () => {
           </p>
         </div>
         {isError && (
-          <p className="text-danger">
-            {(error as CustomError).data?.message}
-          </p>
+          <p className="text-danger">{(error as CustomError).data?.message}</p>
         )}
         <input
           className="btn bg-primary text-white hover:bg-black"
@@ -51,7 +56,7 @@ const ForgetPasswordForm = () => {
         />
       </form>
     </>
-  );
-};
+  )
+}
 
-export default ForgetPasswordForm;
+export default ForgetPasswordForm

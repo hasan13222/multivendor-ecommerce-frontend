@@ -82,3 +82,4 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 - **Don't add npm dependencies without asking first.**
 - **Every new dashboard or role-specific route must be wrapped in the matching guard.** `tests/pages/guards.test.tsx` checks the existing ones.
 - Demo login buttons come from `VITE_DEMO_*` env vars (see `.env.example`); never put real accounts in source.
+- **Known bug:** `cartSlice` uses `name: "product"`, which collides with `productSlice`. Keep this in mind when you debug action types.

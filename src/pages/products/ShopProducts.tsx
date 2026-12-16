@@ -7,6 +7,7 @@ import { Fragment, useState } from "react";
 import { FaAngleUp } from "react-icons/fa";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { useParams } from "react-router-dom";
+import { skipToken } from "@reduxjs/toolkit/query/react";
 import {
   useGetShopProductsQuery,
 } from "../../redux/features/product/productApi";
@@ -25,20 +26,16 @@ const ShopProducts = () => {
   const { shopId } = useParams();
 
   const { data, isError, error, isLoading, isFetching } =
-    useGetShopProductsQuery({
-      limit: postLimit,
-      shopId,
-    });
+    useGetShopProductsQuery(shopId ? { limit: postLimit, shopId } : skipToken);
 
-  const { data: shop } = useGetSingleShopQuery(shopId);
-  const { data: isShopAlreadyFollowed } = useCheckShopFollowQuery(shopId);
-  console.log(isShopAlreadyFollowed)
+  const { data: shop } = useGetSingleShopQuery(shopId ?? skipToken);
+  const { data: isShopAlreadyFollowed } = useCheckShopFollowQuery(shopId ?? skipToken);
 
   const [followShop,] = useFollowShopMutation(undefined);
   const [unfollowShop,] = useUnfollowShopMutation(undefined);
 
   async function loadData() {
-    if (data?.data?.length < postLimit) {
+    if ((data?.data?.length ?? 0) < postLimit) {
       setHasMore(false);
     } else {
       setPostLimit((prev) => prev + 4);
@@ -46,17 +43,17 @@ const ShopProducts = () => {
   }
 
   async function shopFollowHandler() {
+    if (!shopId) return;
     let result;
-    if (!isShopAlreadyFollowed.data) {
+    // isShopAlreadyFollowed is undefined when the check fails (e.g. not logged in).
+    if (!isShopAlreadyFollowed?.data) {
       result = await followShop(shopId);
-      console.log(result)
       toast.success(result?.data?.message, {
         duration: 2000,
         position: "top-right",
       });
     } else {
       result = await unfollowShop(shopId);
-      console.log(result)
       toast.success(result?.data?.message, {
         duration: 2000,
         position: "top-right",
@@ -74,7 +71,7 @@ const ShopProducts = () => {
             <h4 className="font-medium text-sm">{shop?.data?.name}</h4>
             <p>{shop?.data?.description}</p>
             <span className="px-2 py-1 text-[12px] rounded-sm border-violet-600 border text-violet5-400">
-              {shop?.data?.followedShop.length} following
+              {shop?.data?.followedShop?.length ?? 0} following
             </span>
             <br />
             <button onClick={shopFollowHandler} className="px-4 py-1 rounded-sm bg-slate-700 text-white mt-2">

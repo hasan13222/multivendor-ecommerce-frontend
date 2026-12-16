@@ -10,8 +10,8 @@ import { uploadToImgbb } from "../../utils/uploadToImgbb";
 
 const ShopForm = ({ setShopModalOpen }: { setShopModalOpen: (open: boolean) => void }) => {
   const { data: myshop } = useGetMyShopQuery(undefined);
-  type TShop = {
-    name?: string;
+  type TShopFormValues = {
+    name: string;
     description?: string;
     logo?: string;
   };
@@ -20,10 +20,10 @@ const ShopForm = ({ setShopModalOpen }: { setShopModalOpen: (open: boolean) => v
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<TShop>({
+  } = useForm<TShopFormValues>({
     defaultValues: {
       name: myshop?.data?.name,
-      description: myshop?.data?.description,
+      description: myshop?.data?.description ?? undefined,
     },
   });
 
@@ -33,10 +33,10 @@ const ShopForm = ({ setShopModalOpen }: { setShopModalOpen: (open: boolean) => v
   const shopLogoRef = useRef<HTMLInputElement>(null);
 
   // getting client contact message
-  const onSubmit = async (data: TShop) => {
+  const onSubmit = async (data: TShopFormValues) => {
     // Upload a new logo if one was chosen. If the upload fails, save the rest anyway.
     const logoFile = shopLogoRef.current?.files?.[0];
-    let payload: TShop = data;
+    let payload: TShopFormValues = data;
     if (logoFile) {
       try {
         payload = { ...data, logo: await uploadToImgbb(logoFile) };

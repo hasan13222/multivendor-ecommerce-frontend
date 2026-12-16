@@ -1,6 +1,5 @@
 import { Spin, Table } from "antd";
 import { content } from "../../components/ui/Loading";
-import { TOrder } from "../../types/models";
 import { toOrderRow } from "../../utils/orderRows";
 import { CustomError } from "../../types/baseQueryApi";
 import { useGetMyShopOrderQuery } from "../../redux/features/order/orderApi";
@@ -14,8 +13,8 @@ const MyShopOrder = () => {
     error,
     isFetching,
     isLoading,
-  } = useGetMyShopOrderQuery({});
-  const modifiedData = (products?.data as TOrder[] | undefined)?.map(toOrderRow)
+  } = useGetMyShopOrderQuery();
+  const modifiedData = products?.data?.map(toOrderRow)
 
   return (
     <>

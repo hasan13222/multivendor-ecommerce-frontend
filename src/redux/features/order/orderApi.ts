@@ -1,15 +1,25 @@
 import { baseApi } from "../../api/baseApi";
+import type { TResponse } from "../../../types/baseQueryApi";
+import type {
+  TCreateManyResult,
+  TOrder,
+  TOrderStatus,
+  TPaymentResult,
+} from "../../../types/models";
+
+// The billing form's fields are sent along too; the server reads name, amount and productId.
+type TPaymentInput = { name: string; amount: number; productId: string } & Record<string, unknown>;
 
 const orderApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    orderPayment: builder.mutation({
+    orderPayment: builder.mutation<TResponse<TPaymentResult>, TPaymentInput>({
       query: (payload) => ({
         url: "/order/payment",
         method: "POST",
         body: payload,
       }),
     }),
-    placeOrder: builder.mutation({
+    placeOrder: builder.mutation<TResponse<TCreateManyResult>, { productId: string; qty: number }[]>({
       query: (payload) => {
         return {
           url: "/order",
@@ -18,7 +28,7 @@ const orderApi = baseApi.injectEndpoints({
         };
       },
     }),
-    getMyOrder: builder.query({
+    getMyOrder: builder.query<TResponse<TOrder[]>, void>({
       query: () => {
         return {
           url: "/order/my-order",
@@ -27,7 +37,7 @@ const orderApi = baseApi.injectEndpoints({
       },
       providesTags: ["MyOrder"]
     }),
-    getMyShopOrder: builder.query({
+    getMyShopOrder: builder.query<TResponse<TOrder[]>, void>({
       query: () => {
         return {
           url: "/order/my-shop-order",
@@ -36,7 +46,7 @@ const orderApi = baseApi.injectEndpoints({
       },
       providesTags: ["MyShopOrder"]
     }),
-    changeOrderStatus: builder.mutation({
+    changeOrderStatus: builder.mutation<TResponse<TOrder>, { id: string; body: { status: TOrderStatus } }>({
       query: (payload) => ({
         url: `/order/${payload.id}`,
         method: "PATCH",

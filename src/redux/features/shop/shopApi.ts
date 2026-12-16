@@ -1,36 +1,40 @@
 import { baseApi } from "../../api/baseApi";
+import type { TResponse } from "../../../types/baseQueryApi";
+import type { TFollowedShop, TShop } from "../../../types/models";
+
+type TShopInput = { name: string; logo?: string; description?: string };
 
 const shopApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getSingleShop: builder.query({
+    getSingleShop: builder.query<TResponse<TShop | null>, string>({
       query: (shopId) => ({
         url: `/shop/${shopId}`,
         method: "GET",
       }),
       providesTags: ["followedShop"]
     }),
-    getMyShop: builder.query({
+    getMyShop: builder.query<TResponse<TShop | null>, void>({
       query: () => ({
         url: `/shop/shop/mine`,
         method: "GET",
       }),
       providesTags: ["usershop"]
     }),
-    getAllShop: builder.query({
+    getAllShop: builder.query<TResponse<TShop[]>, void>({
       query: () => ({
         url: `/shop`,
         method: "GET",
       }),
       providesTags: ["allShop"]
     }),
-    checkShopFollow: builder.query({
+    checkShopFollow: builder.query<TResponse<TFollowedShop | null>, string>({
       query: (shopId) => ({
         url: `/shop/check-follow/${shopId}`,
         method: "GET",
       }),
       providesTags: ["checkFollowedShop"]
     }),
-    followShop: builder.mutation({
+    followShop: builder.mutation<TResponse<TFollowedShop>, string>({
       query: (shopId) => {
         return {
           url: `/shop/follow/${shopId}`,
@@ -40,7 +44,7 @@ const shopApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ["followedShop", "checkFollowedShop"]
     }),
-    unfollowShop: builder.mutation({
+    unfollowShop: builder.mutation<TResponse<TFollowedShop>, string>({
       query: (shopId) => {
         return {
           url: `/shop/unfollow/${shopId}`,
@@ -50,7 +54,7 @@ const shopApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ["followedShop", "checkFollowedShop"]
     }),
-    createShop: builder.mutation({
+    createShop: builder.mutation<TResponse<TShop>, TShopInput>({
       query: (payload) => {
         return {
           url: `/shop`,
@@ -60,7 +64,7 @@ const shopApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ["usershop"]
     }),
-    updateShop: builder.mutation({
+    updateShop: builder.mutation<TResponse<TShop>, { shopId: string; payload: Partial<TShopInput> }>({
       query: (arg) => {
         return {
           url: `/shop/${arg.shopId}`,
@@ -70,7 +74,7 @@ const shopApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ["usershop"]
     }),
-    changeShopStatus: builder.mutation({
+    changeShopStatus: builder.mutation<TResponse<TShop>, { shopId: string; status: TShop["status"] }>({
       query: (arg) => {
         return {
           url: `/shop/change-shop-status/${arg.shopId}`,

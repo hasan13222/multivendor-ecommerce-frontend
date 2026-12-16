@@ -1,6 +1,6 @@
 import { useForm, SubmitHandler } from "react-hook-form";
-import { TProductInput } from "../../types/productType";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { skipToken } from "@reduxjs/toolkit/query/react";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import {
   setLoading,
@@ -20,6 +20,17 @@ import { TCategory } from "../../types/categoryType";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
+// Number inputs start empty, so they hold "" until the user types a value.
+type TProductFormValues = {
+  name: string;
+  code: string;
+  categoryId: string;
+  description: string;
+  stock: number | "";
+  price: number | "";
+  discount: number | "";
+};
+
 export default function ProductForm({ shopId }: { shopId?: string }) {
   const [value, setValue] = useState('');
 
@@ -27,19 +38,17 @@ export default function ProductForm({ shopId }: { shopId?: string }) {
   const { formMode, productId } = useAppSelector((state) => state.product);
 
 
-  // single product fetch
-  const { data } = useGetSingleProductQuery(productId);
+  // single product fetch (productId is "" in add mode, which would fetch GET /product/)
+  const { data } = useGetSingleProductQuery(productId || skipToken);
 
   // get categories
   const { data: categories } = useGetCategoriesQuery(undefined);
 
   // add product query
-  const [addProduct, { isError, error }] = useAddProductMutation();
-  console.log(error);
+  const [addProduct] = useAddProductMutation();
 
   // update product query
-  const [updateProduct, { isError: isUpdateError, error: UpdateError }] =
-    useUpdateProductMutation();
+  const [updateProduct] = useUpdateProductMutation();
 
   // redux dispatch
   const dispatch = useAppDispatch();
@@ -49,12 +58,12 @@ export default function ProductForm({ shopId }: { shopId?: string }) {
   const code = data?.data?.code || "";
   const description = data?.data?.description || "";
   const categoryId = data?.data?.category?.id || "";
-  const stock = data?.data?.stock || "";
-  const price = data?.data?.price || "";
-  const discount = data?.data?.discount || "";
+  const stock = data?.data?.stock ?? "";
+  const price = data?.data?.price ?? "";
+  const discount = data?.data?.discount ?? "";
 
   // usememo to toggle form data when updating and adding product
-  const defaultValues = useMemo(() => {
+  const defaultValues = useMemo((): Partial<TProductFormValues> | undefined => {
     if (formMode === "add") {
       return {};
     } else if (formMode === "update") {
@@ -68,17 +77,24 @@ export default function ProductForm({ shopId }: { shopId?: string }) {
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm<TProductInput>({ defaultValues });
+  } = useForm<TProductFormValues>({ defaultValues });
 
   const productImgRef = useRef<HTMLInputElement>(null);
 
-  const onSubmit: SubmitHandler<TProductInput> = async (data) => {
+  const onSubmit: SubmitHandler<TProductFormValues> = async (data) => {
     // loading true until add or update product finished
     dispatch(setLoading(true));
 
-    data.stock = Number(data.stock);
-    data.price = Number(data.price);
-    data.discount = Number(data.discount);
+    const fields = {
+      name: data.name,
+      code: data.code,
+      categoryId: data.categoryId,
+      description: data.description,
+      stock: Number(data.stock),
+      price: Number(data.price),
+      discount: Number(data.discount),
+      long_description: value,
+    };
     let images: string[] = [];
 
     if (productImgRef?.current?.files instanceof FileList) {
@@ -104,11 +120,20 @@ export default function ProductForm({ shopId }: { shopId?: string }) {
 
     // toggle add and update
     if (formMode === "add") {
-      res = await addProduct({...data, images, shopId, long_description: value});
+      if (!shopId) {
+        dispatch(setLoading(false));
+        toast.error("Please add shop first", { duration: 3000, position: "top-right" });
+        return;
+      }
+      res = await addProduct({ ...fields, images, shopId });
     }
 
     if (formMode === "update") {
-      res = await updateProduct({ productId, data: {...data, images: images.length === 0 ? data?.images : images, shopId, long_description: value} });
+      // Keep the current images unless new ones were uploaded. shopId is not sent: a product can't change shop.
+      res = await updateProduct({
+        productId,
+        data: { ...fields, ...(images.length > 0 && { images }) },
+      });
     }
 
     // success message after add or update
@@ -123,31 +148,19 @@ export default function ProductForm({ shopId }: { shopId?: string }) {
     } else{
       dispatch(setLoading(false));
       dispatch(setmodalOpen(false));
-    }
-
-    // add product error handler
-    if (isError) {
-      dispatch(setmodalOpen(false));
-      toast.error((error as CustomError).data.message, {
-        duration: 3000,
-        position: "top-right",
-      });
-    }
-
-    // update product error handler
-    if (isUpdateError) {
-      console.log(UpdateError);
-      dispatch(setmodalOpen(false));
-      toast.error((UpdateError as CustomError).data.message, {
-        duration: 3000,
-        position: "top-right",
-      });
+      // Read the error from this call's result: the hook's isError/error are from the previous render.
+      if (res?.error) {
+        toast.error((res.error as CustomError).data?.message ?? "Something went wrong", {
+          duration: 3000,
+          position: "top-right",
+        });
+      }
     }
   };
 
   // reset form data when form works as add product form
   useEffect(() => {
-    setValue(data?.data?.long_description);
+    setValue(data?.data?.long_description ?? "");
     reset(defaultValues);
     if (formMode === "add") {
       reset({});

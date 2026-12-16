@@ -1,3 +1,4 @@
+import { skipToken } from "@reduxjs/toolkit/query/react";
 import { Spin, Table } from "antd";
 import { content } from "../../components/ui/Loading";
 import { CustomError } from "../../types/baseQueryApi";
@@ -15,7 +16,7 @@ const MyShopTransaction = () => {
     error,
     isFetching,
     isLoading,
-  } = useGetMyShopTransactionQuery(myshop?.data?.id);
+  } = useGetMyShopTransactionQuery(myshop?.data?.id ?? skipToken);
 
   return (
     <>

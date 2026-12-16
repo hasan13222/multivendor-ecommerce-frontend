@@ -1,15 +1,17 @@
 import { baseApi } from "../../api/baseApi";
+import type { TResponse } from "../../../types/baseQueryApi";
+import type { TCategory } from "../../../types/categoryType";
 
 const categoryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getCategories: builder.query({
+    getCategories: builder.query<TResponse<TCategory[]>, void>({
       query: () => ({
         url: "/category",
         method: "GET",
       }),
       providesTags: ["categories"],
     }),
-    updateCategory: builder.mutation({
+    updateCategory: builder.mutation<TResponse<TCategory>, { id: string; payload: { name?: string; image?: string | null } }>({
       query: (arg) => ({
         url: `/category/${arg.id}`,
         method: "PATCH",
@@ -17,7 +19,7 @@ const categoryApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["categories"]
     }),
-    createCategory: builder.mutation({
+    createCategory: builder.mutation<TResponse<TCategory>, { name: string; image?: string }>({
       query: (payload) => ({
         url: `/category`,
         method: "POST",
@@ -25,7 +27,7 @@ const categoryApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["categories"]
     }),
-    deleteCategory: builder.mutation({
+    deleteCategory: builder.mutation<TResponse<TCategory>, string>({
       query: (id) => ({
         url: `/category/${id}`,
         method: "DELETE",

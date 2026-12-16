@@ -1,6 +1,6 @@
 // Shapes of the records the backend returns (see the server's prisma/schema.prisma).
 // Relations are optional because each endpoint includes different ones.
-import type { TProduct } from "./productType";
+import type { TProduct, TProductBase } from "./productType";
 
 export type TRole = "Admin" | "Customer" | "Vendor";
 export type TOrderStatus = "Processing" | "Delivered" | "Cancelled";
@@ -23,7 +23,7 @@ export type TShop = {
   status: "Black" | "White";
   user?: TUser;
   Product?: TProduct[];
-  followedShop?: { userId: string; shopId: string }[];
+  followedShop?: TFollowedShop[];
   _count?: { Product: number };
 };
 
@@ -35,6 +35,8 @@ export type TCoupon = {
   status: "Active" | "Invalid";
 };
 
+export type TFollowedShop = { userId: string; shopId: string };
+
 export type TReview = {
   id: string;
   orderId?: string | null;
@@ -43,7 +45,7 @@ export type TReview = {
   rating: number;
   description: string;
   createdAt: string;
-  user?: TUser;
+  user?: Pick<TUser, "name">;
   product?: TProduct;
 };
 
@@ -55,7 +57,8 @@ export type TOrder = {
   status: TOrderStatus;
   createdAt: string;
   user?: TUser;
-  product?: TProduct;
+  // The order endpoints include the product's own columns only.
+  product?: TProductBase;
   Review?: TReview | null;
 };
 
@@ -67,6 +70,33 @@ export type TTransaction = {
   createdAt: string;
   user?: TUser;
   shop?: TShop;
+};
+
+/** POST /auth/login */
+export type TLoginResult = {
+  user: TUser;
+  token: string;
+  refreshToken: string;
+};
+
+/** POST /order uses createMany, which only reports how many rows it created. */
+export type TCreateManyResult = { count: number };
+
+/** POST /order/payment */
+export type TPaymentResult = { clientSecret: string | null };
+
+export type TContact = {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  createdAt: string;
+};
+
+export type TNewsletter = {
+  id: string;
+  email: string;
+  createdAt: string;
 };
 
 /** One order as a row in the order tables (see utils/orderRows.ts). */

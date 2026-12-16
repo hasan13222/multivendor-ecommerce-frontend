@@ -20,15 +20,15 @@ import { useGetAllCouponQuery } from "../../redux/features/coupon/couponApi";
 import { useEffect, useMemo, useState } from "react";
 import CountUp from "react-countup";
 import { useGetAllTransactionQuery } from "../../redux/features/transaction/transactionApi";
-import { TShop, TTransaction, TUser } from "../../types/models";
+import { TShop } from "../../types/models";
 const AdminDashboard = () => {
   const [customerChartData, setCustomerChartData] = useState<
     { type: string; Total: number }[]
   >([]);
 
-  const { data: categories } = useGetCategoriesQuery({});
+  const { data: categories } = useGetCategoriesQuery();
 
-  const { data: coupons } = useGetAllCouponQuery({});
+  const { data: coupons } = useGetAllCouponQuery();
 
   const { data: shops } = useGetAllShopQuery(undefined);
 
@@ -54,7 +54,7 @@ const AdminDashboard = () => {
 
     const trsByMonth: Record<string, number> = {};
     months.forEach((item:string) => trsByMonth[item] = 0);
-    (transactions?.data as TTransaction[] | undefined)?.forEach((item) => {
+    transactions?.data?.forEach((item) => {
       const month = months[new Date(item?.createdAt).getMonth()];
       trsByMonth[month] = trsByMonth[month] + item?.amount;
     });
@@ -68,7 +68,7 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     const usersPerRole: Record<string, number> = {};
-    (users?.data as TUser[] | undefined)?.forEach((item) => {
+    users?.data?.forEach((item) => {
       usersPerRole[item.role] = (usersPerRole[item.role] ?? 0) + 1;
     });
 
@@ -87,7 +87,7 @@ const AdminDashboard = () => {
             extra={<a href="manage-category">Manage</a>}
           >
             <p className="text-xl font-semibold">
-              <CountUp end={categories?.data?.length} />
+              <CountUp end={categories?.data?.length ?? 0} />
             </p>
           </Card>
           <Card
@@ -96,7 +96,7 @@ const AdminDashboard = () => {
             extra={<a href="manage-coupon">Manage</a>}
           >
             <p className="text-xl font-semibold">
-              <CountUp end={coupons?.data?.length} />
+              <CountUp end={coupons?.data?.length ?? 0} />
             </p>
           </Card>
           <Card
@@ -105,7 +105,7 @@ const AdminDashboard = () => {
             extra={<a href="manage-users">Manage</a>}
           >
             <p className="text-xl font-semibold">
-              <CountUp end={users?.data?.length} />
+              <CountUp end={users?.data?.length ?? 0} />
             </p>
           </Card>
           <Card
@@ -114,7 +114,7 @@ const AdminDashboard = () => {
             extra={<a href="manage-shops">Manage</a>}
           >
             <p className="text-xl font-semibold">
-              <CountUp end={shops?.data?.length} />
+              <CountUp end={shops?.data?.length ?? 0} />
             </p>
           </Card>
         </div>

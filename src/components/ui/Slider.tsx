@@ -23,7 +23,7 @@ const Slider = () => {
           <div className="absolute w-full h-full left-0 top-0 flex flex-col justify-center items-center text-center text-white bg-black/30">
             <h1 className="text-2xl font-bold capitalize">{item?.name}</h1>
             <p className="text-base mb-2 px-5">
-              {item?.description.slice(0, 137)}...
+              {(item?.description ?? "").slice(0, 137)}...
             </p>
             <button
               onClick={() => navigate(`/products/${item.id}`)}

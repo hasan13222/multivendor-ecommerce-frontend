@@ -1,9 +1,9 @@
 import type { TableProps } from "antd";
-import { TProductManage } from "../types/productType";
+import { TProduct } from "../types/productType";
 import UpdateProduct from "../components/ui/UpdateProduct";
 
 // manage product table
-export const columns: TableProps<TProductManage>["columns"] = [
+export const columns: TableProps<TProduct>["columns"] = [
   {
     title: "Product Name",
     dataIndex: "name",

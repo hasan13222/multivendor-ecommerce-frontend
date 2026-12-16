@@ -1,8 +1,32 @@
 import { baseApi } from "../../api/baseApi";
+import type { TResponse } from "../../../types/baseQueryApi";
+import type {
+  TProduct,
+  TProductBase,
+  TSingleProduct,
+} from "../../../types/productType";
+
+type TProductQuery = {
+  searchTerm?: string;
+  limit?: number;
+  category?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  page?: number;
+};
+
+type TProductPayload = Pick<
+  TProductBase,
+  "shopId" | "categoryId" | "name" | "images" | "price" | "discount" | "stock"
+> & {
+  code?: string | null;
+  description?: string | null;
+  long_description?: string | null;
+};
 
 const productApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getProducts: builder.query({
+    getProducts: builder.query<TResponse<TProduct[]>, TProductQuery>({
       query: ({
         searchTerm = "",
         limit = 10000,
@@ -16,7 +40,7 @@ const productApi = baseApi.injectEndpoints({
       }),
       providesTags: ["products"],
     }),
-    getShopProducts: builder.query({
+    getShopProducts: builder.query<TResponse<TProduct[]>, { shopId: string; limit?: number }>({
       query: ({
         limit = 10000,
         shopId
@@ -26,7 +50,7 @@ const productApi = baseApi.injectEndpoints({
       }),
       providesTags: ["shopProduct"],
     }),
-    addProduct: builder.mutation({
+    addProduct: builder.mutation<TResponse<TProductBase>, TProductPayload>({
       query: (payload) => ({
         url: "/product",
         method: "POST",
@@ -34,14 +58,14 @@ const productApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["products", "shopProduct"],
     }),
-    deleteProduct: builder.mutation({
+    deleteProduct: builder.mutation<TResponse<TProductBase>, string>({
       query: (productId) => ({
         url: `/product/${productId}`,
         method: "DELETE",
       }),
       invalidatesTags: ["products", "shopProduct"],
     }),
-    updateProduct: builder.mutation({
+    updateProduct: builder.mutation<TResponse<TProductBase>, { productId: string; data: Partial<TProductPayload> }>({
       query: (payload) => {
         return ({
           url: `/product/${payload.productId}`,
@@ -51,7 +75,7 @@ const productApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ["products", "shopProduct"],
     }),
-    getSingleProduct: builder.query({
+    getSingleProduct: builder.query<TResponse<TSingleProduct | null>, string>({
       query: (productId) => ({
         url: `/product/${productId}`,
         method: "GET",

@@ -33,7 +33,7 @@ const ManageCategories = () => {
     error,
     isFetching,
     isLoading,
-  } = useGetCategoriesQuery({});
+  } = useGetCategoriesQuery();
 
   const [deleteCategory] = useDeleteCategoryMutation(undefined)
 

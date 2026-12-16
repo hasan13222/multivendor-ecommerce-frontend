@@ -1,8 +1,8 @@
 import type { TableProps } from "antd";
-import { TProductManage } from "../types/productType";
+import { TTransaction } from "../types/models";
 
-// manage product table
-export const transactionHistoryColumns: TableProps<TProductManage>["columns"] = [
+// transaction history table
+export const transactionHistoryColumns: TableProps<TTransaction>["columns"] = [
   {
     title: "Date",
     dataIndex: "createdAt",

@@ -18,5 +18,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node", "@testing-library/jest-dom/vitest"]
   },
-  "include": ["tests", "src", "types.d.ts", "vitest.config.ts"]
+  "include": ["tests", "src", "types.d.ts", "vitest.config.ts", "playwright.config.ts"]
 }

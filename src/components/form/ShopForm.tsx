@@ -6,9 +6,9 @@ import {
 } from "../../redux/features/shop/shopApi";
 import { toast } from "sonner";
 import { useRef } from "react";
-import axios from "axios";
+import { uploadToImgbb } from "../../utils/uploadToImgbb";
 
-const ShopForm = ({ setShopModalOpen }: any) => {
+const ShopForm = ({ setShopModalOpen }: { setShopModalOpen: (open: boolean) => void }) => {
   const { data: myshop } = useGetMyShopQuery(undefined);
   type TShop = {
     name?: string;
@@ -33,69 +33,24 @@ const ShopForm = ({ setShopModalOpen }: any) => {
   const shopLogoRef = useRef<HTMLInputElement>(null);
 
   // getting client contact message
-  const onSubmit = async (data: any) => {
-    if (myshop?.data) {
-      if (shopLogoRef?.current?.files instanceof FileList) {
-        await axios
-          .post(
-            `https://api.imgbb.com/1/upload?key=787a92272c8fe84458fd69331f72c734`,
-            { image: shopLogoRef?.current?.files[0] },
-            {
-              headers: { "content-Type": "multipart/form-data" },
-            }
-          )
-          .then(async (uploadedImgData) => {
-            const updatedShop = await updateShop({
-              shopId: myshop?.data?.id,
-              payload: {...data, logo: uploadedImgData.data.data.display_url},
-            });
-            if (updatedShop.data) {
-              toast("shop updated successfully");
-            } else {
-              toast("shop update failed");
-            }
-          })
-          .catch(async () => {
-            const updatedShop = await updateShop({
-              shopId: myshop?.data?.id,
-              payload: data,
-            });
-            if (updatedShop.data) {
-              toast("shop updated successfully");
-            } else {
-              toast("shop update failed");
-            }
-          });
+  const onSubmit = async (data: TShop) => {
+    // Upload a new logo if one was chosen. If the upload fails, save the rest anyway.
+    const logoFile = shopLogoRef.current?.files?.[0];
+    let payload: TShop = data;
+    if (logoFile) {
+      try {
+        payload = { ...data, logo: await uploadToImgbb(logoFile) };
+      } catch (err) {
+        toast.warning(`${(err as Error).message}. Saving without the new logo.`);
       }
+    }
 
-      
+    if (myshop?.data) {
+      const updatedShop = await updateShop({ shopId: myshop?.data?.id, payload });
+      toast(updatedShop.data ? "shop updated successfully" : "shop update failed");
     } else {
-      if (shopLogoRef?.current?.files instanceof FileList) {
-        await axios
-          .post(
-            `https://api.imgbb.com/1/upload?key=787a92272c8fe84458fd69331f72c734`,
-            { image: shopLogoRef?.current?.files[0] },
-            {
-              headers: { "content-Type": "multipart/form-data" },
-            }
-          )
-          .then(async (uploadedImgData) => {
-            const createdShop = await createShop({...data, logo: uploadedImgData.data.data.display_url});
-            if (createdShop.data) {
-              toast("shop created successfully");
-            } else {
-              toast("shop create failed");
-            }
-          })
-          .catch(async () => {
-            const createdShop = await createShop(data);
-            if (createdShop.data) {
-              toast("shop created successfully");
-            } else {
-              toast("shop create failed");
-            }
-          });
-      }
+      const createdShop = await createShop(payload);
+      toast(createdShop.data ? "shop created successfully" : "shop create failed");
     }
 
     setShopModalOpen(false);
@@ -123,8 +78,8 @@ const ShopForm = ({ setShopModalOpen }: any) => {
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="image">Bike Image</label>
-          <input ref={shopLogoRef} type="file" />
+          <label htmlFor="shop-logo">Shop Logo</label>
+          <input id="shop-logo" ref={shopLogoRef} type="file" accept="image/*" />
         </div>
 
         <input

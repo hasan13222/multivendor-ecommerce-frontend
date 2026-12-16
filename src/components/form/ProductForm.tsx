@@ -13,13 +13,14 @@ import {
 } from "../../redux/features/product/productApi";
 import { toast } from "sonner";
 import { CustomError } from "../../types/baseQueryApi";
-import axios from "axios";
+import { uploadToImgbb } from "../../utils/uploadToImgbb";
 import { useGetCategoriesQuery } from "../../redux/features/category/categoryApi";
+import { TCategory } from "../../types/categoryType";
 
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 
-export default function ProductForm({shopId}:any) {  
+export default function ProductForm({ shopId }: { shopId?: string }) {
   const [value, setValue] = useState('');
 
   // redux product state
@@ -83,24 +84,20 @@ export default function ProductForm({shopId}:any) {
     if (productImgRef?.current?.files instanceof FileList) {
       const imageAttachmentFiles = Array.from(productImgRef?.current?.files);
 
-      // Create an array of promises for image uploads
-      const uploadPromises = imageAttachmentFiles.map(async (item) => {
-        const formData = new FormData();
-        formData.append("image", item);
+      // Upload every chosen image in parallel
+      const uploadPromises = imageAttachmentFiles.map(uploadToImgbb);
 
-        const imgData = await axios.post(
-          `https://api.imgbb.com/1/upload?key=787a92272c8fe84458fd69331f72c734`,
-          formData,
-          {
-            headers: { "Content-Type": "multipart/form-data" },
-          }
-        );
-
-        return imgData.data.data.display_url; // Return the uploaded image URL
-      });
-
-      // Wait for all uploads to complete
-      images = await Promise.all(uploadPromises);
+      // Wait for all uploads to complete; on failure stop instead of leaving the spinner running
+      try {
+        images = await Promise.all(uploadPromises);
+      } catch (err) {
+        dispatch(setLoading(false));
+        toast.error((err as Error).message || "Image upload failed", {
+          duration: 3000,
+          position: "top-right",
+        });
+        return;
+      }
     }
 
     let res;
@@ -156,7 +153,7 @@ export default function ProductForm({shopId}:any) {
       reset({});
       setValue("")
     }
-  }, [data?.data?.image, reset, defaultValues, formMode]);
+  }, [data?.data?.long_description, reset, defaultValues, formMode]);
 
   return (
     // product add and update form
@@ -189,7 +186,7 @@ export default function ProductForm({shopId}:any) {
           {...register("categoryId", { required: formMode === "add" })}
         >
           <option value="0" disabled>Select Category</option>
-          {categories?.data.map((category: any) => (
+          {categories?.data.map((category: TCategory) => (
             <option value={category.id} key={category.name}>
               {category.name}
             </option>

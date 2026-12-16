@@ -9,10 +9,11 @@ import CountUp from "react-countup";
 import MySuccessOrder from "../order/MySuccessOrder";
 import VendorDashboard from "./VendorDashboard";
 import AdminDashboard from "./AdminDashboard";
+import { TOrder } from "../../types/models";
 
 const Dashboard = () => {
 
-  let decoded: any;
+  let decoded: CustomJwtPayload | undefined;
   const token = localStorage.getItem("token");
   if (token) {
     decoded = jwtDecode(token) as CustomJwtPayload;
@@ -51,7 +52,7 @@ const Dashboard = () => {
                   <CountUp
                     end={
                       customerProducts?.data?.filter(
-                        (item: any) => item.status === "Delivered"
+                        (item: TOrder) => item.status === "Delivered"
                       ).length
                     }
                   />

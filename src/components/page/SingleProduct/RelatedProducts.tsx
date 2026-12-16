@@ -7,7 +7,7 @@ import { TProduct } from "../../../types/productType";
 import Product from "../../ui/Product";
 
 const RelatedProducts = ({ category }:{category:string}) => {
-  const { data, isError, error, isLoading, isFetching }: Record<string, any> =
+  const { data, isError, error, isLoading, isFetching } =
     useGetProductsQuery({
       limit: 8,
       category,

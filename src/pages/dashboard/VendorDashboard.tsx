@@ -14,6 +14,8 @@ import { useGetMyShopQuery } from "../../redux/features/shop/shopApi";
 import { useGetMyShopOrderQuery } from "../../redux/features/order/orderApi";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { shopOrderStatusColumns } from "../../constants/shopOrderStatus";
+import { TOrder, TTransaction } from "../../types/models";
+import { toOrderRow } from "../../utils/orderRows";
 const VendorDashboard = () => {
   // my shop
   const { data: myshop } = useGetMyShopQuery(undefined);
@@ -23,7 +25,7 @@ const VendorDashboard = () => {
   //   my shop earning
   const totalEarning = useMemo(() => {
     const total = transactions?.data?.reduce(
-      (acc: number, item: any) => acc + item.amount,
+      (acc: number, item: TTransaction) => acc + item.amount,
       0
     );
     return total;
@@ -33,20 +35,14 @@ const VendorDashboard = () => {
   const { data: myshopOrders } = useGetMyShopOrderQuery(undefined);
 
   const modifiedData = useMemo(() => {
-    return myshopOrders?.data?.map((item: any) => {
-      return { id: item.id, name: item.product.name, status: item.status, price: item.product.price, qty: item.qty, code: item.product.code, date: item.createdAt, productId: item.product.id }
-    })
+    return (myshopOrders?.data as TOrder[] | undefined)?.map(toOrderRow)
   }, [myshopOrders])
 
   const revenuesByProductCode = useMemo(() => {
     const revenues: Record<string, number> = {};
-    myshopOrders?.data?.map((item: any) => {
-      if (revenues[item?.product?.code]) {
-        revenues[item?.product?.code] =
-          revenues[item?.product?.code] + item?.product?.price * item?.qty;
-      } else {
-        revenues[item?.product?.code] = item?.product?.price * item?.qty;
-      }
+    (myshopOrders?.data as TOrder[] | undefined)?.forEach((item) => {
+      const code = item.product?.code ?? "";
+      revenues[code] = (revenues[code] ?? 0) + (item.product?.price ?? 0) * item.qty;
     });
 
     return Object.keys(revenues).map((item: string) => {
@@ -120,7 +116,7 @@ const VendorDashboard = () => {
               style={{ minWidth: "750px" }}
               columns={shopOrderStatusColumns}
               pagination={false}
-              dataSource={modifiedData?.filter((item: any) => item.status === "Delivered").slice(0,5)}
+              dataSource={modifiedData?.filter((item) => item.status === "Delivered").slice(0,5)}
               rowKey={(record) => record.id}
             />
           </div>

@@ -3,7 +3,7 @@ import { Spin } from "antd";
 import { TProduct } from "../../types/productType";
 import { content } from "../../components/ui/Loading";
 import { CustomError } from "../../types/baseQueryApi";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import { FaAngleUp } from "react-icons/fa";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { useParams } from "react-router-dom";
@@ -20,11 +20,11 @@ import { toast } from "sonner";
 
 const ShopProducts = () => {
   const [hasMore, setHasMore] = useState(true);
-  const [postLimit, setPostLimit] = useState(8);
+  const [postLimit, setPostLimit] = useState(12);
 
   const { shopId } = useParams();
 
-  const { data, isError, error, isLoading, isFetching }: Record<string, any> =
+  const { data, isError, error, isLoading, isFetching } =
     useGetShopProductsQuery({
       limit: postLimit,
       shopId,
@@ -64,10 +64,6 @@ const ShopProducts = () => {
     }
      
   }
-
-  useEffect(() => {
-    loadData();
-  }, []);
 
   return (
     <>

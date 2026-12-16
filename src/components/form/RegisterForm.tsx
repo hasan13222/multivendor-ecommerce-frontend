@@ -1,4 +1,6 @@
 import { useForm } from "react-hook-form";
+
+type TRegisterValues = { name: string; role: string; email: string; password: string };
 import { useNavigate } from "react-router-dom";
 import { useRegisterMutation } from "../../redux/features/auth/authApi";
 
@@ -8,13 +10,13 @@ const RegisterForm = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm();
+  } = useForm<TRegisterValues>();
 
   const [signup] = useRegisterMutation(undefined);
 
   const navigate = useNavigate();
   // getting client contact message
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: TRegisterValues) => {
     const user = await signup(data);
     if(user.data){
       navigate('/login');

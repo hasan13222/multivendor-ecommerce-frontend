@@ -2,11 +2,11 @@ import { jwtDecode } from "jwt-decode";
 import { CustomJwtPayload } from "../../../types";
 import { menuItems } from "../../constants/menuItems";
 import { NavLink } from "react-router-dom";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { Button, Drawer } from "antd";
 import { FaBars } from "react-icons/fa";
 import '../../styles/dashboard.css'
-const DashboardLayout = ({children}: any) => {
+const DashboardLayout = ({children}: { children: ReactNode }) => {
   const [open, setOpen] = useState(false);
 
   const showDrawer = () => {
@@ -17,7 +17,7 @@ const DashboardLayout = ({children}: any) => {
     setOpen(false);
   };
 
-  let decoded: any;
+  let decoded: CustomJwtPayload | undefined;
   const token = localStorage.getItem("token");
   if (token) {
     decoded = jwtDecode(token) as CustomJwtPayload;

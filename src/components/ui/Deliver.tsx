@@ -1,9 +1,10 @@
 import { Button,  } from "antd";
 import { toast } from "sonner";
+import { TOrderRow } from "../../types/models";
 import { useChangeOrderStatusMutation } from "../../redux/features/order/orderApi";
 
-const Deliver = ({ orderItem }: any) => {
-  const [cancelOrder] = useChangeOrderStatusMutation(orderItem);
+const Deliver = ({ orderItem }: { orderItem: TOrderRow }) => {
+  const [cancelOrder] = useChangeOrderStatusMutation();
   
 
   async function cancelOrderHandler(){

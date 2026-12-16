@@ -20,9 +20,10 @@ import { useGetAllCouponQuery } from "../../redux/features/coupon/couponApi";
 import { useEffect, useMemo, useState } from "react";
 import CountUp from "react-countup";
 import { useGetAllTransactionQuery } from "../../redux/features/transaction/transactionApi";
+import { TShop, TTransaction, TUser } from "../../types/models";
 const AdminDashboard = () => {
   const [customerChartData, setCustomerChartData] = useState<
-    Record<string, any>[]
+    { type: string; Total: number }[]
   >([]);
 
   const { data: categories } = useGetCategoriesQuery({});
@@ -53,7 +54,7 @@ const AdminDashboard = () => {
 
     const trsByMonth: Record<string, number> = {};
     months.forEach((item:string) => trsByMonth[item] = 0);
-    transactions?.data?.map((item: any) => {
+    (transactions?.data as TTransaction[] | undefined)?.forEach((item) => {
       const month = months[new Date(item?.createdAt).getMonth()];
       trsByMonth[month] = trsByMonth[month] + item?.amount;
     });
@@ -66,16 +67,13 @@ const AdminDashboard = () => {
   console.log(transactions, transactionsByMonth);
 
   useEffect(() => {
-    const roleWiseData: Record<string, any> = {};
-    users?.data?.forEach((item: any) => {
-      const role = item.role;
-      return roleWiseData[role]
-        ? roleWiseData[role].push(item._id)
-        : (roleWiseData[role] = [item._id]);
+    const usersPerRole: Record<string, number> = {};
+    (users?.data as TUser[] | undefined)?.forEach((item) => {
+      usersPerRole[item.role] = (usersPerRole[item.role] ?? 0) + 1;
     });
 
-    const customerChartArray = Object.keys(roleWiseData).map((key: string) => {
-      return { type: key, Total: roleWiseData[key].length };
+    const customerChartArray = Object.keys(usersPerRole).map((key: string) => {
+      return { type: key, Total: usersPerRole[key] };
     });
     setCustomerChartData(customerChartArray);
   }, [users]);
@@ -134,7 +132,7 @@ const AdminDashboard = () => {
             </tr>
           </thead>
           <tbody>
-            {shops?.data?.map((item: any) => (
+            {shops?.data?.map((item: TShop) => (
               <tr className="border-b" key={item.id}>
                 <td className="text-center p-3">{item.name}</td>
                 <td className="text-center p-3">{item?._count?.Product}</td>

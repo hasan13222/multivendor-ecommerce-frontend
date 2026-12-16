@@ -1,5 +1,7 @@
 import { Spin, Table } from "antd";
 import { content } from "../../components/ui/Loading";
+import { TOrder } from "../../types/models";
+import { toOrderRow } from "../../utils/orderRows";
 import { CustomError } from "../../types/baseQueryApi";
 import { useGetMyOrderQuery } from "../../redux/features/order/orderApi";
 import { successOrderHistoryColumns } from "../../constants/successorderHistory";
@@ -13,9 +15,7 @@ const MySuccessOrder = () => {
     isFetching,
     isLoading,
   } = useGetMyOrderQuery({});
-  const modifiedData = products?.data?.map((item:any) => {
-    return {id: item.id, name: item.product.name, status: item.status, price: item.product.price, qty: item.qty, code: item.product.code, date: item.createdAt, productId: item.product.id}
-  })
+  const modifiedData = (products?.data as TOrder[] | undefined)?.map(toOrderRow)
   return (
     <>
       <div className="container mx-auto">
@@ -35,7 +35,7 @@ const MySuccessOrder = () => {
             style={{ minWidth: "750px" }}
             pagination={false}
             columns={successOrderHistoryColumns}
-            dataSource={modifiedData?.filter((item:any) => item.status === "Delivered").slice(0,5)}
+            dataSource={modifiedData?.filter((item) => item.status === "Delivered").slice(0,5)}
             rowKey={(record) => record.id}
           />
         </div>

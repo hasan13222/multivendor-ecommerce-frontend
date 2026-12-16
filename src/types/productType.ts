@@ -1,8 +1,11 @@
+import type { TCategory } from "./categoryType";
+import type { TReview } from "./models";
+
 export interface TProduct {
   id: string;
   shopId: string,
   categoryId: string,
-  category: Record<string, any>;
+  category: TCategory;
   name: string,
   description:string;
   code: string,
@@ -10,11 +13,11 @@ export interface TProduct {
   price: number,
   discount: number,
   stock: number,
-  Reviews: object[],
+  Reviews: TReview[],
 }
 
 export interface TProductInput extends TProduct {
-  picture: any;
+  picture: FileList;
 }
 
 export interface TProductManage {

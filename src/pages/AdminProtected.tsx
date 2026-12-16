@@ -1,9 +1,9 @@
 import { jwtDecode } from "jwt-decode";
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { CustomJwtPayload } from "./../../types.d";
 
-const AdminProtected = ({ children }: any) => {
+const AdminProtected = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   let decoded;
   const token = localStorage.getItem("token");

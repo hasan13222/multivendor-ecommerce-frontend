@@ -1,4 +1,6 @@
 import { useForm } from "react-hook-form";
+
+type TForgetPasswordValues = { email: string };
 import { useForgetPasswordMutation } from "../../redux/features/auth/authApi";
 import { CustomError } from "../../types/baseQueryApi";
 import { toast } from "sonner";
@@ -9,13 +11,13 @@ const ForgetPasswordForm = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm();
+  } = useForm<TForgetPasswordValues>();
 
   const [forgetPassword, { isError, error }] =
     useForgetPasswordMutation(undefined);
 
   // getting client contact message
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: TForgetPasswordValues) => {
     const user = await forgetPassword(data);
     if (user.data) {
       toast("Please check email to reset your password")

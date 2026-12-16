@@ -19,7 +19,7 @@ const Cart = () => {
     data: cartProducts,
     isError,
     isFetching,
-  }: Record<string, any> = useGetCartProductsQuery(cartItemIds);
+  } = useGetCartProductsQuery(cartItemIds);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();

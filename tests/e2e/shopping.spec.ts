@@ -1,0 +1,174 @@
+import { expect, makeProduct, ok, test, type MockApi, type TMockProduct } from "./fixtures";
+
+const phone = makeProduct({ id: "p-phone", name: "Smart Phone", price: 200, stock: 5 });
+const laptop = makeProduct({ id: "p-laptop", name: "Laptop Pro", price: 1000 });
+const novel = makeProduct({
+  id: "p-novel",
+  name: "Mystery Novel",
+  price: 20,
+  category: { id: "cat-2", name: "Books" },
+});
+const catalog = [phone, laptop, novel];
+
+/** A small fake catalog that honours searchTerm, category and the cart lookup. */
+const mockCatalog = (api: MockApi, products: TMockProduct[] = catalog) => {
+  api.on("GET", "/category", ok([{ id: "cat-1", name: "Electronics" }, { id: "cat-2", name: "Books" }]));
+  api.on("GET", "/product", (_req, url) => {
+    const term = (url.searchParams.get("searchTerm") ?? "").toLowerCase();
+    const category = url.searchParams.get("category") ?? "";
+    const found = products.filter(
+      (p) => p.name.toLowerCase().includes(term) && (!category || p.category.name === category),
+    );
+    return { body: ok(found, { page: 1, total: found.length, limit: 6 }) };
+  });
+  api.on("POST", "/product/cart", (req) => {
+    const ids = (req.postDataJSON() ?? []) as string[];
+    return { body: ok(products.filter((p) => ids.includes(p.id))) };
+  });
+  for (const p of products) {
+    api.on("GET", `/product/${p.id}`, ok(p));
+    api.on("GET", `/review/${p.id}`, ok([]));
+  }
+};
+
+test.describe("browsing products", () => {
+  test("lists products from the API", async ({ page, api }) => {
+    mockCatalog(api);
+    await page.goto("/products");
+
+    await expect(page.getByRole("heading", { name: "Our Products" })).toBeVisible();
+    for (const p of catalog) {
+      await expect(page.getByRole("heading", { name: p.name })).toBeVisible();
+    }
+    await expect(page.getByText("$1000")).toBeVisible();
+  });
+
+  test("searches by product name", async ({ page, api }) => {
+    mockCatalog(api);
+    await page.goto("/products");
+    await expect(page.getByRole("heading", { name: "Smart Phone" })).toBeVisible();
+
+    await page.getByPlaceholder("Type product name here...", { exact: true }).fill("laptop");
+    await page.getByRole("button", { name: "Search", exact: true }).first().click();
+
+    await expect(page.getByRole("heading", { name: "Laptop Pro" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Smart Phone" })).toHaveCount(0);
+    await api.waitFor("GET", "/product");
+    expect(api.requests.some((r) => r.url.searchParams.get("searchTerm") === "laptop")).toBe(true);
+
+    await page.getByRole("button", { name: "Clear Search & Filter" }).first().click();
+    await expect(page.getByRole("heading", { name: "Smart Phone" })).toBeVisible();
+  });
+
+  test("shows a message when nothing matches", async ({ page, api }) => {
+    mockCatalog(api, []);
+    await page.goto("/products");
+    await expect(page.getByText("No Product Found")).toBeVisible();
+  });
+
+  test("opens a product's details from its card", async ({ page, api }) => {
+    mockCatalog(api);
+    await page.goto("/products");
+
+    const card = page.locator(".card").filter({ hasText: "Smart Phone" });
+    await card.getByRole("button", { name: "View Details" }).click();
+
+    await expect(page).toHaveURL(`/products/${phone.id}`);
+    await expect(page.getByText("Availability: 5 in Stock")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Gadget Shop" })).toBeVisible();
+    await expect(page.getByText("No Review found for the product")).toBeVisible();
+  });
+});
+
+test.describe("cart and checkout", () => {
+  test("adds a product to the cart and works out the totals", async ({ page, api }) => {
+    mockCatalog(api);
+    await page.goto(`/products/${phone.id}`);
+    await expect(page.getByText("Availability: 5 in Stock")).toBeVisible();
+
+    await page.locator(".addToCart input").fill("2");
+    await page.getByRole("button", { name: "ADD TO CART" }).click();
+    await expect(page.getByText("The Item added to the cart")).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cartItems") ?? "[]"))).toEqual([
+      { productId: phone.id, qty: 2 },
+    ]);
+
+    // Adding the same product again is refused.
+    await page.getByRole("button", { name: "ADD TO CART" }).click();
+    await expect(page.getByText("The Item is Already In Your Cart")).toBeVisible();
+
+    // The cart link in the header is a full page load; the cart is restored from localStorage.
+    await page.goto("/cart");
+    const row = page.locator(`tr#${phone.id}`);
+    await expect(row).toContainText("Smart Phone");
+    await expect(row).toContainText("400");
+
+    const summary = page.locator(".price_details");
+    await expect(summary).toContainText("Subtotal$400");
+    await expect(summary).toContainText("Vat (15%)$60.00");
+    await expect(summary).toContainText("Total$460.00");
+
+    await row.getByRole("button", { name: "+" }).click();
+    await expect(summary).toContainText("Subtotal$600");
+    await expect(summary).toContainText("Total$690.00");
+
+    await row.getByRole("button", { name: "-" }).click();
+    await expect(summary).toContainText("Subtotal$400");
+  });
+
+  test("flags an item when the quantity is more than the stock", async ({ page, api }) => {
+    mockCatalog(api);
+    await page.addInitScript((id) => {
+      localStorage.setItem("cartItems", JSON.stringify([{ productId: id, qty: 5 }]));
+    }, phone.id);
+    await page.goto("/cart");
+
+    const row = page.locator(`tr#${phone.id}`);
+    await expect(row).toContainText("Smart Phone");
+    await row.getByRole("button", { name: "+" }).click();
+
+    await expect(row.getByText("The Item is stock out")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Proceed to Checkout" })).toBeDisabled();
+  });
+
+  test("removes an item from the cart", async ({ page, api }) => {
+    mockCatalog(api);
+    await page.addInitScript((id) => {
+      if (sessionStorage.getItem("cart-seeded")) return;
+      sessionStorage.setItem("cart-seeded", "1");
+      localStorage.setItem("cartItems", JSON.stringify([{ productId: id, qty: 1 }]));
+    }, novel.id);
+    await page.goto("/cart");
+    await expect(page.locator(`tr#${novel.id}`)).toContainText("Mystery Novel");
+
+    await page.locator(`tr#${novel.id}`).getByRole("button").last().click();
+
+    await expect(page.getByText("You have no products in your cart.")).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("cartItems"))).toBe("[]");
+  });
+
+  test("checkout asks a visitor to log in", async ({ page, api }) => {
+    mockCatalog(api);
+    await page.addInitScript((id) => {
+      localStorage.setItem("cartItems", JSON.stringify([{ productId: id, qty: 1 }]));
+    }, novel.id);
+    await page.goto("/cart");
+
+    await page.getByRole("button", { name: "Proceed to Checkout" }).click();
+    await expect(page).toHaveURL("/login");
+  });
+
+  test("a logged-in customer reaches the checkout form", async ({ page, api, loginAs }) => {
+    mockCatalog(api);
+    await loginAs("Customer");
+    await page.addInitScript((id) => {
+      localStorage.setItem("cartItems", JSON.stringify([{ productId: id, qty: 1 }]));
+    }, novel.id);
+    await page.goto("/cart");
+
+    await page.getByRole("button", { name: "Proceed to Checkout" }).click();
+    await expect(page).toHaveURL("/checkout");
+    await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Billing Details" })).toBeVisible();
+  });
+});

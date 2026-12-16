@@ -4,7 +4,6 @@ import { useGetProductsQuery } from "../../redux/features/product/productApi";
 import { Modal, Pagination, Spin } from "antd";
 import { TProduct } from "../../types/productType";
 import { content } from "../../components/ui/Loading";
-import { CustomError } from "../../types/baseQueryApi";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import {
   clearFilter,
@@ -12,9 +11,10 @@ import {
   setSearchTerm,
 } from "../../redux/features/product/productQuerySlice";
 import { Fragment, SyntheticEvent, useRef } from "react";
+import LoadError from "../../components/ui/LoadError";
+import BackToTop from "../../components/ui/BackToTop";
 import { setFilterModalOpen } from "../../redux/features/product/productSlice";
 import FilterForm from "../../components/form/FilterForm";
-import { FaAngleUp } from "react-icons/fa";
 import { FaX } from "react-icons/fa6";
 
 const Products = () => {
@@ -30,7 +30,7 @@ const Products = () => {
   );
   const { filterModalOpen } = useAppSelector((state) => state.product);
 
-  const { data, isError, error, isLoading, isFetching } = useGetProductsQuery({
+  const { data, isError, error, isLoading, refetch } = useGetProductsQuery({
     searchTerm,
     limit: 6,
     category,
@@ -39,9 +39,10 @@ const Products = () => {
     page: page,
   });
 
-  console.log(data);
-
+  // the sidebar (desktop) and the top row (mobile) each have a search form
   const searchFormRef = useRef<HTMLFormElement>(null);
+  const mobileSearchFormRef = useRef<HTMLFormElement>(null);
+  const products = data?.data ?? [];
 
   const handleSearch = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -62,6 +63,7 @@ const Products = () => {
     dispatch(setSearchTerm(""));
     dispatch(clearFilter());
     searchFormRef.current?.reset();
+    mobileSearchFormRef.current?.reset();
   };
 
   const onPageChange = (page: number) => {
@@ -78,18 +80,22 @@ const Products = () => {
                 onClick={handleClearFilter}
                 className="py-2 rounded-md flex justify-center gap-1 items-center bg-black hover:bg-black/70 text-white"
               >
-                <FaX size={14}/> <span>Clear Search & Filter</span>
+                <FaX size={14} aria-hidden="true" /> <span>Clear Search & Filter</span>
               </button>
-              <form ref={searchFormRef} onSubmit={handleSearch}>
+              <form ref={searchFormRef} onSubmit={handleSearch} role="search">
+                <label htmlFor="product-search" className="sr-only">
+                  Search products
+                </label>
                 <input
+                  id="product-search"
                   name="searchText"
-                  type="text"
+                  type="search"
                   className="py-2 border rounded-md px-2 w-full"
                   placeholder="Type product name here..."
                 />
                 <button
                   type="submit"
-                  className="bg-green-500 py-2 rounded-md hover:bg-green-400 text-white mt-2 w-full"
+                  className="bg-primary py-2 rounded-md hover:bg-txtColor text-white mt-2 w-full"
                 >
                   Search
                 </button>
@@ -101,15 +107,15 @@ const Products = () => {
               
             </div>
           </div>
-          <div className="products_wrapper">
-            <h2 className="font-bold text-3xl mb-5">Our Products</h2>
+          <div className="products_wrapper flex-1 min-w-0">
+            <h1 className="font-bold text-3xl mb-5">Our Products</h1>
             {/* search filter row */}
             <div className="search_filter flex md:hidden flex-wrap items-center gap-4 mb-4">
               <button
                 onClick={showFilterModal}
-                className="btn btn-accent text-white"
+                className="btn border-none bg-accentColor text-txtColor hover:bg-txtColor hover:text-white"
               >
-                <CiFilter className="text-lg text-white" /> <span>Filter</span>
+                <CiFilter className="text-lg" aria-hidden="true" /> <span>Filter</span>
               </button>
 
               <Modal
@@ -120,37 +126,48 @@ const Products = () => {
               >
                 <FilterForm />
               </Modal>
-              <form ref={searchFormRef} onSubmit={handleSearch}>
+              <form
+                ref={mobileSearchFormRef}
+                onSubmit={handleSearch}
+                role="search"
+                className="flex"
+              >
+                <label htmlFor="product-search-mobile" className="sr-only">
+                  Search products
+                </label>
                 <input
+                  id="product-search-mobile"
                   name="searchText"
-                  type="text"
-                  className="input input-bordered"
-                  placeholder="type product name here..."
+                  type="search"
+                  className="input input-bordered min-w-0 flex-1"
+                  placeholder="Search products"
                 />
                 <button
                   type="submit"
-                  className="btn btn-success text-white ml-1"
+                  className="btn border-none bg-primary text-white hover:bg-txtColor ml-1"
                 >
                   Search
                 </button>
               </form>
               <button
                 onClick={handleClearFilter}
-                className="btn btn-secondary text-white"
+                className="btn border-none bg-txtColor text-white hover:bg-txtColor/80"
               >
                 Clear Search & Filter
               </button>
             </div>
 
-            {isLoading && isFetching && (
+            {isLoading && (
               <Spin tip="Loading" size="large">
                 {content}
               </Spin>
             )}
-            {isError && <p>{(error as CustomError)?.data?.message}</p>}
+            {isError && (
+              <LoadError what="products" error={error} onRetry={refetch} />
+            )}
 
             <div className="featured_products grid md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-7">
-              {data?.data?.map((product: TProduct) => (
+              {products.map((product: TProduct) => (
                 <Fragment key={product.id}>
                   <Product item={product} />
                 </Fragment>
@@ -158,33 +175,26 @@ const Products = () => {
             </div>
 
             {/* pagination */}
-            {(data?.data?.length ?? 0) > 0 ? <div className="flex justify-end mt-7">
-              <Pagination
-                onChange={onPageChange}
-                defaultCurrent={data?.meta?.page}
-                total={data?.meta?.total}
-                pageSize={data?.meta?.limit}
-              />
-            </div> : <h3>No Product Found</h3>}
-            
+            {products.length > 0 && (
+              <div className="flex justify-end mt-7">
+                <Pagination
+                  onChange={onPageChange}
+                  defaultCurrent={data?.meta?.page}
+                  total={data?.meta?.total}
+                  pageSize={data?.meta?.limit}
+                />
+              </div>
+            )}
+            {!isLoading && !isError && products.length === 0 && (
+              <div className="rounded-md border bg-white p-5">
+                <h2 className="font-semibold text-lg">No Product Found</h2>
+                <p>Try a different search term or clear the filters.</p>
+              </div>
+            )}
           </div>
         </div>
       </div>
-      <button
-        onClick={() =>
-          window.scrollTo({
-            top: 0,
-            left: 0,
-            behavior: "smooth",
-          })
-        }
-        className="fixed z-50 bottom-5 right-5 flex flex-col items-center py-1 rounded-sm px-3 bg-rose-400 text-white"
-      >
-        <span>
-          <FaAngleUp />
-        </span>
-        <span>Top</span>
-      </button>
+      <BackToTop />
     </>
   );
 };

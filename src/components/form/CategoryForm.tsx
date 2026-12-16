@@ -107,7 +107,7 @@ const CategoryForm = ({ formMode, category, setCatModalOpen }: TCategoryFormProp
             className="py-2 border rounded-md px-2"
             {...register("name", { required: true, validate: (v) => v.trim() !== "" })}
           />
-          <p className="text-red-500">
+          <p className="text-danger">
             {errors.name && <span>This field is required</span>}
           </p>
         </div>
@@ -141,7 +141,7 @@ const CategoryForm = ({ formMode, category, setCatModalOpen }: TCategoryFormProp
               />
               <button
                 type="button"
-                className="text-red-600 underline"
+                className="text-danger underline"
                 onClick={() => {
                   setValue("imageUrl", "");
                   setValue("imageFile", undefined);
@@ -154,12 +154,12 @@ const CategoryForm = ({ formMode, category, setCatModalOpen }: TCategoryFormProp
           )}
         </div>
         {isError && (
-          <p className="text-rose-500">
+          <p className="text-danger">
             {(error as CustomError).data?.message}
           </p>
         )}
         {isCreateCatErr && (
-          <p className="text-rose-500">
+          <p className="text-danger">
             {(catErr as CustomError).data?.message}
           </p>
         )}

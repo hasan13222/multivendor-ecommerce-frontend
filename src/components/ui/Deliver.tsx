@@ -21,8 +21,8 @@ const Deliver = ({ orderItem }: { orderItem: TOrderRow }) => {
   } 
   return (
     <>
-      {orderItem?.status === "Processing" && <Button className="mr-1 bg-red-500" onClick={() => cancelOrderHandler()}>Cancel</Button>}
-      {orderItem?.status === "Processing" && <Button className="bg-green-500" onClick={() => deliverOrderHandler()}>Deliver</Button>}
+      {orderItem?.status === "Processing" && <Button className="mr-1 bg-danger text-white" onClick={() => cancelOrderHandler()}>Cancel</Button>}
+      {orderItem?.status === "Processing" && <Button className="bg-positive text-white" onClick={() => deliverOrderHandler()}>Deliver</Button>}
       
     </>
   );

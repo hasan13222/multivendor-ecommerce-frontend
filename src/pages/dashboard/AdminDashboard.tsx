@@ -21,6 +21,7 @@ import { useEffect, useMemo, useState } from "react";
 import CountUp from "react-countup";
 import { useGetAllTransactionQuery } from "../../redux/features/transaction/transactionApi";
 import { TShop } from "../../types/models";
+import { brandColors } from "../../constants/brandColors";
 const AdminDashboard = () => {
   const [customerChartData, setCustomerChartData] = useState<
     { type: string; Total: number }[]
@@ -125,8 +126,8 @@ const AdminDashboard = () => {
         <table className="overflow-auto border w-full">
           <thead className="">
             <tr>
-              <th className="bg-[#82ca9d] text-white px-3 py-2">Name</th>
-              <th className="bg-[#82ca9d] text-white px-3 py-2">
+              <th className="bg-primary text-white px-3 py-2">Name</th>
+              <th className="bg-primary text-white px-3 py-2">
                 No. Of Products
               </th>
             </tr>
@@ -167,8 +168,8 @@ const AdminDashboard = () => {
                 <Area
                   type="monotone"
                   dataKey="amount"
-                  stroke="#8884d8"
-                  fill="#8884d8"
+                  stroke={brandColors.primary}
+                  fill={brandColors.primary}
                 />
               </AreaChart>
             );
@@ -199,8 +200,8 @@ const AdminDashboard = () => {
                 <Legend />
                 <Bar
                   dataKey="Total"
-                  fill="#82ca9d"
-                  activeBar={<Rectangle fill="gold" stroke="purple" />}
+                  fill={brandColors.secondary}
+                  activeBar={<Rectangle fill={brandColors.accentColor} stroke={brandColors.txtColor} />}
                 />
               </BarChart>
             );

@@ -18,7 +18,7 @@ const AdminProtected = ({ children }: { children: ReactNode }) => {
   if (loading) {
     return (
       <button type="button" className="bg-primary" disabled>
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+        <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
         Loading...
       </button>
     );

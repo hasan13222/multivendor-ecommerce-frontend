@@ -1,10 +1,10 @@
 import { FaStar, FaRegStar } from "react-icons/fa";
 import Rating from "react-rating";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import { useGetSingleProductQuery } from "../../redux/features/product/productApi";
 import { Modal, Spin } from "antd";
-import { CustomError } from "../../types/baseQueryApi";
+import LoadError from "../../components/ui/LoadError";
 import { content } from "../../components/ui/Loading";
 import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
@@ -22,7 +22,7 @@ export type TCartItem = {
 
 const SingleProduct = () => {
   const { productId } = useParams();
-  const { data, isLoading, isFetching, isError, error } =
+  const { data, isLoading, isError, error, refetch } =
     useGetSingleProductQuery(productId ?? skipToken);
   const dispatch = useAppDispatch();
   const cartQtyRef = useRef<HTMLInputElement>(null);
@@ -98,7 +98,6 @@ const SingleProduct = () => {
   // No reviews would otherwise divide 0 by 0 and give NaN.
   const averageRating = productReviews.length ? totalRating / productReviews.length : 0;
 
-  const navigate = useNavigate();
 
   // reviews
   const { data: reviews } = useGetProductReviewQuery(productId ?? skipToken);
@@ -106,7 +105,7 @@ const SingleProduct = () => {
   return (
     <>
       <Modal
-        title="Basic Modal"
+        title="Replace your cart?"
         open={isWarningModalOpen}
         onOk={handleOk}
         onCancel={handleCancel}
@@ -115,150 +114,166 @@ const SingleProduct = () => {
       >
         <p>You are attempting to add different shop product in your cart.</p>
       </Modal>
-      <div
-        style={isLoading || isFetching || isError ? {} : { display: "none" }}
-        className="container mx-auto px-3 py-8"
-      >
-        {isLoading && isFetching && (
-          <Spin tip="Loading" size="large">
-            {content}
-          </Spin>
-        )}
-        {isError && <p>{(error as CustomError)?.data?.message}</p>}
-      </div>
-      <div className="singleProduct container mx-auto px-3 pt-3 flex items-center gap-8">
-        <div className="img_wrapper">
-          <div className="big">
-            <img
-              className="w-[550px] h-[400px] object-contain"
-              src={data?.data?.images[0]}
-              alt=""
-            />
-          </div>
-          <div className="flex">
-            {data?.data?.images[1] && (
-              <div className="flex-1">
-                <img
-                  className="w-full h-[100px] object-contain"
-                  src={data?.data?.images[1]}
-                  alt="product"
-                />
-              </div>
-            )}
-            {data?.data?.images[2] && (
-              <div className="flex-1">
-                <img
-                  className="w-full h-[100px] object-contain"
-                  src={data?.data?.images[2]}
-                  alt="product"
-                />
-              </div>
-            )}
-            {data?.data?.images[3] && (
-              <div className="flex-1">
-                <img
-                  className="w-full h-[100px] object-contain"
-                  src={data?.data?.images[3]}
-                  alt="product"
-                />
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="text_wrapper flex flex-col gap-3">
-          <h3 className="font-semibold uppercase">
-            {data?.data?.name}{" "}
-            <button className="px-2 text-[12px] rounded-sm bg-slate-700 text-white">
-              {data?.data?.category?.name}
-            </button>
-          </h3>
-
-          <p className="">{data?.data?.description}</p>
-          <div className="rating">
-            <div className="stars pt-[1px] pr-1 App">
-              <Rating
-                placeholderRating={averageRating}
-                emptySymbol={<FaRegStar className="text-primary" />}
-                placeholderSymbol={<FaStar className="text-primary" />}
-                fullSymbol={<FaStar className="text-primary" />}
-                readonly={true}
-              />
-            </div>
-            <p>(Customer Reviews)</p>
-          </div>
-          <p className="text-accentColor font-semibold">
-            Availability: {data?.data?.stock} in Stock
-          </p>
-          <p className="price font-bold text-lg">${data?.data?.price}</p>
-          <div className="addToCart flex gap-4 items-center">
-            <input
-              min={1}
-              ref={cartQtyRef}
-              defaultValue={1}
-              className="shadow p-2 w-16"
-              type="number"
-            />
-            <button
-              onClick={addToCartHandler}
-              disabled={
-                (data?.data?.stock ?? 0) - Number(cartQtyRef.current?.value) < 0
-              }
-              className="bg-primary text-white rounded-sm px-6 py-2 hover:bg-txtColor"
-            >
-              ADD TO CART
-            </button>
-          </div>
-          <div>
-            <button
-              onClick={() => navigate(`/products/shop/${data?.data?.shopId}`)}
-              className="px-2 py-1 inline rounded-sm bg-accentColor text-white"
-            >
-              {data?.data?.shop?.name}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* long description */}
-      <div className="container mx-auto px-3 pb-4"
-        dangerouslySetInnerHTML={{__html: data?.data?.long_description ?? ""}} />
-
-      {/* reviews */}
-      <div className="reviews container mx-auto px-3 py-4">
-        <h2 className="font-bold text-3xl mb-5">Reviews</h2>
-
-        <div className="review mb-3">
-          {reviews?.data?.length === 0 && (
-            <p>No Review found for the product</p>
+      {(isLoading || isError) && (
+        <div className="container mx-auto px-3 py-8">
+          {isLoading && (
+            <Spin tip="Loading" size="large">
+              {content}
+            </Spin>
           )}
-          {reviews?.data?.map((item: TReview) => (
-            <Fragment key={item.id}>
-              <div className="flex gap-4">
+          {isError && (
+            <LoadError what="product" error={error} onRetry={refetch} />
+          )}
+        </div>
+      )}
+      {data?.data && (
+        <>
+          <div className="singleProduct container mx-auto px-3 pt-3 flex flex-col lg:flex-row lg:items-center gap-8">
+            <div className="img_wrapper w-full lg:w-1/2 lg:max-w-[550px] shrink-0">
+              <div className="big">
                 <img
-                  className="h-8 object-contain"
-                  src="/user.png"
-                  alt="avatar"
+                  className="w-full max-w-[550px] aspect-[11/8] object-contain"
+                  width={550}
+                  height={400}
+                  src={data?.data?.images[0]}
+                  alt={data?.data?.name}
                 />
-                <div>
-                  <h4 className="font-medium text-sm">{item.user?.name}</h4>
+              </div>
+              <div className="flex gap-2">
+                {data?.data?.images[1] && (
+                  <div className="flex-1">
+                    <img
+                      className="w-full h-[100px] object-contain"
+                      src={data?.data?.images[1]}
+                      alt={`${data?.data?.name}, view 2`}
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+                {data?.data?.images[2] && (
+                  <div className="flex-1">
+                    <img
+                      className="w-full h-[100px] object-contain"
+                      src={data?.data?.images[2]}
+                      alt={`${data?.data?.name}, view 3`}
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+                {data?.data?.images[3] && (
+                  <div className="flex-1">
+                    <img
+                      className="w-full h-[100px] object-contain"
+                      src={data?.data?.images[3]}
+                      alt={`${data?.data?.name}, view 4`}
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="text_wrapper flex flex-col gap-3 min-w-0">
+              <h1 className="font-semibold uppercase text-xl">
+                {data?.data?.name}{" "}
+                {data?.data?.category?.name && (
+                  <span className="inline-block px-2 text-[12px] rounded-sm bg-txtColor text-white align-middle normal-case">
+                    {data.data.category.name}
+                  </span>
+                )}
+              </h1>
+
+              <p className="max-w-prose">{data?.data?.description}</p>
+              <div className="rating">
+                <div className="stars pt-[1px] pr-1 App">
                   <Rating
-                    placeholderRating={item.rating}
+                    placeholderRating={averageRating}
                     emptySymbol={<FaRegStar className="text-primary" />}
                     placeholderSymbol={<FaStar className="text-primary" />}
                     fullSymbol={<FaStar className="text-primary" />}
                     readonly={true}
                   />
-                  <p>{item.description} </p>
                 </div>
+                <p>(Customer Reviews)</p>
               </div>
-              <hr className="my-3" />
-            </Fragment>
-          ))}
-        </div>
-      </div>
+              <p className="text-accentDark font-semibold">
+                Availability: {data?.data?.stock} in Stock
+              </p>
+              <p className="price font-bold text-lg">${data?.data?.price}</p>
+              <div className="addToCart flex gap-4 items-center">
+                <label htmlFor="cart-qty" className="sr-only">
+                  Quantity
+                </label>
+                <input
+                  id="cart-qty"
+                  min={1}
+                  ref={cartQtyRef}
+                  defaultValue={1}
+                  className="shadow p-2 w-16"
+                  type="number"
+                />
+                <button
+                  onClick={addToCartHandler}
+                  disabled={
+                    (data?.data?.stock ?? 0) - Number(cartQtyRef.current?.value) < 0
+                  }
+                  className="bg-primary text-white rounded-sm px-6 py-2 hover:bg-txtColor"
+                >
+                  ADD TO CART
+                </button>
+              </div>
+              <div>
+                <Link
+                  to={`/products/shop/${data?.data?.shopId}`}
+                  className="px-2 py-1 inline-block rounded-sm bg-accentColor text-txtColor hover:bg-txtColor hover:text-white"
+                >
+                  {data?.data?.shop?.name}
+                </Link>
+              </div>
+            </div>
+          </div>
 
-      {/* related products */}
-      <RelatedProducts category={data?.data?.category?.name ?? ""} />
+          {/* long description */}
+          <div className="container mx-auto px-3 pb-4"
+            dangerouslySetInnerHTML={{__html: data?.data?.long_description ?? ""}} />
+
+          {/* reviews */}
+          <div className="reviews container mx-auto px-3 py-4">
+            <h2 className="font-bold text-3xl mb-5">Reviews</h2>
+
+            <div className="review mb-3">
+              {reviews?.data?.length === 0 && (
+                <p>No Review found for the product</p>
+              )}
+              {reviews?.data?.map((item: TReview) => (
+                <Fragment key={item.id}>
+                  <div className="flex gap-4">
+                    <img
+                      className="h-8 object-contain"
+                      src="/user.png"
+                      alt="avatar"
+                    />
+                    <div>
+                      <h4 className="font-medium text-sm">{item.user?.name}</h4>
+                      <Rating
+                        placeholderRating={item.rating}
+                        emptySymbol={<FaRegStar className="text-primary" />}
+                        placeholderSymbol={<FaStar className="text-primary" />}
+                        fullSymbol={<FaStar className="text-primary" />}
+                        readonly={true}
+                      />
+                      <p>{item.description} </p>
+                    </div>
+                  </div>
+                  <hr className="my-3" />
+                </Fragment>
+              ))}
+            </div>
+          </div>
+
+          {/* related products */}
+          <RelatedProducts category={data?.data?.category?.name ?? ""} />
+        </>
+      )}
     </>
   );
 };

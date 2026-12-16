@@ -8,6 +8,7 @@ import { useDeleteCategoryMutation, useGetCategoriesQuery } from "../../redux/fe
 import { toast } from "sonner";
 import { TCategory } from "../../types/categoryType";
 import { DEFAULT_CATEGORY_IMAGE, showDefaultCategoryImage } from "../../utils/categoryImage";
+import { brandColors } from "../../constants/brandColors";
 
 const ManageCategories = () => {
   const [catFormMode, setCatFormMode] = useState<"add" | "update">("add");
@@ -72,10 +73,10 @@ const ManageCategories = () => {
           theme={{
             token: {
               // Seed Token
-              colorPrimary: "#00b96b",
+              colorPrimary: brandColors.primary,
               borderRadius: 6,
               // Alias Token
-              colorBgContainer: "#f6ffed",
+              colorBgContainer: brandColors.bgColor,
             },
           }}
         >
@@ -105,7 +106,7 @@ const ManageCategories = () => {
 
         {/* products table */}
         <div className="container mx-auto">
-          {/* <h2 className="font-bold text-3xl my-5">All Categories</h2> */}
+          {/* <h1 className="font-bold text-3xl my-5">All Categories</h1> */}
           <table className="overflow-auto border w-full">
             <thead className="">
               <tr>
@@ -120,6 +121,7 @@ const ManageCategories = () => {
                   <td className="p-3">
                     <img
                       className="w-10 h-10 object-cover mx-auto"
+                      loading="lazy"
                       src={item.image || DEFAULT_CATEGORY_IMAGE}
                       alt={item.name}
                       onError={showDefaultCategoryImage}
@@ -129,7 +131,7 @@ const ManageCategories = () => {
                   <td className="text-center flex justify-center p-3">
                     <button
                       onClick={() => updateCategoryHandler(item)}
-                      className="bg-secondary text-white px-2 py-1"
+                      className="bg-secondary text-txtColor px-2 py-1"
                     >
                       Update
                     </button>

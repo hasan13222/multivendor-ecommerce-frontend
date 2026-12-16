@@ -8,21 +8,28 @@ const { Header } = Layout;
 const HeaderSection = () => {
   return (
     <>
-      <div className="topbar bg-secondary py-2 text-white">
-        <div className="container mx-auto">
+      <a
+        href="#main-content"
+        className="absolute left-3 top-3 z-[1000] -translate-y-[200%] rounded-md bg-primary px-4 py-2 text-white focus:translate-y-0"
+      >
+        Skip to main content
+      </a>
+      <div className="topbar bg-secondary py-2 text-txtColor">
+        <div className="container mx-auto px-3">
           <div className="flex justify-between items-center">
             <p>Welcome to EcoHub</p>
             <div className="flex gap-5">
               <p>Follow Us at</p>
+              {/* TODO: point these at the real profiles */}
               <div className="flex items-center gap-4">
-                <a href="/">
-                  <FaFacebook />
+                <a href="/" aria-label="EcoHub on Facebook">
+                  <FaFacebook aria-hidden="true" />
                 </a>
-                <a href="/">
-                  <FaLinkedin />
+                <a href="/" aria-label="EcoHub on LinkedIn">
+                  <FaLinkedin aria-hidden="true" />
                 </a>
-                <a href="/">
-                  <FaInstagramSquare />
+                <a href="/" aria-label="EcoHub on Instagram">
+                  <FaInstagramSquare aria-hidden="true" />
                 </a>
               </div>
             </div>

@@ -13,9 +13,8 @@ const renderLogin = () =>
     extraRoutes: [{ path: "/", element: <p>home page</p> }],
   });
 
-// Labels are not linked to inputs (no htmlFor), so query inputs by name.
-const emailInput = () => document.querySelector<HTMLInputElement>('input[name="email"]')!;
-const passwordInput = () => document.querySelector<HTMLInputElement>('input[name="password"]')!;
+const emailInput = () => screen.getByLabelText("Email");
+const passwordInput = () => screen.getByLabelText("Password");
 
 describe("LoginForm", () => {
   it("shows required errors when submitted empty", async () => {
@@ -23,6 +22,16 @@ describe("LoginForm", () => {
     renderLogin();
     await user.click(screen.getByRole("button", { name: "Submit" }));
     expect(await screen.findAllByText("This field is required")).toHaveLength(2);
+    // errors are announced and the fields are flagged for assistive tech
+    expect(screen.getAllByRole("alert")).toHaveLength(2);
+    expect(emailInput()).toHaveAttribute("aria-invalid", "true");
+    expect(passwordInput()).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("links each label to its input", () => {
+    renderLogin();
+    expect(emailInput()).toHaveAttribute("name", "email");
+    expect(passwordInput()).toHaveAttribute("type", "password");
   });
 
   it("stores tokens and navigates home on success", async () => {

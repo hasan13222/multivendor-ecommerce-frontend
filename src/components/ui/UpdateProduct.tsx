@@ -70,7 +70,7 @@ const UpdateProduct = ({ id }: { id: string }) => {
       <span>/</span>
       <button
         onClick={() => handleDelete(id)}
-        className="text-rose-500 hover:text-txtColor font-bold"
+        className="text-danger hover:text-txtColor font-bold"
       >
         Delete
       </button>

@@ -59,19 +59,22 @@ const ShopForm = ({ setShopModalOpen }: { setShopModalOpen: (open: boolean) => v
     <>
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col">
-          <label>Name</label>
+          <label htmlFor="shop-name">Name</label>
           <input
+            id="shop-name"
+            aria-invalid={errors.name ? true : undefined}
             className="py-2 border rounded-md px-2"
             // defaultValue={!isSPE ? data?.data?.name : ""}
             {...register("name", { required: true })}
           />
-          <p className="text-red-500">
-            {errors.name && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.name && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label>Description</label>
+          <label htmlFor="shop-description">Description</label>
           <textarea
+            id="shop-description"
             className="py-2 border rounded-md px-2"
             {...register("description", { required: false })}
           ></textarea>

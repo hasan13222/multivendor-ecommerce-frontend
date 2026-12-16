@@ -58,48 +58,54 @@ const CouponForm = ({ formMode, couponName,couponCode, couponDiscount, couponId,
     <>
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col">
-          <label>Coupon Name</label>
+          <label htmlFor="coupon-name">Coupon Name</label>
           <input
+            id="coupon-name"
+            aria-invalid={errors.name ? true : undefined}
             type="name"
             className="py-2 border rounded-md px-2"
             // defaultValue={!isSPE ? data?.data?.brand : ""}
             {...register("name", { required: true })}
           />
-          <p className="text-red-500">
-            {errors.name && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.name && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label>Coupon Name</label>
+          <label htmlFor="coupon-code">Coupon Code</label>
           <input
+            id="coupon-code"
+            aria-invalid={errors.code ? true : undefined}
             type="text"
             className="py-2 border rounded-md px-2"
             // defaultValue={!isSPE ? data?.data?.brand : ""}
             {...register("code", { required: true })}
           />
-          <p className="text-red-500">
-            {errors.code && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.code && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label>Discount</label>
+          <label htmlFor="coupon-discount">Discount</label>
           <input
+            id="coupon-discount"
+            aria-invalid={errors.discount ? true : undefined}
             type="number"
             className="py-2 border rounded-md px-2"
             // defaultValue={!isSPE ? data?.data?.brand : ""}
             {...register("discount", { required: true })}
           />
-          <p className="text-red-500">
-            {errors.discount && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.discount && <span role="alert">This field is required</span>}
           </p>
         </div>
         {isError && (
-          <p className="text-rose-500">
+          <p className="text-danger">
             {(error as CustomError).data?.message}
           </p>
         )}
         {isCreateCouponErr && (
-          <p className="text-rose-500">
+          <p className="text-danger">
             {(couponErr as CustomError).data?.message}
           </p>
         )}

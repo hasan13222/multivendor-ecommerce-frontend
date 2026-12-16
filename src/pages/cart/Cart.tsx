@@ -8,7 +8,8 @@ import { useDispatch } from "react-redux";
 import { setCart } from "../../redux/features/cart/cartSlice";
 import { toast } from "sonner";
 import { AiFillDelete } from "react-icons/ai";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import LoadError from "../../components/ui/LoadError";
 
 const Cart = () => {
   // redux cart state
@@ -18,7 +19,9 @@ const Cart = () => {
   const {
     data: cartProducts,
     isError,
+    error,
     isFetching,
+    refetch,
   } = useGetCartProductsQuery(cartItemIds);
 
   const navigate = useNavigate();
@@ -78,20 +81,34 @@ const Cart = () => {
   return (
     <>
       <div className="products container mx-auto px-3 py-8">
-        <h2 className="font-bold text-3xl mb-5">Cart</h2>
-        {cartItems?.length === 0 && (<p>You have no products in your cart.</p>)}
-        {isFetching && (
+        <h1 className="font-bold text-3xl mb-5">Cart</h1>
+        {cartItems?.length === 0 && (
+          <div className="flex flex-col items-start gap-3">
+            <p>You have no products in your cart.</p>
+            <Link
+              to="/products"
+              className="rounded-md bg-primary px-4 py-2 text-white hover:bg-txtColor"
+            >
+              Browse products
+            </Link>
+          </div>
+        )}
+        {cartItems?.length > 0 && isFetching && (
           <Spin tip="Loading" size="large">
             {content}
           </Spin>
         )}
-        {isError && <p>You have no product in cart</p>}
+        {cartItems?.length > 0 && isError && (
+          <LoadError what="items in your cart" error={error} onRetry={refetch} />
+        )}
 
-        {cartItems?.length > 0 && (
+        {cartItems?.length > 0 && !isError && (
           <div className="cart_price grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
             {/* cart products */}
             <div className="cart_products overflow-auto col-span-2 w-full">
               <table className="w-full min-w-[500px]">
+                <caption className="sr-only">Items in your cart</caption>
+                <thead>
                 <tr>
                   <th className="border py-2">Items</th>
                   <th className="border py-2">Price</th>
@@ -99,17 +116,20 @@ const Cart = () => {
                   <th className="border py-2">Total</th>
                   <th className="border py-2">Action</th>
                 </tr>
+                </thead>
+                <tbody>
                 {cartProducts?.data.map((product: TProductBase) => {
                   const productIndex = cartItemIds.indexOf(product.id);
 
                   return (
-                    <tr id={product.id}>
+                    <tr key={product.id} id={product.id}>
                       <td className="border p-5 text-center">
                         <div className="img-wrap flex justify-center">
                           <img
                             className="w-[75px] h-auto object-contain"
                             src={product?.images[0]}
                             alt=""
+                            loading="lazy"
                           />
                         </div>
 
@@ -123,23 +143,25 @@ const Cart = () => {
                           onClick={() =>
                             decreaseCartHandler(product.id as string)
                           }
+                          aria-label={`Decrease quantity of ${product.name}`}
                           className="p-1 px-2 bg-gray-200"
                         >
                           -
                         </button>
-                        <span className="p-1 px-2 bg-gray-50">
+                        <span className="p-1 px-2 bg-gray-50" aria-live="polite">
                           {cartItems[productIndex]?.qty}
                         </span>
                         <button
                           onClick={() =>
                             increaseCartHandler(product.id as string)
                           }
+                          aria-label={`Increase quantity of ${product.name}`}
                           className="p-1 px-2 bg-gray-200"
                         >
                           +
                         </button>
                         {isAnyCartItemStockOut?.id === product.id && (
-                          <p>The Item is stock out</p>
+                          <p className="text-danger" role="alert">The Item is stock out</p>
                         )}
                       </td>
                       <td className="border p-5 text-center">
@@ -150,19 +172,21 @@ const Cart = () => {
                           onClick={() =>
                             removeCartHandler(product.id as string)
                           }
-                          className="btn px-2 min-h-8 h-8 btn-error text-white"
+                          aria-label={`Remove ${product.name} from cart`}
+                          className="btn px-2 min-h-8 h-8 border-none bg-danger text-white hover:bg-txtColor"
                         >
-                          <AiFillDelete />
+                          <AiFillDelete aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
                   );
                 })}
+                </tbody>
               </table>
             </div>
 
             {/* price details */}
-            <div className="price_details card mt-0 m-8 p-5 border border-green-500 rounded-md">
+            <div className="price_details card mt-0 m-8 p-5 border border-primary/30 rounded-md bg-white">
               <h2 className="font-semibold text-lg mb-5">Price Summary</h2>
               <div className="items">
                 <div className="item mb-2 flex justify-between">
@@ -183,7 +207,7 @@ const Cart = () => {
               <button
                 onClick={proceedCheckoutHandler}
                 disabled={Boolean(isAnyCartItemStockOut)}
-                className="btn btn-success text-white"
+                className="btn border-none bg-primary text-white hover:bg-txtColor disabled:bg-gray-300 disabled:text-gray-600"
               >
                 Proceed to Checkout
               </button>

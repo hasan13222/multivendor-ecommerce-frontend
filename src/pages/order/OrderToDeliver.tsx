@@ -28,7 +28,7 @@ const OrderToDeliver = () => {
         {isError && <p>{(error as CustomError)?.data?.message}</p>}
       </div>
       <div className="manage_products container mx-auto px-3">
-      <h2 className="font-bold text-3xl mb-5">Order To Deliver</h2>
+      <h1 className="font-bold text-3xl mb-5">Order To Deliver</h1>
         {/* products table */}
         <div className="overflow-auto">
           <Table

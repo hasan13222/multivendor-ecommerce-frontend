@@ -5,7 +5,8 @@ export const toOrderRow = (order: TOrder): TOrderRow => ({
   id: order.id,
   name: order.product?.name ?? "",
   status: order.status,
-  price: order.product?.price ?? 0,
+  // Prefer the price paid; older orders didn't record it, so fall back to today's price.
+  price: order.price ?? order.product?.price ?? 0,
   qty: order.qty,
   code: order.product?.code,
   date: order.createdAt,

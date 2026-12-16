@@ -203,4 +203,29 @@ test.describe("cart and checkout", () => {
     await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Billing Details" })).toBeVisible();
   });
+
+  test("checkout shows the server's totals and sends only products and quantities", async ({ page, api, loginAs }) => {
+    mockCatalog(api);
+    api.on("POST", "/order/quote", (req) => {
+      const body = req.postDataJSON() as { couponCode?: string };
+      const discount = body.couponCode === "B71" ? 5 : 0;
+      return { body: ok({ items: [], subtotal: 15, vat: 2.25, discount, total: 17.25 - discount, couponCode: body.couponCode ?? null }) };
+    });
+    await loginAs("Customer");
+    await page.addInitScript((id) => {
+      localStorage.setItem("cartItems", JSON.stringify([{ productId: id, qty: 1 }]));
+    }, novel.id);
+    await page.goto("/checkout");
+
+    const summary = page.locator(".order-summary");
+    await expect(summary).toContainText("Total$17.25");
+
+    await page.getByPlaceholder("Coupon code").fill("B71");
+    await page.getByRole("button", { name: "Apply" }).click();
+    await expect(summary).toContainText("Discount-$5.00");
+    await expect(summary).toContainText("Total$12.25");
+
+    const quote = api.requests.filter((r) => r.path === "/order/quote").at(-1);
+    expect(quote?.body).toEqual({ items: [{ productId: novel.id, qty: 1 }], couponCode: "B71" });
+  });
 });

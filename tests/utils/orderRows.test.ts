@@ -27,6 +27,10 @@ describe("toOrderRow", () => {
     });
   });
 
+  it("shows the price paid, not today's price, when the order recorded it", () => {
+    expect(toOrderRow({ ...order, price: 999 }).price).toBe(999);
+  });
+
   it("does not crash when the product is missing", () => {
     expect(toOrderRow({ ...order, product: undefined })).toMatchObject({ name: "", price: 0, code: undefined });
   });

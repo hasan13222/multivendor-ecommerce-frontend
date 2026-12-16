@@ -76,7 +76,8 @@ const Cart = () => {
   });
 
   const proceedCheckoutHandler = () => {
-    navigate("/checkout", {state: {totalPrice: subtotal + subtotal * 0.15}});
+    // The checkout page asks the server for the total; nothing is passed along.
+    navigate("/checkout");
   };
   return (
     <>

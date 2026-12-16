@@ -3,17 +3,19 @@ import { toast } from "sonner";
 import { CustomError } from "../../types/baseQueryApi";
 import { Spin } from "antd";
 import { content } from "../ui/Loading";
-import { useLocation, useNavigate } from "react-router-dom";
-import { useRef, useState } from "react";
-import { useLazyGetCouponQuery } from "../../redux/features/coupon/couponApi";
+import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { skipToken } from "@reduxjs/toolkit/query/react";
 import { CardElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import {
-  useOrderPaymentMutation,
-  usePlaceOrderMutation,
+  useCheckoutMutation,
+  useConfirmPaymentMutation,
+  useGetQuoteQuery,
 } from "../../redux/features/order/orderApi";
-import { useDispatch } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { setCart } from "../../redux/features/cart/cartSlice";
 import { brandColors } from "../../constants/brandColors";
+import { TCartItem } from "../../pages/products/SingleProduct";
 
 type TBillingValues = {
   name: string;
@@ -21,26 +23,47 @@ type TBillingValues = {
   phone: string;
   city: string;
   full_address: string;
-  payment_option: string;
 };
 
+const errorMessage = (error: unknown, fallback: string) =>
+  (error as CustomError | undefined)?.data?.message ?? fallback;
+
+const money = (value: number | undefined) => `$${(value ?? 0).toFixed(2)}`;
+
 const CheckoutForm = () => {
-  const [loading, setLoading] = useState(false);
-  const [discount, setDiscount] = useState(0);
-  // get coupon
-  const [getCoupon] = useLazyGetCouponQuery();
-
+  const [submitting, setSubmitting] = useState(false);
+  const [couponCode, setCouponCode] = useState<string>();
   const couponRef = useRef<HTMLInputElement>(null);
-
-  const { state } = useLocation();
 
   const stripe = useStripe();
   const elements = useElements();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
-  const [doPayment, { isLoading, isError, error }] =
-    useOrderPaymentMutation(undefined);
-  const [doOrder] = usePlaceOrderMutation(undefined);
+  const { cartItems } = useAppSelector((state) => state.cart);
+  const items = useMemo(
+    () => (cartItems as TCartItem[]).map(({ productId, qty }) => ({ productId, qty })),
+    [cartItems],
+  );
+
+  // Totals always come from the server, which prices the cart from the database.
+  const {
+    data: quote,
+    isFetching: quoting,
+    isError: quoteFailed,
+    error: quoteError,
+  } = useGetQuoteQuery(items.length > 0 ? { items, couponCode } : skipToken);
+
+  // A rejected coupon makes the whole quote fail: report it and price without it.
+  useEffect(() => {
+    if (quoteFailed && couponCode) {
+      toast.warning(errorMessage(quoteError, "Coupon Code is not valid"));
+      setCouponCode(undefined);
+    }
+  }, [quoteFailed, quoteError, couponCode]);
+
+  const [checkout] = useCheckoutMutation();
+  const [confirmPayment] = useConfirmPaymentMutation();
 
   const {
     register,
@@ -48,109 +71,90 @@ const CheckoutForm = () => {
     formState: { errors },
   } = useForm<TBillingValues>();
 
-  if (isError) {
-    console.log(error);
-    toast.error((error as CustomError).data.message, {
-      duration: 3000,
-      position: "top-right",
-    });
-  }
-
-  const navigate = useNavigate();
-  // checkout functionality
-  const onSubmit = async (data: TBillingValues) => {
-    placeOrder(data);
-  };
-
-  async function couponHandler() {
+  function couponHandler() {
     const code = couponRef.current?.value.trim() ?? "";
-    // coupon.data is undefined when the request fails (e.g. an empty code gets a 400).
-    const coupon = code ? await getCoupon(code) : undefined;
-    const foundCoupon = coupon?.data?.data;
-    if (foundCoupon) {
-      setDiscount(foundCoupon.discount);
-    } else {
+    if (!code) {
       toast.warning("Coupon Code is not valid");
+      return;
     }
+    setCouponCode(code);
   }
 
-  const placeOrder = async (billingData: TBillingValues) => {
-    setLoading(true);
-    if (!stripe || !elements) {
-      toast.error("Stripe element is not found");
-      setLoading(false);
-      return;
-    }
-
-    const card = elements.getElement(CardElement);
-
-    if (card == null) {
-      toast.error("card is not found");
-      setLoading(false);
-      return;
-    }
-
-    // const { error, paymentMethod } = await stripe.createPaymentMethod({
-    const { error } = await stripe.createPaymentMethod({
-      type: "card",
-      card,
-    });
-
-    if (error) {
-      toast("payment error");
-      setLoading(false);
-      return;
-    }
-    const cartItems = localStorage.getItem("cartItems");
-    const cartPrds = JSON.parse(cartItems as string);
-    const completePayment = await doPayment({
-      ...billingData,
-      amount: state.totalPrice - discount,
-      productId: cartPrds[0].productId,
-    });
-    const clientSecret = completePayment?.data?.data?.clientSecret;
-    if (!clientSecret) {
-      toast("Your payment failed");
-      setLoading(false);
-      return;
-    }
-    await stripe
-      .confirmCardPayment(clientSecret, {
-        payment_method: {
-          card: card,
-          billing_details: {
-            name: billingData.name,
-            email: billingData.email,
-          },
-        },
-      })
-      .then(async function (result) {
-        if (result.error) {
-          toast("Your payment failed");
-
-          setLoading(false);
-        }
-        if (result.paymentIntent) {
-          const orderResult = await doOrder(JSON.parse(cartItems as string));
-          if (orderResult.data?.success) {
-            localStorage.removeItem("cartItems");
-            setLoading(false);
-            dispatch(setCart([]));
-            toast("Order Placed Success");
-            navigate("/");
-          } else {
-            setLoading(false);
-          }
-        }
-      });
+  const clearCart = () => {
+    localStorage.removeItem("cartItems");
+    dispatch(setCart([]));
   };
+
+  const placeOrder = async (billing: TBillingValues) => {
+    if (!stripe || !elements) {
+      toast.error("Payment form is still loading. Please try again.");
+      return;
+    }
+    const card = elements.getElement(CardElement);
+    if (!card) {
+      toast.error("Card details are missing");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const started = await checkout({
+        items,
+        couponCode,
+        shipping: {
+          name: billing.name,
+          phone: billing.phone,
+          city: billing.city,
+          address: billing.full_address,
+        },
+      }).unwrap();
+      const { clientSecret, paymentIntentId } = started.data;
+      if (!clientSecret) throw new Error("Payment could not be started");
+
+      const result = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: {
+          card,
+          billing_details: { name: billing.name, email: billing.email, phone: billing.phone },
+        },
+      });
+      if (result.error) {
+        toast.error(result.error.message ?? "Your payment failed");
+        return;
+      }
+
+      // The card was charged. Ask the server to record it now; Stripe's webhook would
+      // also do it, so a failure here doesn't lose the order.
+      const confirmed = await confirmPayment({ paymentIntentId })
+        .unwrap()
+        .catch(() => undefined);
+      clearCart();
+      toast.success(
+        confirmed?.data.paid
+          ? "Order placed successfully"
+          : "Payment received. Your order will appear in a moment.",
+      );
+      navigate("/my-order");
+    } catch (error) {
+      toast.error(errorMessage(error, (error as Error)?.message || "Checkout failed"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p>Your cart is empty.</p>
+        <Link to="/products" className="rounded-md bg-primary px-4 py-2 text-white hover:bg-txtColor">
+          Browse products
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <>
-      {/* checkout form */}
-      <form
-        className="flex flex-col gap-3 max-w-[400px]"
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <form className="flex flex-col gap-3 max-w-[400px]" onSubmit={handleSubmit(placeOrder)}>
         {/* billing details */}
         <h3 className="font-semibold text-lg">Billing Details</h3>
         <div className="flex flex-col">
@@ -169,6 +173,7 @@ const CheckoutForm = () => {
           <label htmlFor="checkout-email">Email</label>
           <input
             id="checkout-email"
+            type="email"
             aria-invalid={errors.email ? true : undefined}
             className="py-2 border rounded-md px-2"
             {...register("email", { required: true })}
@@ -217,38 +222,42 @@ const CheckoutForm = () => {
 
         {/* payment details */}
         <h3 className="font-semibold text-lg">Payment Details</h3>
-        {/* <div className="flex gap-2">
-          <input
-            checked
-            value="cash"
-            className="py-2 border rounded-md px-2"
-            type="radio"
-            {...register("payment_option", { required: true })}
-          />
-          <label>Cash On Delivery</label>
-        </div>
-        <p className="text-danger">
-          {errors.payment_option && <span role="alert">This field is required</span>}
-        </p> */}
         <div className="gap-2">
           <p>Use "B71" to get Bijoy Dibash discount.</p>
           <br />
+          <label htmlFor="checkout-coupon" className="sr-only">
+            Coupon code
+          </label>
           <input
+            id="checkout-coupon"
             className="border px-2 py-1 rounded-sm"
             ref={couponRef}
             type="text"
             placeholder="Coupon code"
           />
-          <button
-            type="button"
-            className="bg-orange-300 py-1 px-2"
-            onClick={couponHandler}
-          >
+          <button type="button" className="bg-orange-300 py-1 px-2" onClick={couponHandler}>
             Apply
           </button>
         </div>
-        <p>You have got ${discount} Disount</p>
-        <p>Please pay ${(state.totalPrice - discount).toFixed(2)}</p>
+
+        <div className="order-summary" aria-live="polite" aria-busy={quoting}>
+          {quoteFailed && !couponCode ? (
+            <p className="text-danger" role="alert">
+              {errorMessage(quoteError, "Could not price your cart")}
+            </p>
+          ) : (
+            <dl className="grid grid-cols-2 gap-1">
+              <dt>Subtotal</dt>
+              <dd className="text-right">{money(quote?.data?.subtotal)}</dd>
+              <dt>Vat (15%)</dt>
+              <dd className="text-right">{money(quote?.data?.vat)}</dd>
+              <dt>Discount</dt>
+              <dd className="text-right">-{money(quote?.data?.discount)}</dd>
+              <dt className="font-bold">Total</dt>
+              <dd className="text-right font-bold">{money(quote?.data?.total)}</dd>
+            </dl>
+          )}
+        </div>
         <CardElement
           options={{
             style: {
@@ -270,16 +279,12 @@ const CheckoutForm = () => {
             className="btn bg-primary text-white hover:bg-black"
             type="submit"
             value="Place Order"
+            disabled={submitting || quoting || !quote?.data}
           />
         </div>
       </form>
 
-      {isLoading && (
-        <Spin tip="Loading" size="large">
-          {content}
-        </Spin>
-      )}
-      {loading && (
+      {submitting && (
         <Spin tip="Loading" size="large">
           {content}
         </Spin>

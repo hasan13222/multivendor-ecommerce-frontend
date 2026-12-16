@@ -10,7 +10,8 @@ export const baseApi = createApi({
       const token = localStorage.getItem('token') || '';
 
       // Add the token to the Authorization header if it exists
-      if (token) {
+      // An endpoint may send its own token (e.g. the password-reset link's): keep it.
+      if (token && !headers.has('Authorization')) {
         headers.set('Authorization', `Bearer ${token}`);
       }
 

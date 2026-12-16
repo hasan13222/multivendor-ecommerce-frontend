@@ -14,6 +14,7 @@ export const MyShopOrder = lazy(() => import("../pages/order/MyShopOrder"));
 export const Register = lazy(() => import("../pages/register/Register"));
 export const ChangePassword = lazy(() => import("../pages/login/ChangePassword"));
 export const ForgetPassword = lazy(() => import("../pages/login/ForgetPassword"));
+export const ResetPassword = lazy(() => import("../pages/login/ResetPassword"));
 export const ManageShop = lazy(() => import("../pages/vendor/ManageShop"));
 export const ManageShops = lazy(() => import("../pages/admin/ManageShops"));
 export const ManageUsers = lazy(() => import("../pages/admin/ManageUsers"));

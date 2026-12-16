@@ -20,7 +20,7 @@ const ForgetPasswordForm = () => {
   const onSubmit = async (data: TForgetPasswordValues) => {
     const user = await forgetPassword(data);
     if (user.data) {
-      toast("Please check email to reset your password")
+      toast("If an account exists for that email, we have sent a password reset link.")
     }
   };
   return (

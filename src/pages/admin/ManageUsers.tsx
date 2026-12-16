@@ -55,7 +55,7 @@ const ManageUsers = () => {
         {isError && <p>{(error as CustomError)?.data?.message}</p>}
       </div>
       <div className="container mx-auto">
-        <h2 className="font-bold text-2xl mb-3">Manage Users</h2>
+        <h1 className="font-bold text-2xl mb-3">Manage Users</h1>
         <table className="overflow-auto border w-full">
           <thead className="">
             <tr>
@@ -76,7 +76,7 @@ const ManageUsers = () => {
                 <td className="text-center flex justify-center p-3">
                   <button
                     onClick={() => accountSuspendHandler(item.id, item.status)}
-                    className="bg-secondary text-white px-2 py-1"
+                    className="bg-secondary text-txtColor px-2 py-1"
                   >
                     {item.status === "Active" ? "Suspend" : "Unblock"}
                   </button>

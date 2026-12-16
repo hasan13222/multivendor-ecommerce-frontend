@@ -27,7 +27,7 @@ const DashboardLayout = ({children}: { children: ReactNode }) => {
     <div className="dashboard container mx-auto px-3 py-8">
       <div className="flex gap-5">
         <Drawer
-          title="Sidebar"
+          title="Dashboard menu"
           placement={"left"}
           closable={false}
           onClose={onClose}
@@ -35,8 +35,8 @@ const DashboardLayout = ({children}: { children: ReactNode }) => {
           key={"left"}
         >
           <ul className=" ">
-            <li className="bg-white mb-2 rounded-md hover:bg-slate-50">
-              <NavLink className="w-full inline-block p-2" to={`dashboard`}>
+            <li className="bg-white mb-2 rounded-md hover:bg-bgColor">
+              <NavLink className="w-full inline-block p-2" to="/dashboard" onClick={onClose}>
                 Dashboard
               </NavLink>
             </li>
@@ -44,12 +44,13 @@ const DashboardLayout = ({children}: { children: ReactNode }) => {
               if (item.access === decoded?.role) {
                 return (
                   <li
-                    className="bg-white mb-2 rounded-md hover:bg-slate-50"
+                    className="bg-white mb-2 rounded-md hover:bg-bgColor"
                     key={item.title}
                   >
                     <NavLink
                       className="w-full inline-block p-2"
                       to={`${item.path}`}
+                      onClick={onClose}
                     >
                       {item.title}
                     </NavLink>
@@ -60,14 +61,18 @@ const DashboardLayout = ({children}: { children: ReactNode }) => {
           </ul>
         </Drawer>
         <Button
-          className="inline-block sm:hidden bg-slate-400 text-white"
+          className="inline-block sm:hidden bg-primary text-white"
           onClick={showDrawer}
+          aria-label="Open dashboard menu"
         >
-          <FaBars />
+          <FaBars aria-hidden="true" />
         </Button>
-        <div className="sidebar w-[240px] hidden sm:block bg-slate-400 rounded-md p-3">
+        <nav
+          aria-label="Dashboard"
+          className="sidebar w-[240px] shrink-0 hidden sm:block bg-primary/10 rounded-md p-3"
+        >
           <ul className="">
-            <li className="bg-white mb-2 rounded-md hover:bg-slate-50">
+            <li className="bg-white mb-2 rounded-md hover:bg-bgColor">
               <NavLink className="w-full inline-block p-2" to={`/dashboard`}>
                 Dashboard
               </NavLink>
@@ -76,7 +81,7 @@ const DashboardLayout = ({children}: { children: ReactNode }) => {
               if (item.access === decoded?.role) {
                 return (
                   <li
-                    className="bg-white mb-2 rounded-md hover:bg-slate-50"
+                    className="bg-white mb-2 rounded-md hover:bg-bgColor"
                     key={item.title}
                   >
                     <NavLink
@@ -90,8 +95,8 @@ const DashboardLayout = ({children}: { children: ReactNode }) => {
               }
             })}
           </ul>
-        </div>
-        <div className="flex-grow">
+        </nav>
+        <div className="flex-grow min-w-0">
           {children}
         </div>
       </div>

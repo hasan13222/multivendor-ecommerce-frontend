@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useDeleteCouponMutation, useGetAllCouponQuery } from "../../redux/features/coupon/couponApi";
 import CouponForm from "../../components/form/CouponForm";
 import { TCoupon } from "../../types/models";
+import { brandColors } from "../../constants/brandColors";
 
 const ManageCoupons = () => {
   const [couponFormMode, setCouponFormMode] = useState("add");
@@ -71,10 +72,10 @@ const ManageCoupons = () => {
           theme={{
             token: {
               // Seed Token
-              colorPrimary: "#00b96b",
+              colorPrimary: brandColors.primary,
               borderRadius: 6,
               // Alias Token
-              colorBgContainer: "#f6ffed",
+              colorBgContainer: brandColors.bgColor,
             },
           }}
         >
@@ -98,7 +99,7 @@ const ManageCoupons = () => {
 
         {/* products table */}
         <div className="container mx-auto">
-          {/* <h2 className="font-bold text-3xl my-5">All Coupons</h2> */}
+          {/* <h1 className="font-bold text-3xl my-5">All Coupons</h1> */}
           <table className="overflow-auto border w-full">
             <thead className="">
               <tr>
@@ -113,7 +114,7 @@ const ManageCoupons = () => {
                   <td className="text-center flex justify-center p-3">
                     <button
                       onClick={() => updateCouponHandler(item.id, item.name, item.code, item.discount)}
-                      className="bg-secondary text-white px-2 py-1"
+                      className="bg-secondary text-txtColor px-2 py-1"
                     >
                       Update
                     </button>

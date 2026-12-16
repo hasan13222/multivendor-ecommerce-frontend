@@ -12,6 +12,7 @@ import {
 } from "../../redux/features/product/productSlice";
 import { CustomError } from "../../types/baseQueryApi";
 import { useGetProductsQuery } from "../../redux/features/product/productApi";
+import { brandColors } from "../../constants/brandColors";
 
 const ManageProducts = () => {
   const { modalOpen, loading } = useAppSelector((state) => state.product);
@@ -58,10 +59,10 @@ const ManageProducts = () => {
           theme={{
             token: {
               // Seed Token
-              colorPrimary: "#00b96b",
+              colorPrimary: brandColors.primary,
               borderRadius: 6,
               // Alias Token
-              colorBgContainer: "#f6ffed",
+              colorBgContainer: brandColors.bgColor,
             },
           }}
         >

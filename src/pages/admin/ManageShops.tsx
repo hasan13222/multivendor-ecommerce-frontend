@@ -42,7 +42,7 @@ const ManageShops = () => {
         {isError && <p>{(error as CustomError)?.data?.message}</p>}
       </div>
       <div className="container mx-auto">
-        <h2 className="font-bold text-2xl mb-3">Manage Shops</h2>
+        <h1 className="font-bold text-2xl mb-3">Manage Shops</h1>
         <table className="overflow-auto border w-full">
           <thead className="">
             <tr>
@@ -55,13 +55,13 @@ const ManageShops = () => {
           <tbody>
             {data?.data?.map((item: TShop) => (
               <tr className="border-b" key={item.id}>
-                <td className="text-center p-3"><img className="h-7 object-contain" src={item.logo ?? undefined} alt={item.name}/></td>
+                <td className="text-center p-3"><img loading="lazy" className="h-7 object-contain" src={item.logo ?? undefined} alt={item.name}/></td>
                 <td className="text-center p-3">{item.name}</td>
                 <td className="text-center p-3">{item.status}</td>
                 <td className="text-center flex justify-center p-3">
                   <button
                     onClick={() => accountSuspendHandler(item.id, item.status)}
-                    className="bg-secondary text-white px-2 py-1"
+                    className="bg-secondary text-txtColor px-2 py-1"
                   >
                     {item.status === "White" ? "Blacklist" : "Unblock"}
                   </button>

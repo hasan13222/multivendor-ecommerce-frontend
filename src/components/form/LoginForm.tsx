@@ -54,30 +54,34 @@ const LoginForm = () => {
     <>
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col">
-          <label>Email</label>
+          <label htmlFor="login-email">Email</label>
           <input
+            id="login-email"
+            aria-invalid={errors.email ? true : undefined}
             className="py-2 border rounded-md px-2"
             // defaultValue={!isSPE ? data?.data?.name : ""}
             {...register("email", { required: true })}
           />
-          <p className="text-red-500">
-            {errors.email && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.email && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label>Password</label>
+          <label htmlFor="login-password">Password</label>
           <input
+            id="login-password"
+            aria-invalid={errors.password ? true : undefined}
             type="password"
             className="py-2 border rounded-md px-2"
             // defaultValue={!isSPE ? data?.data?.brand : ""}
             {...register("password", { required: true })}
           />
-          <p className="text-red-500">
-            {errors.password && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.password && <span role="alert">This field is required</span>}
           </p>
         </div>
         <p>Forget Password? <button type="button" onClick={() => navigate('/forget-password')} className="underline">Reset Password</button></p>
-        {isError && <p className="text-rose-500">{(error as CustomError).data?.message}</p>}
+        {isError && <p className="text-danger">{(error as CustomError).data?.message}</p>}
         <input
           className="btn bg-primary text-white hover:bg-black"
           type="submit"

@@ -172,28 +172,34 @@ export default function ProductForm({ shopId }: { shopId?: string }) {
     // product add and update form
     <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col">
-        <label>Product Name</label>
+        <label htmlFor="product-name">Product Name</label>
         <input
+          id="product-name"
+          aria-invalid={errors.name ? true : undefined}
           className="py-2 border rounded-md px-2"
           {...register("name", { required: formMode === "add" })}
         />
-        <p className="text-red-500">
-          {errors.name && <span>This field is required</span>}
+        <p className="text-danger">
+          {errors.name && <span role="alert">This field is required</span>}
         </p>
       </div>
       <div className="flex flex-col">
-        <label>code</label>
+        <label htmlFor="product-code">code</label>
         <input
+          id="product-code"
+          aria-invalid={errors.code ? true : undefined}
           className="py-2 border rounded-md px-2"
           {...register("code", { required: formMode === "add" })}
         />
-        <p className="text-red-500">
-          {errors.code && <span>This field is required</span>}
+        <p className="text-danger">
+          {errors.code && <span role="alert">This field is required</span>}
         </p>
       </div>
       <div className="flex flex-col">
-        <label>Category</label>
+        <label htmlFor="product-categoryId">Category</label>
         <select
+          id="product-categoryId"
+          aria-invalid={errors.categoryId ? true : undefined}
           className="py-2 border rounded-md px-2"
           
           {...register("categoryId", { required: formMode === "add" })}
@@ -205,60 +211,68 @@ export default function ProductForm({ shopId }: { shopId?: string }) {
             </option>
           ))}
         </select>
-        <p className="text-red-500">
-          {errors.categoryId && <span>This field is required</span>}
+        <p className="text-danger">
+          {errors.categoryId && <span role="alert">This field is required</span>}
         </p>
       </div>
       <div className="flex flex-col">
-        <label>Short Descritption</label>
+        <label htmlFor="product-description">Short Descritption</label>
         <input
+          id="product-description"
+          aria-invalid={errors.description ? true : undefined}
           className="py-2 border rounded-md px-2"
           {...register("description", { required: formMode === "add" })}
         />
-        <p className="text-red-500">
-          {errors.description && <span>This field is required</span>}
+        <p className="text-danger">
+          {errors.description && <span role="alert">This field is required</span>}
         </p>
       </div>
       <div className="flex flex-col">
-        <label>Descritption, Features & Specifications</label>
+        <p id="product-long-description">Description, Features & Specifications</p>
         <ReactQuill theme="snow" value={value} onChange={setValue} />
       </div>
       <div className="flex flex-col">
-        <label>Stock Quantity</label>
+        <label htmlFor="product-stock">Stock Quantity</label>
         <input
+          id="product-stock"
+          aria-invalid={errors.stock ? true : undefined}
           type="number"
           className="py-2 border rounded-md px-2"
           {...register("stock", { required: formMode === "add" })}
         />
-        <p className="text-red-500">
-          {errors.stock && <span>This field is required</span>}
+        <p className="text-danger">
+          {errors.stock && <span role="alert">This field is required</span>}
         </p>
       </div>
       <div className="flex flex-col">
-        <label>Price</label>
+        <label htmlFor="product-price">Price</label>
         <input
+          id="product-price"
+          aria-invalid={errors.price ? true : undefined}
           type="number"
           className="py-2 border rounded-md px-2"
           {...register("price", { required: formMode === "add" })}
         />
-        <p className="text-red-500">
-          {errors.price && <span>This field is required</span>}
+        <p className="text-danger">
+          {errors.price && <span role="alert">This field is required</span>}
         </p>
       </div>
       <div className="flex flex-col">
-        <label>discount</label>
+        <label htmlFor="product-discount">discount</label>
         <input
+          id="product-discount"
+          aria-invalid={errors.discount ? true : undefined}
           type="number"
           className="py-2 border rounded-md px-2"
           {...register("discount", { required: formMode === "add" })}
         />
-        <p className="text-red-500">
-          {errors.discount && <span>This field is required</span>}
+        <p className="text-danger">
+          {errors.discount && <span role="alert">This field is required</span>}
         </p>
       </div>
       <div className="flex flex-col">
-        <label htmlFor="image">Image</label>
-        <input multiple ref={productImgRef} type="file" />
+        <label htmlFor="product-images">Images</label>
+        <input id="product-images" multiple ref={productImgRef} type="file" accept="image/*" />
       </div>
 
       <input

@@ -13,6 +13,7 @@ import {
 } from "../../redux/features/order/orderApi";
 import { useDispatch } from "react-redux";
 import { setCart } from "../../redux/features/cart/cartSlice";
+import { brandColors } from "../../constants/brandColors";
 
 type TBillingValues = {
   name: string;
@@ -153,54 +154,64 @@ const CheckoutForm = () => {
         {/* billing details */}
         <h3 className="font-semibold text-lg">Billing Details</h3>
         <div className="flex flex-col">
-          <label>Full Name</label>
+          <label htmlFor="checkout-name">Full Name</label>
           <input
+            id="checkout-name"
+            aria-invalid={errors.name ? true : undefined}
             className="py-2 border rounded-md px-2"
             {...register("name", { required: true })}
           />
-          <p className="text-red-500">
-            {errors.name && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.name && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label>Email</label>
+          <label htmlFor="checkout-email">Email</label>
           <input
+            id="checkout-email"
+            aria-invalid={errors.email ? true : undefined}
             className="py-2 border rounded-md px-2"
             {...register("email", { required: true })}
           />
-          <p className="text-red-500">
-            {errors.email && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.email && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label>Phone Number</label>
+          <label htmlFor="checkout-phone">Phone Number</label>
           <input
+            id="checkout-phone"
+            aria-invalid={errors.phone ? true : undefined}
             className="py-2 border rounded-md px-2"
             {...register("phone", { required: true })}
           />
-          <p className="text-red-500">
-            {errors.phone && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.phone && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label>City</label>
+          <label htmlFor="checkout-city">City</label>
           <input
+            id="checkout-city"
+            aria-invalid={errors.city ? true : undefined}
             className="py-2 border rounded-md px-2"
             {...register("city", { required: true })}
           />
-          <p className="text-red-500">
-            {errors.city && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.city && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label>Delivery Address</label>
+          <label htmlFor="checkout-full-address">Delivery Address</label>
           <textarea
+            id="checkout-full-address"
+            aria-invalid={errors.full_address ? true : undefined}
             className="py-2 border rounded-md px-2"
             {...register("full_address", { required: true })}
           ></textarea>
 
-          <p className="text-red-500">
-            {errors.full_address && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.full_address && <span role="alert">This field is required</span>}
           </p>
         </div>
 
@@ -216,8 +227,8 @@ const CheckoutForm = () => {
           />
           <label>Cash On Delivery</label>
         </div>
-        <p className="text-red-500">
-          {errors.payment_option && <span>This field is required</span>}
+        <p className="text-danger">
+          {errors.payment_option && <span role="alert">This field is required</span>}
         </p> */}
         <div className="gap-2">
           <p>Use "B71" to get Bijoy Dibash discount.</p>
@@ -243,13 +254,13 @@ const CheckoutForm = () => {
             style: {
               base: {
                 fontSize: "16px",
-                color: "#424770",
+                color: brandColors.txtColor,
                 "::placeholder": {
-                  color: "#aab7c4",
+                  color: brandColors.muted,
                 },
               },
               invalid: {
-                color: "#9e2146",
+                color: brandColors.danger,
               },
             },
           }}

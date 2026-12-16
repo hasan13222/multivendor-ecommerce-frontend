@@ -1,62 +1,73 @@
-import { FaFacebook } from "react-icons/fa";
-import { FaInstagramSquare } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { FaFacebook, FaInstagramSquare, FaLinkedin, FaYoutube } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
-import { FaYoutube } from "react-icons/fa";
-import { FaLinkedin } from "react-icons/fa";
+
+// Only links to pages that exist.
+const footerLinks = [
+  {
+    title: "Shop",
+    links: [
+      { label: "All products", to: "/products" },
+      { label: "Shops", to: "/shops" },
+      { label: "Cart", to: "/cart" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About EcoHub", to: "/about" },
+      { label: "Contact", to: "/contact" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { label: "Log in", to: "/login" },
+      { label: "Create an account", to: "/register" },
+      { label: "Dashboard", to: "/dashboard" },
+    ],
+  },
+];
+
+// TODO: point these at the real profiles
+const socialLinks = [
+  { label: "Facebook", href: "/", Icon: FaFacebook },
+  { label: "LinkedIn", href: "/", Icon: FaLinkedin },
+  { label: "X (Twitter)", href: "/", Icon: FaXTwitter },
+  { label: "YouTube", href: "/", Icon: FaYoutube },
+  { label: "Instagram", href: "/", Icon: FaInstagramSquare },
+];
 
 const FooterSection = () => {
   return (
-    <>
-      <footer className="footer bg-bgColor border-t text-base-content p-10 justify-between">
-        <nav>
-          <h6 className="footer-title text-txtColor opacity-100">Services</h6>
-          <a className="link link-hover">Branding</a>
-          <a className="link link-hover">Design</a>
-          <a className="link link-hover">Marketing</a>
-          <a className="link link-hover">Advertisement</a>
+    <footer className="footer bg-bgColor border-t text-txtColor p-10 justify-between">
+      {footerLinks.map((group) => (
+        <nav key={group.title} aria-label={group.title}>
+          <h2 className="footer-title text-txtColor opacity-100">{group.title}</h2>
+          {group.links.map((link) => (
+            <Link key={link.to} to={link.to} className="link link-hover">
+              {link.label}
+            </Link>
+          ))}
         </nav>
-        <nav>
-          <h6 className="footer-title text-txtColor opacity-100">Company</h6>
-          <a className="link link-hover">About us</a>
-          <a className="link link-hover">Contact</a>
-          <a className="link link-hover">Jobs</a>
-          <a className="link link-hover">Press kit</a>
-        </nav>
-        <nav>
-          <h6 className="footer-title text-txtColor opacity-100">Useful LInks</h6>
-          <a className="link link-hover">About us</a>
-          <a className="link link-hover">Contact</a>
-          <a className="link link-hover">Jobs</a>
-          <a className="link link-hover">Press kit</a>
-        </nav>
-        <nav>
-          <h6 className="footer-title text-txtColor opacity-100">Social</h6>
-          <div className="flex flex-col gap-3">
-            <div className="grid grid-flow-col gap-4">
-              <a href="/">
-                <FaFacebook />
-              </a>
-              <a href="/">
-                <FaLinkedin />
-              </a>
-            </div>
-            <div className="grid grid-flow-col gap-4">
-              <a href="/">
-                <FaXTwitter />
-              </a>
-              <a href="/">
-                <FaYoutube />
-              </a>
-            </div>
-            <div className="grid grid-flow-col gap-4">
-              <a href="/">
-                <FaInstagramSquare />
-              </a>
-            </div>
-          </div>
-        </nav>
-      </footer>
-    </>
+      ))}
+      <nav aria-label="Social">
+        <h2 className="footer-title text-txtColor opacity-100">Social</h2>
+        <div className="grid grid-cols-2 gap-4">
+          {socialLinks.map(({ label, href, Icon }) => (
+            <a key={label} href={href} aria-label={`EcoHub on ${label}`}>
+              <Icon aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </nav>
+      <div>
+        <p className="text-2xl font-bold text-primary">EcoHub</p>
+        <p className="max-w-xs">
+          A multivendor marketplace for eco-friendly products.
+        </p>
+      </div>
+    </footer>
   );
 };
 

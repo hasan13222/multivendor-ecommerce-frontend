@@ -34,7 +34,7 @@ export const shopOrderHistoryColumns: TableProps<TOrderRow>["columns"] = [
     title: "Status",
     dataIndex: "status",
     key: "status",
-    render: (text) => <span className={text==="Cancelled" ? "text-red-500" : text === "Delivered" ? "text-green-500" : "text-accentColor"}>{text}</span>,
+    render: (text) => <span className={text==="Cancelled" ? "text-danger" : text === "Delivered" ? "text-positive" : "text-accentDark"}>{text}</span>,
   },
   {
     title: "Action",

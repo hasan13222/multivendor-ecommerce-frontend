@@ -9,7 +9,7 @@ const Contact = () => {
       <div className="contact_us container mx-auto px-3 py-8">
         <div className="max-w-[600px]">
           <div className="contact_left">
-            <h2 className="font-bold text-3xl mb-2">Contact Us</h2>
+            <h1 className="font-bold text-3xl mb-2">Contact Us</h1>
             <ul>
               <li className="flex items-start gap-1">
                 <IoMdLocate className="mt-1" />{" "}
@@ -26,7 +26,7 @@ const Contact = () => {
             </ul>
           </div>
           <div className="contact_right">
-            <h3 className="font-bold text-lg mt-3 mb-1">Send Us Your Message</h3>
+            <h2 className="font-bold text-lg mt-3 mb-1">Send Us Your Message</h2>
             <ContactForm />
           </div>
         </div>

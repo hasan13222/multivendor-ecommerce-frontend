@@ -17,6 +17,7 @@ import ShopForm from "../../components/form/ShopForm";
 import { useState } from "react";
 import { useGetMyShopQuery } from "../../redux/features/shop/shopApi";
 import { toast } from "sonner";
+import { brandColors } from "../../constants/brandColors";
 
 const ManageShop = () => {
   const [shopModalOpen, setShopModalOpen] = useState(false);
@@ -65,16 +66,16 @@ const ManageShop = () => {
       <div className="manage_products container mx-auto px-3">
         <div className="flex gap-2 items-center mb-5">
           
-      <h2 className="font-bold text-2xl">My Shop Products</h2>
+      <h1 className="font-bold text-2xl">My Shop Products</h1>
           {/* add product button */}
           <ConfigProvider
             theme={{
               token: {
                 // Seed Token
-                colorPrimary: "#00b96b",
+                colorPrimary: brandColors.primary,
                 borderRadius: 6,
                 // Alias Token
-                colorBgContainer: "#f6ffed",
+                colorBgContainer: brandColors.bgColor,
               },
             }}
           >

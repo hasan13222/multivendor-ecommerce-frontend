@@ -66,17 +66,49 @@ test.describe("browsing products", () => {
     await expect(page.getByText("No Product Found")).toBeVisible();
   });
 
+  test("shows an error with a retry, not an empty store, when products fail to load", async ({ page, api }) => {
+    mockCatalog(api);
+    let failing = true;
+    api.on("GET", "/product", () =>
+      failing
+        ? { status: 500, body: { success: false, message: "Server is down" } }
+        : { body: ok([phone], { page: 1, total: 1, limit: 6 }) },
+    );
+    await page.goto("/products");
+
+    await expect(page.getByText("We couldn't load the products.")).toBeVisible();
+    await expect(page.getByText("No Product Found")).toHaveCount(0);
+
+    failing = false;
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByRole("heading", { name: "Smart Phone" })).toBeVisible();
+  });
+
   test("opens a product's details from its card", async ({ page, api }) => {
     mockCatalog(api);
     await page.goto("/products");
 
     const card = page.locator(".card").filter({ hasText: "Smart Phone" });
-    await card.getByRole("button", { name: "View Details" }).click();
+    await card.getByRole("link", { name: "View details for Smart Phone" }).click();
 
     await expect(page).toHaveURL(`/products/${phone.id}`);
     await expect(page.getByText("Availability: 5 in Stock")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Gadget Shop" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Gadget Shop" })).toBeVisible();
     await expect(page.getByText("No Review found for the product")).toBeVisible();
+  });
+
+  test("the product page stacks on a phone screen", async ({ page, api }) => {
+    mockCatalog(api);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/products/${phone.id}`);
+    await expect(page.getByText("Availability: 5 in Stock")).toBeVisible();
+
+    // Image on top at full width, details and the buy button below it,
+    // rather than two squeezed columns side by side.
+    const image = (await page.locator(".singleProduct .big img").boundingBox())!;
+    const buy = (await page.getByRole("button", { name: "ADD TO CART" }).boundingBox())!;
+    expect(image.width).toBeGreaterThan(300);
+    expect(buy.y).toBeGreaterThan(image.y + image.height);
   });
 });
 
@@ -97,7 +129,7 @@ test.describe("cart and checkout", () => {
     await page.getByRole("button", { name: "ADD TO CART" }).click();
     await expect(page.getByText("The Item is Already In Your Cart")).toBeVisible();
 
-    // The cart link in the header is a full page load; the cart is restored from localStorage.
+    // Reload on /cart to check the cart is restored from localStorage.
     await page.goto("/cart");
     const row = page.locator(`tr#${phone.id}`);
     await expect(row).toContainText("Smart Phone");
@@ -108,11 +140,11 @@ test.describe("cart and checkout", () => {
     await expect(summary).toContainText("Vat (15%)$60.00");
     await expect(summary).toContainText("Total$460.00");
 
-    await row.getByRole("button", { name: "+" }).click();
+    await row.getByRole("button", { name: "Increase quantity of Smart Phone" }).click();
     await expect(summary).toContainText("Subtotal$600");
     await expect(summary).toContainText("Total$690.00");
 
-    await row.getByRole("button", { name: "-" }).click();
+    await row.getByRole("button", { name: "Decrease quantity of Smart Phone" }).click();
     await expect(summary).toContainText("Subtotal$400");
   });
 
@@ -125,7 +157,7 @@ test.describe("cart and checkout", () => {
 
     const row = page.locator(`tr#${phone.id}`);
     await expect(row).toContainText("Smart Phone");
-    await row.getByRole("button", { name: "+" }).click();
+    await row.getByRole("button", { name: "Increase quantity of Smart Phone" }).click();
 
     await expect(row.getByText("The Item is stock out")).toBeVisible();
     await expect(page.getByRole("button", { name: "Proceed to Checkout" })).toBeDisabled();
@@ -141,7 +173,7 @@ test.describe("cart and checkout", () => {
     await page.goto("/cart");
     await expect(page.locator(`tr#${novel.id}`)).toContainText("Mystery Novel");
 
-    await page.locator(`tr#${novel.id}`).getByRole("button").last().click();
+    await page.locator(`tr#${novel.id}`).getByRole("button", { name: "Remove Mystery Novel from cart" }).click();
 
     await expect(page.getByText("You have no products in your cart.")).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem("cartItems"))).toBe("[]");

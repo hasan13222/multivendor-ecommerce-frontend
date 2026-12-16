@@ -17,7 +17,7 @@ test.describe("login", () => {
     expect(await page.evaluate(() => localStorage.getItem("refreshToken"))).toBe("refresh-1");
 
     // The header swaps Login/Register for the user menu.
-    await expect(page.getByAltText("user")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Login", exact: true })).toHaveCount(0);
   });
 
@@ -66,7 +66,7 @@ test("logs out from the user menu", async ({ page, api, loginAs }) => {
   await loginAs("Customer");
   await page.goto("/");
 
-  await page.getByAltText("user").click();
+  await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("button", { name: "Logout" }).click();
 
   await expect(page).toHaveURL("/login");

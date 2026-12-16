@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 // import { categories } from "../../constants/categories";
 import { useAppDispatch } from "../../redux/hooks";
@@ -11,7 +12,9 @@ const FilterForm = () => {
 
   // get categories
   const {data:categories} = useGetCategoriesQuery(undefined);
-  console.log(categories)
+
+  // FilterForm renders twice on /products (sidebar and modal), so ids must be unique
+  const fieldId = useId();
   // redux dispatch
   const dispatch = useAppDispatch();
 
@@ -46,8 +49,9 @@ const FilterForm = () => {
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         
         <div className="flex flex-col">
-          <label>Category</label>
+          <label htmlFor={`${fieldId}-category`}>Category</label>
           <select
+            id={`${fieldId}-category`}
             className="py-2 border rounded-md px-2"
             {...register("category", { required: false })}
           >
@@ -60,18 +64,22 @@ const FilterForm = () => {
         </div>
 
         <div className="flex flex-col">
-          <label>Minimum Price</label>
+          <label htmlFor={`${fieldId}-min-price`}>Minimum Price</label>
           <input
             type="number"
             className="py-2 border rounded-md px-2"
+            id={`${fieldId}-min-price`}
+            min={0}
             {...register("minPrice", { required: false })}
           />
         </div>
         <div className="flex flex-col">
-          <label>Maximum Price</label>
+          <label htmlFor={`${fieldId}-max-price`}>Maximum Price</label>
           <input
             type="number"
             className="py-2 border rounded-md px-2"
+            id={`${fieldId}-max-price`}
+            min={0}
             {...register("maxPrice", { required: false })}
           />
         </div>

@@ -26,7 +26,7 @@ const MyTransaction = () => {
         {isError && <p>{(error as CustomError)?.data?.message}</p>}
       </div>
       <div className="manage_products container mx-auto px-3">
-      <h2 className="font-bold text-2xl mb-5">Transaction History</h2>
+      <h1 className="font-bold text-2xl mb-5">Transaction History</h1>
         {/* products table */}
         <div className="overflow-auto">
           <Table

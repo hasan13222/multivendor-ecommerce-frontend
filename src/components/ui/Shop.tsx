@@ -1,21 +1,23 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { TShop } from "../../types/models";
 
 const Shop = ({item}: { item: TShop }) => {
-    const navigate = useNavigate();
-
   return (
     <div className="shop flex items-center gap-5 border-b pb-5">
       <img
-      onClick={() => navigate(`/products/shop/${item?.id}`)}
-        className="h-16 object-contain cursor-pointer"
+        className="h-16 object-contain"
         src={item?.logo || "/store.png"}
-        alt="store"
+        alt=""
+        loading="lazy"
       />
       <div>
-        <h4 onClick={() => navigate(`/products/shop/${item?.id}`)} className="font-semibold text-base cursor-pointer">{item?.name}</h4>
+        <h2 className="font-semibold text-base">
+          <Link to={`/products/shop/${item?.id}`} className="hover:text-primary hover:underline">
+            {item?.name}
+          </Link>
+        </h2>
         <p>{item?.description}</p>
-        <span className="px-2 py-1 text-[12px] rounded-sm border-violet-600 border text-violet5-400">
+        <span className="px-2 py-1 text-[12px] rounded-sm border-primary border text-primary">
           {item?.followedShop?.length} following
         </span>
       </div>

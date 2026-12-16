@@ -1,6 +1,6 @@
 import { FaShopify } from "react-icons/fa";
 import { menuItems } from "../../constants/menuItems";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAppSelector } from "../../redux/hooks";
 import { Dropdown, MenuProps } from "antd";
 import { CustomJwtPayload } from "../../../types";
@@ -8,7 +8,7 @@ import { jwtDecode } from "jwt-decode";
 import { toast } from "sonner";
 const MenuSection = () => {
   const { cartItems } = useAppSelector((state) => state.cart);
-  console.log(cartItems);
+  const cartCount = cartItems?.length || 0;
 
   const navigate = useNavigate();
   let decoded: CustomJwtPayload | undefined;
@@ -25,7 +25,7 @@ const MenuSection = () => {
 
   const items: MenuProps["items"] = [
     {
-      label: <a href="/dashboard">Dashboard</a>,
+      label: <Link to="/dashboard">Dashboard</Link>,
       key: "1",
     },
     {
@@ -37,7 +37,7 @@ const MenuSection = () => {
       key: "2",
     },
     {
-      label: <a href="/change-password">Change Password</a>,
+      label: <Link to="/change-password">Change Password</Link>,
       key: "3",
     },
   ];
@@ -48,10 +48,16 @@ const MenuSection = () => {
       <div className="navbar bg-bgColor p-0 h-full border-b border-white">
         <div className="navbar-start">
           <div className="dropdown mt-4">
-            <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
+            <div
+              tabIndex={0}
+              role="button"
+              aria-label="Open menu"
+              className="btn btn-ghost lg:hidden"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="h-5 w-5"
+                aria-hidden="true"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -80,13 +86,13 @@ const MenuSection = () => {
               })}
             </ul>
           </div>
-          <a className="pt-5 hover:text-accentColor" href="/">
+          <Link className="pt-5 hover:text-accentDark" to="/" aria-label="EcoHub home">
             <div className="demo-logo">
               <p className="logo mr-10 relative">
                 <span className="text-3xl font-bold">EcoHub</span>
               </p>
             </div>
-          </a>
+          </Link>
         </div>
         <div className="navbar-center hidden lg:flex">
           <ul className="menu menu-horizontal px-1">
@@ -107,7 +113,7 @@ const MenuSection = () => {
             {!decoded && (
               <button
                 onClick={() => navigate("/register")}
-                className="px-2 py-1 rounded-sm bg-slate-700 text-white"
+                className="px-2 py-1 rounded-sm bg-txtColor text-white"
               >
                 Register
               </button>
@@ -123,26 +129,30 @@ const MenuSection = () => {
           </div>
           {decoded && (
             <Dropdown menu={{ items }} trigger={["click"]}>
-              <a onClick={(e) => e.preventDefault()}>
+              <button type="button" aria-label="Account menu" className="rounded-full">
                 <img
                   style={{ height: "40px", objectFit: "contain" }}
                   src="/user.png"
-                  alt="user"
+                  alt=""
                 />
-              </a>
+              </button>
             </Dropdown>
           )}
 
           {/* cart menu */}
-          <a
-            href="/cart"
+          <Link
+            to="/cart"
+            aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
             className="btn bg-transparent border-none shadow-none relative hover:bg-transparent"
           >
-            <FaShopify className="font-bold text-4xl text-primary" />
-            <small className="text-xs bg-txtColor text-white w-4 h-4 rounded-full absolute top-1 right-3">
-              {cartItems?.length || 0}
+            <FaShopify className="font-bold text-4xl text-primary" aria-hidden="true" />
+            <small
+              aria-hidden="true"
+              className="text-xs bg-txtColor text-white w-4 h-4 rounded-full absolute top-1 right-3"
+            >
+              {cartCount}
             </small>
-          </a>
+          </Link>
         </div>
       </div>
     </>

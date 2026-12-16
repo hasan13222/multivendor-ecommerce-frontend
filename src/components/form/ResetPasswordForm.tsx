@@ -28,19 +28,21 @@ const ResetPasswordForm = () => {
     <>
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col">
-          <label>New Password</label>
+          <label htmlFor="reset-password-newPassword">New Password</label>
           <input
-            type="newPassword"
+            id="reset-password-newPassword"
+            aria-invalid={errors.newPassword ? true : undefined}
+            type="password"
             className="py-2 border rounded-md px-2"
             // defaultValue={!isSPE ? data?.data?.brand : ""}
             {...register("newPassword", { required: true })}
           />
-          <p className="text-red-500">
-            {errors.newPassword && <span>This field is required</span>}
+          <p className="text-danger">
+            {errors.newPassword && <span role="alert">This field is required</span>}
           </p>
         </div>
         {isError && (
-          <p className="text-rose-500">
+          <p className="text-danger">
             {(error as CustomError).data?.message}
           </p>
         )}

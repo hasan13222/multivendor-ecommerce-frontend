@@ -17,6 +17,7 @@ import AutoSizer from "react-virtualized-auto-sizer";
 import { shopOrderStatusColumns } from "../../constants/shopOrderStatus";
 import { TTransaction } from "../../types/models";
 import { toOrderRow } from "../../utils/orderRows";
+import { brandColors } from "../../constants/brandColors";
 const VendorDashboard = () => {
   // my shop
   const { data: myshop } = useGetMyShopQuery(undefined);
@@ -99,8 +100,8 @@ const VendorDashboard = () => {
                 <Area
                   type="monotone"
                   dataKey="amount"
-                  stroke="#8884d8"
-                  fill="#8884d8"
+                  stroke={brandColors.primary}
+                  fill={brandColors.primary}
                 />
               </AreaChart>
             );

@@ -18,6 +18,7 @@ import {
   Register,
   ChangePassword,
   ForgetPassword,
+  ResetPassword,
   ManageShop,
   ManageShops,
   ManageUsers,
@@ -220,6 +221,10 @@ const router = createBrowserRouter([
       {
         path: "forget-password",
         element: <ForgetPassword />,
+      },
+      {
+        path: "reset-password",
+        element: <ResetPassword />,
       },
       {
         path: "register",

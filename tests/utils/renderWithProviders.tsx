@@ -38,7 +38,8 @@ export const renderWithProviders = (
     <Provider store={store}>
       <MemoryRouter initialEntries={[route]}>
         <Routes>
-          <Route path={route} element={ui} />
+          {/* Route paths never include the query string. */}
+          <Route path={route.split("?")[0]} element={ui} />
           {extraRoutes.map((r) => (
             <Route key={r.path} path={r.path} element={r.element} />
           ))}

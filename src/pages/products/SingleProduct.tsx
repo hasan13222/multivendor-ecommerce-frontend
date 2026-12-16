@@ -14,6 +14,7 @@ import RelatedProducts from "../../components/page/SingleProduct/RelatedProducts
 import { useGetProductReviewQuery } from "../../redux/features/review/reviewApi";
 import { useGetCartProductsQuery } from "../../redux/features/cart/cartApi";
 import { TReview } from "../../types/models";
+import { sanitizeHtml } from "../../utils/sanitizeHtml";
 
 export type TCartItem = {
   productId: string;
@@ -234,7 +235,7 @@ const SingleProduct = () => {
 
           {/* long description */}
           <div className="container mx-auto px-3 pb-4"
-            dangerouslySetInnerHTML={{__html: data?.data?.long_description ?? ""}} />
+            dangerouslySetInnerHTML={{__html: sanitizeHtml(data?.data?.long_description)}} />
 
           {/* reviews */}
           <div className="reviews container mx-auto px-3 py-4">

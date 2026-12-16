@@ -72,12 +72,14 @@ const authApi = baseApi.injectEndpoints({
         };
       },
     }),
-    resetPassword: builder.mutation<TResponse<TUser>, { newPassword: string }>({
-      query: (payload) => {
+    // The emailed reset token is sent only with this request; it is never stored as the login token.
+    resetPassword: builder.mutation<TResponse<TUser>, { newPassword: string; token: string }>({
+      query: ({ newPassword, token }) => {
         return {
           url: `/auth/reset-password`,
           method: "POST",
-          body: payload,
+          body: { newPassword },
+          headers: { Authorization: `Bearer ${token}` },
         };
       },
     }),

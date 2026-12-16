@@ -1,32 +1,43 @@
 import { baseApi } from "../../api/baseApi";
 import type { TResponse } from "../../../types/baseQueryApi";
 import type {
-  TCreateManyResult,
+  TCheckoutItem,
+  TCheckoutResult,
+  TConfirmPaymentResult,
   TOrder,
   TOrderStatus,
-  TPaymentResult,
+  TQuote,
 } from "../../../types/models";
 
-// The billing form's fields are sent along too; the server reads name, amount and productId.
-type TPaymentInput = { name: string; amount: number; productId: string } & Record<string, unknown>;
+type TQuoteInput = { items: TCheckoutItem[]; couponCode?: string };
+type TCheckoutInput = TQuoteInput & {
+  shipping?: { name: string; phone?: string; city?: string; address?: string };
+};
 
+// The server prices every order: the client sends products and quantities, never amounts.
 const orderApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    orderPayment: builder.mutation<TResponse<TPaymentResult>, TPaymentInput>({
+    getQuote: builder.query<TResponse<TQuote>, TQuoteInput>({
       query: (payload) => ({
-        url: "/order/payment",
+        url: "/order/quote",
         method: "POST",
         body: payload,
       }),
     }),
-    placeOrder: builder.mutation<TResponse<TCreateManyResult>, { productId: string; qty: number }[]>({
-      query: (payload) => {
-        return {
-          url: "/order",
-          method: "POST",
-          body: payload,
-        };
-      },
+    checkout: builder.mutation<TResponse<TCheckoutResult>, TCheckoutInput>({
+      query: (payload) => ({
+        url: "/order/checkout",
+        method: "POST",
+        body: payload,
+      }),
+    }),
+    confirmPayment: builder.mutation<TResponse<TConfirmPaymentResult>, { paymentIntentId: string }>({
+      query: (payload) => ({
+        url: "/order/confirm-payment",
+        method: "POST",
+        body: payload,
+      }),
+      invalidatesTags: ["MyOrder", "MyShopOrder", "products", "cartProducts"],
     }),
     getMyOrder: builder.query<TResponse<TOrder[]>, void>({
       query: () => {
@@ -57,4 +68,11 @@ const orderApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useOrderPaymentMutation,useChangeOrderStatusMutation, usePlaceOrderMutation, useGetMyOrderQuery, useGetMyShopOrderQuery} = orderApi;
+export const {
+  useGetQuoteQuery,
+  useCheckoutMutation,
+  useConfirmPaymentMutation,
+  useChangeOrderStatusMutation,
+  useGetMyOrderQuery,
+  useGetMyShopOrderQuery,
+} = orderApi;

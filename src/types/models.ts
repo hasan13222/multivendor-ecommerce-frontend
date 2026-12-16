@@ -54,7 +54,10 @@ export type TOrder = {
   userId: string;
   productId: string;
   qty: number;
+  /** Unit price when ordered (null for orders placed before prices were recorded). */
+  price?: number | null;
   status: TOrderStatus;
+  paymentStatus?: "Pending" | "Paid" | "Failed";
   createdAt: string;
   user?: TUser;
   // The order endpoints include the product's own columns only.
@@ -80,10 +83,23 @@ export type TLoginResult = {
 };
 
 /** POST /order uses createMany, which only reports how many rows it created. */
-export type TCreateManyResult = { count: number };
+export type TCheckoutItem = { productId: string; qty: number };
 
-/** POST /order/payment */
-export type TPaymentResult = { clientSecret: string | null };
+/** POST /order/quote: the server's price for a cart, in dollars. */
+export type TQuote = {
+  items: { productId: string; name: string; qty: number; price: number }[];
+  subtotal: number;
+  vat: number;
+  discount: number;
+  total: number;
+  couponCode: string | null;
+};
+
+/** POST /order/checkout */
+export type TCheckoutResult = TQuote & { clientSecret: string | null; paymentIntentId: string };
+
+/** POST /order/confirm-payment */
+export type TConfirmPaymentResult = { status: string; paid: boolean };
 
 export type TContact = {
   id: string;

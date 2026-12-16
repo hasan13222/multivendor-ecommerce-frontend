@@ -44,6 +44,7 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
   - The JWT lives in `localStorage.token`, and `baseApi` attaches it as a Bearer header.
   - The role is read with `jwtDecode(token) as CustomJwtPayload` (from the root `types.d.ts`). Roles are `"Customer"`, `"Vendor"` and `"Admin"`.
   - There is no refresh flow and no global 401 handling.
+- **Checkout:** the server prices orders. `CheckoutForm` shows totals from `POST /order/quote`, starts payment with `POST /order/checkout` (products and quantities only, never amounts), confirms the card with Stripe, then calls `POST /order/confirm-payment`.
 - **Cart** is kept both in Redux (`cartSlice`) and in `localStorage.cartItems`. Update both together.
 - **Navigation menus** in `Menu.tsx` and `DashboardLayout.tsx` are driven by `src/constants/menuItems.ts` (`access`: `"public"` or a role).
 - **Image uploads** go straight to the imgbb API, not through RTK Query. New code uses `src/utils/uploadToImgbb.ts`, which reads the key from `VITE_IMGBB_KEY`. Everything else uses RTK Query.

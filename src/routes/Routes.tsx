@@ -49,9 +49,11 @@ const router = createBrowserRouter([
       {
         path: "dashboard",
         element: (
-          <DashboardLayout>
-            <Dashboard />
-          </DashboardLayout>
+          <ProtectedPage>
+            <DashboardLayout>
+              <Dashboard />
+            </DashboardLayout>
+          </ProtectedPage>
         ),
       },
       {
@@ -181,33 +183,41 @@ const router = createBrowserRouter([
       {
         path: "my-shop-order",
         element: (
-          <DashboardLayout>
-            <MyShopOrder />
-          </DashboardLayout>
+          <VendorProtected>
+            <DashboardLayout>
+              <MyShopOrder />
+            </DashboardLayout>
+          </VendorProtected>
         ),
       },
       {
         path: "my-shop-order-to-deliver",
         element: (
-          <DashboardLayout>
-            <OrderToDeliver />
-          </DashboardLayout>
+          <VendorProtected>
+            <DashboardLayout>
+              <OrderToDeliver />
+            </DashboardLayout>
+          </VendorProtected>
         ),
       },
       {
         path: "my-shop-cancelled-order",
         element: (
-          <DashboardLayout>
-            <MyShopCancelledOrder />
-          </DashboardLayout>
+          <VendorProtected>
+            <DashboardLayout>
+              <MyShopCancelledOrder />
+            </DashboardLayout>
+          </VendorProtected>
         ),
       },
       {
         path: "my-shop-transaction",
         element: (
-          <DashboardLayout>
-            <MyShopTransaction />
-          </DashboardLayout>
+          <VendorProtected>
+            <DashboardLayout>
+              <MyShopTransaction />
+            </DashboardLayout>
+          </VendorProtected>
         ),
       },
       {
@@ -216,7 +226,11 @@ const router = createBrowserRouter([
       },
       {
         path: "change-password",
-        element: <ChangePassword />,
+        element: (
+          <ProtectedPage>
+            <ChangePassword />
+          </ProtectedPage>
+        ),
       },
       {
         path: "forget-password",

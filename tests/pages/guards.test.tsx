@@ -78,6 +78,27 @@ describe.each([
 });
 
 describe("dashboard route coverage", () => {
-  // Known gap: these vendor routes in src/routes/Routes.tsx are wrapped in DashboardLayout only.
-  it.todo("guards my-shop-order, my-shop-order-to-deliver, my-shop-cancelled-order and my-shop-transaction with VendorProtected");
+  it("guards every dashboard and account route", async () => {
+    const { default: router } = await import("../../src/routes/Routes");
+    const children = router.routes[0].children ?? [];
+    const guardOf = (path: string) => {
+      const route = children.find((r) => r.path === path) as { element?: { type?: { name?: string } } } | undefined;
+      const element = route?.element;
+      return element?.type?.name;
+    };
+    for (const path of ["my-shop-order", "my-shop-order-to-deliver", "my-shop-cancelled-order", "my-shop-transaction", "manage-shop", "my-shop"]) {
+      expect(guardOf(path), path).toBe("VendorProtected");
+    }
+    for (const path of ["dashboard", "change-password", "my-order", "my-transaction", "checkout"]) {
+      expect(guardOf(path), path).toBe("ProtectedPage");
+    }
+  });
+});
+
+describe("a corrupted token", () => {
+  it("counts as logged out instead of throwing", async () => {
+    localStorage.setItem("token", "not-a-jwt");
+    renderGuard(ProtectedPage);
+    await expectRedirected();
+  });
 });

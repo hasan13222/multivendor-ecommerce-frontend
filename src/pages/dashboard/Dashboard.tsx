@@ -3,9 +3,8 @@ import {
   useGetMyOrderQuery,
 } from "../../redux/features/order/orderApi";
 import { Card } from "antd";
-import { CustomJwtPayload } from "../../../types";
-import { jwtDecode } from "jwt-decode";
 import CountUp from "react-countup";
+import { getStoredAuth } from "../../utils/auth";
 import MySuccessOrder from "../order/MySuccessOrder";
 import VendorDashboard from "./VendorDashboard";
 import AdminDashboard from "./AdminDashboard";
@@ -13,11 +12,7 @@ import { TOrder } from "../../types/models";
 
 const Dashboard = () => {
 
-  let decoded: CustomJwtPayload | undefined;
-  const token = localStorage.getItem("token");
-  if (token) {
-    decoded = jwtDecode(token) as CustomJwtPayload;
-  }
+  const decoded = getStoredAuth();
 
   const { data: customerProducts } = useGetMyOrderQuery();
 

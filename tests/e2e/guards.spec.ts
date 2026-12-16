@@ -55,12 +55,33 @@ test.describe("route guards in a real browser", () => {
     await expect(page.getByRole("heading", { name: "Manage Users" })).toBeVisible();
   });
 
-  // Known gap (see CLAUDE.md): the vendor my-shop-* routes have no guard.
-  // Remove test.fail once they are wrapped in VendorProtected.
   test("a visitor is sent to /login from the vendor's shop orders", async ({ page, api }) => {
-    test.fail();
     void api;
     await page.goto("/my-shop-order");
     await expect(page).toHaveURL("/login", { timeout: 3_000 });
+  });
+
+  test("a customer can't open the vendor's shop pages", async ({ page, api, loginAs }) => {
+    void api;
+    await loginAs("Customer");
+    for (const path of ["/my-shop-order", "/my-shop-order-to-deliver", "/my-shop-cancelled-order", "/my-shop-transaction"]) {
+      await page.goto(path);
+      await expect(page).toHaveURL("/login");
+    }
+  });
+
+  test("a visitor is sent to /login from the dashboard and change-password", async ({ page, api }) => {
+    void api;
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL("/login");
+    await page.goto("/change-password");
+    await expect(page).toHaveURL("/login");
+  });
+
+  test("a corrupted token doesn't crash the site", async ({ page, api }) => {
+    void api;
+    await page.addInitScript(() => localStorage.setItem("token", "not-a-jwt"));
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Login" }).first()).toBeVisible();
   });
 });

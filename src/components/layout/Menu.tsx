@@ -1,24 +1,28 @@
 import { FaShopify } from "react-icons/fa";
 import { menuItems } from "../../constants/menuItems";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useAppSelector } from "../../redux/hooks";
+import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { Dropdown, MenuProps } from "antd";
-import { CustomJwtPayload } from "../../../types";
-import { jwtDecode } from "jwt-decode";
 import { toast } from "sonner";
+import { clearStoredAuth, getStoredAuth } from "../../utils/auth";
+import { setCart } from "../../redux/features/cart/cartSlice";
+import { baseApi } from "../../redux/api/baseApi";
 const MenuSection = () => {
   const { cartItems } = useAppSelector((state) => state.cart);
   const cartCount = cartItems?.length || 0;
 
   const navigate = useNavigate();
-  let decoded: CustomJwtPayload | undefined;
-  const token = localStorage.getItem("token");
-  if (token) {
-    decoded = jwtDecode(token) as CustomJwtPayload;
-  }
+  const decoded = getStoredAuth();
 
+  const dispatch = useAppDispatch();
+
+  // Forget the session, the cart and every cached response, so the next person
+  // using this browser sees none of it.
   function logoutHandler() {
-    localStorage.removeItem("token");
+    clearStoredAuth();
+    localStorage.removeItem("cartItems");
+    dispatch(setCart([]));
+    dispatch(baseApi.util.resetApiState());
     navigate("/login");
     toast("Logged out successfully");
   }

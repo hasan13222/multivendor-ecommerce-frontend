@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { useLoginMutation } from "../../redux/features/auth/authApi";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { CustomError } from "../../types/baseQueryApi";
 import { useEffect, useMemo, useState } from "react";
 
@@ -37,13 +37,15 @@ const LoginForm = () => {
   const [login, {isError, error}] = useLoginMutation(undefined);
 
   const navigate = useNavigate();
+  // A guard that sent the user here passes the page they wanted in state.from.
+  const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
   // getting client contact message
   const onSubmit = async (data: typeof defaultValues) => {
     const user = await login(data);
     if (user.data) {
       localStorage.setItem("token", user.data?.data?.token);
       localStorage.setItem("refreshToken", user.data?.data?.refreshToken);
-      navigate("/");
+      navigate(from, { replace: true });
     }
   };
 

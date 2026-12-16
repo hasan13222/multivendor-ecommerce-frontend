@@ -32,7 +32,9 @@ const LoginForm = () => {
 
   const navigate = useNavigate();
   // A guard that sent the user here passes the page they wanted in state.from.
-  const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
+  const wanted = (useLocation().state as { from?: string } | null)?.from;
+  // Only same-site paths: never "//host" or "/\host", which browsers treat as other sites.
+  const from = wanted && /^\/(?![/\\])/.test(wanted) ? wanted : "/";
   // getting client contact message
   const onSubmit = async (data: typeof defaultValues) => {
     const user = await login(data);

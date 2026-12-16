@@ -72,6 +72,33 @@ describe("LoginForm", () => {
     expect(localStorage.getItem("token")).toBeNull();
   });
 
+  it.each([
+    ["/my-order", "my orders page"],
+    ["//evil.example", "home page"],
+    ["/\\evil.example", "home page"],
+  ])("after login, state.from %s lands on the %s", async (from, landing) => {
+    server.use(
+      http.post(api("/auth/login"), () =>
+        HttpResponse.json({ success: true, data: { token: "t-1", refreshToken: "r-1" } }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<LoginForm />, {
+      route: "/login",
+      state: { from },
+      extraRoutes: [
+        { path: "/", element: <p>home page</p> },
+        { path: "/my-order", element: <p>my orders page</p> },
+      ],
+    });
+
+    await user.type(emailInput(), "a@b.com");
+    await user.type(passwordInput(), "secret");
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByText(landing)).toBeInTheDocument();
+  });
+
   it("fills demo credentials from the role buttons set in env", async () => {
     vi.stubEnv("VITE_DEMO_PASSWORD", "Demo@123");
     vi.stubEnv("VITE_DEMO_CUSTOMER_EMAIL", "customer1@demo.com");

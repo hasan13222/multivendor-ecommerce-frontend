@@ -8,7 +8,8 @@ import { api } from "../mocks/handlers";
 import { server } from "../mocks/server";
 import { renderWithProviders } from "../utils/renderWithProviders";
 
-const SUCCESS_TOAST = "We have sent a password reset link to your email.";
+const SUCCESS_TOAST =
+  "We have sent a password reset link."
 
 const renderForm = () =>
   renderWithProviders(
@@ -45,7 +46,12 @@ describe("ForgetPasswordForm", () => {
     server.use(
       http.post(api("/auth/forget-password"), async ({ request }) => {
         body = await request.json();
-        return HttpResponse.json({ success: true, message: "Data not Found", data: null });
+        return HttpResponse.json({
+          success: true,
+          message:
+            "We have sent a password reset link.",
+          data: { requested: true },
+        })
       }),
     );
     const user = userEvent.setup();
@@ -58,24 +64,24 @@ describe("ForgetPasswordForm", () => {
     expect(body).toEqual({ email: "a@b.com" });
   });
 
-  it("shows the server's message and no success toast for an unknown email", async () => {
+  it("shows the server's message and no success toast when the request fails", async () => {
     server.use(
       http.post(api("/auth/forget-password"), () =>
         HttpResponse.json(
-          { success: false, message: "User not found with this email" },
-          { status: 404 },
+          { success: false, message: "Too many requests" },
+          { status: 429 },
         ),
       ),
-    );
-    const user = userEvent.setup();
-    renderForm();
+    )
+    const user = userEvent.setup()
+    renderForm()
 
-    await user.type(emailInput(), "ghost@b.com");
-    await user.click(submit());
+    await user.type(emailInput(), "a@b.com")
+    await user.click(submit())
 
-    expect(await screen.findByText("User not found with this email")).toBeInTheDocument();
-    expect(screen.queryByText(SUCCESS_TOAST)).not.toBeInTheDocument();
-  });
+    expect(await screen.findByText("Too many requests")).toBeInTheDocument()
+    expect(screen.queryByText(SUCCESS_TOAST)).not.toBeInTheDocument()
+  })
 
   // Known bug: RTK Query mutations resolve with { error } instead of throwing, so the
   // catch block (and its error toast) never runs. Check result.error instead to fix it.

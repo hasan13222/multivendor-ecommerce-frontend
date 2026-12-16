@@ -21,7 +21,7 @@ const ForgetPasswordForm = () => {
     try {
       const user = await forgetPassword(data)
       if (user.data) {
-        toast("We have sent a password reset link to your email.")
+        toast("We have sent a password reset link.")
       }
     } catch (error) {
       toast.error(

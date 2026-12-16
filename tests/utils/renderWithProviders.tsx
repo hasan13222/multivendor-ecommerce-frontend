@@ -28,15 +28,23 @@ type TOptions = Omit<RenderOptions, "wrapper"> & {
   route?: string;
   /** Extra routes rendered beside the UI, e.g. a "/login" marker for redirect assertions. */
   extraRoutes?: { path: string; element: ReactNode }[];
+  /** history.state for the starting URL, e.g. { from: "/my-order" } as a guard sets it. */
+  state?: unknown;
 };
 
 export const renderWithProviders = (
   ui: ReactElement,
-  { store = makeStore(), route = "/", extraRoutes = [], ...options }: TOptions = {},
+  { store = makeStore(), route = "/", extraRoutes = [], state, ...options }: TOptions = {},
 ) => {
   const result = render(
     <Provider store={store}>
-      <MemoryRouter initialEntries={[route]}>
+      <MemoryRouter
+        initialEntries={[
+          state === undefined
+            ? route
+            : { pathname: route.split("?")[0], search: route.includes("?") ? `?${route.split("?")[1]}` : "", state },
+        ]}
+      >
         <Routes>
           {/* Route paths never include the query string. */}
           <Route path={route.split("?")[0]} element={ui} />

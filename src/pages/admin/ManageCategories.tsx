@@ -47,6 +47,11 @@ const ManageCategories = () => {
     const deletedCategory = await deleteCategory(id);
     if (deletedCategory.data){
         toast("Category deleted successfully")
+    } else if (deletedCategory.error) {
+        toast.error(
+          (deletedCategory.error as CustomError).data?.message || "Could not delete the category",
+          { duration: 3000, position: "top-right" }
+        )
     }
   }
 

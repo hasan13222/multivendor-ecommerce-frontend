@@ -158,7 +158,7 @@ const Products = () => {
             </div>
 
             {/* pagination */}
-            {data?.data?.length > 0 ? <div className="flex justify-end mt-7">
+            {(data?.data?.length ?? 0) > 0 ? <div className="flex justify-end mt-7">
               <Pagination
                 onChange={onPageChange}
                 defaultCurrent={data?.meta?.page}

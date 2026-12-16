@@ -62,9 +62,12 @@ const CheckoutForm = () => {
   };
 
   async function couponHandler() {
-    const coupon = await getCoupon(couponRef.current!.value);
-    if (coupon.data.data) {
-      setDiscount(coupon?.data?.data?.discount);
+    const code = couponRef.current?.value.trim() ?? "";
+    // coupon.data is undefined when the request fails (e.g. an empty code gets a 400).
+    const coupon = code ? await getCoupon(code) : undefined;
+    const foundCoupon = coupon?.data?.data;
+    if (foundCoupon) {
+      setDiscount(foundCoupon.discount);
     } else {
       toast.warning("Coupon Code is not valid");
     }
@@ -104,37 +107,41 @@ const CheckoutForm = () => {
       amount: state.totalPrice - discount,
       productId: cartPrds[0].productId,
     });
-    if (completePayment?.data?.success) {
-      await stripe
-        .confirmCardPayment(completePayment.data.data.clientSecret, {
-          payment_method: {
-            card: card,
-            billing_details: {
-              name: billingData.name,
-              email: billingData.email,
-            },
+    const clientSecret = completePayment?.data?.data?.clientSecret;
+    if (!clientSecret) {
+      toast("Your payment failed");
+      setLoading(false);
+      return;
+    }
+    await stripe
+      .confirmCardPayment(clientSecret, {
+        payment_method: {
+          card: card,
+          billing_details: {
+            name: billingData.name,
+            email: billingData.email,
           },
-        })
-        .then(async function (result) {
-          if (result.error) {
-            toast("Your payment failed");
+        },
+      })
+      .then(async function (result) {
+        if (result.error) {
+          toast("Your payment failed");
 
+          setLoading(false);
+        }
+        if (result.paymentIntent) {
+          const orderResult = await doOrder(JSON.parse(cartItems as string));
+          if (orderResult.data?.success) {
+            localStorage.removeItem("cartItems");
+            setLoading(false);
+            dispatch(setCart([]));
+            toast("Order Placed Success");
+            navigate("/");
+          } else {
             setLoading(false);
           }
-          if (result.paymentIntent) {
-            const orderResult = await doOrder(JSON.parse(cartItems as string));
-            if (orderResult.data?.success) {
-              localStorage.removeItem("cartItems");
-              setLoading(false);
-              dispatch(setCart([]));
-              toast("Order Placed Success");
-              navigate("/");
-            } else {
-              setLoading(false);
-            }
-          }
-        });
-    }
+        }
+      });
   };
   return (
     <>

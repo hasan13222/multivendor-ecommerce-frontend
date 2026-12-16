@@ -84,9 +84,10 @@ const CategoryForm = ({ formMode, category, setCatModalOpen }: TCategoryFormProp
         toast("Category added successfully");
       }
     } else {
+        if (!category) return;
         // An empty image field removes the category's image.
         const updatedCategory = await updateCategory({
-          id: category?.id,
+          id: category.id,
           payload: { name: data.name, image: image || null },
         });
         if (updatedCategory.data){

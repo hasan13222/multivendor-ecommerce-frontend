@@ -12,7 +12,7 @@ const MyTransaction = () => {
     error,
     isFetching,
     isLoading,
-  } = useGetMyTransactionQuery({});
+  } = useGetMyTransactionQuery();
 
   return (
     <>

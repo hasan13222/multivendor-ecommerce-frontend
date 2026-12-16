@@ -15,18 +15,10 @@ const ManageShops = () => {
   const [updateShop, { isLoading: isupdateshopLoading }] =
   useChangeShopStatusMutation(undefined);
 
-  type TStatusPyaloadData = {
-    shopId: string;
-    status: string;
-  };
-  async function accountSuspendHandler(shopId: string, status: string) {
-    const payloadData: TStatusPyaloadData = { shopId, status: "" };
-    if (status === "White") {
-      payloadData.status = "Black";
-    } else {
-      payloadData.status = "white";
-    }
-    const changedStatus = await updateShop(payloadData);
+  async function accountSuspendHandler(shopId: string, status: TShop["status"]) {
+    // The enum values are case-sensitive: "white" used to be sent here and was rejected.
+    const newStatus: TShop["status"] = status === "White" ? "Black" : "White";
+    const changedStatus = await updateShop({ shopId, status: newStatus });
     if (changedStatus.data) {
       toast("shop status changed successfully");
     } else {

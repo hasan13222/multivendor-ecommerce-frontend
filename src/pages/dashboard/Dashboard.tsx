@@ -19,7 +19,7 @@ const Dashboard = () => {
     decoded = jwtDecode(token) as CustomJwtPayload;
   }
 
-  const { data: customerProducts } = useGetMyOrderQuery({});
+  const { data: customerProducts } = useGetMyOrderQuery();
 
 
 
@@ -40,7 +40,7 @@ const Dashboard = () => {
                 extra={<a href="my-order">Details</a>}
               >
                 <p className="text-xl font-semibold">
-                  <CountUp end={customerProducts?.data?.length} />
+                  <CountUp end={customerProducts?.data?.length ?? 0} />
                 </p>
               </Card>
               <Card
@@ -53,7 +53,7 @@ const Dashboard = () => {
                     end={
                       customerProducts?.data?.filter(
                         (item: TOrder) => item.status === "Delivered"
-                      ).length
+                      ).length ?? 0
                     }
                   />
                 </p>

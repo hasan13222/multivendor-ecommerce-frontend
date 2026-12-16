@@ -18,18 +18,9 @@ const ManageUsers = () => {
 
   const [deleteAcc, {isLoading: isDeleteAccLoading}] = useDeleteAccountMutation(undefined)
 
-  type TStatusPyaload = {
-    id: string;
-    data: { status: string };
-  };
-  async function accountSuspendHandler(id: string, status: string) {
-    const payload: TStatusPyaload = { id, data: { status: "" } };
-    if (status === "Active") {
-      payload.data.status = "Blocked";
-    } else {
-      payload.data.status = "Active";
-    }
-    const changedStatus = await changeAccStatus(payload);
+  async function accountSuspendHandler(id: string, status: TUser["status"]) {
+    const newStatus: TUser["status"] = status === "Active" ? "Blocked" : "Active";
+    const changedStatus = await changeAccStatus({ id, data: { status: newStatus } });
     if(changedStatus.data){
       toast("user status changed successfully")
     } else{

@@ -1,6 +1,7 @@
 import { FaStar, FaRegStar } from "react-icons/fa";
 import Rating from "react-rating";
 import { useNavigate, useParams } from "react-router-dom";
+import { skipToken } from "@reduxjs/toolkit/query/react";
 import { useGetSingleProductQuery } from "../../redux/features/product/productApi";
 import { Modal, Spin } from "antd";
 import { CustomError } from "../../types/baseQueryApi";
@@ -22,7 +23,7 @@ export type TCartItem = {
 const SingleProduct = () => {
   const { productId } = useParams();
   const { data, isLoading, isFetching, isError, error } =
-    useGetSingleProductQuery(productId);
+    useGetSingleProductQuery(productId ?? skipToken);
   const dispatch = useAppDispatch();
   const cartQtyRef = useRef<HTMLInputElement>(null);
 
@@ -92,14 +93,15 @@ const SingleProduct = () => {
     }
   };
 
-  const totalRating = data?.data?.Reviews?.reduce((acc: number, val: TReview) => {
-    return acc + val.rating;
-  }, 0);
+  const productReviews = data?.data?.Reviews ?? [];
+  const totalRating = productReviews.reduce((acc, val) => acc + val.rating, 0);
+  // No reviews would otherwise divide 0 by 0 and give NaN.
+  const averageRating = productReviews.length ? totalRating / productReviews.length : 0;
 
   const navigate = useNavigate();
 
   // reviews
-  const { data: reviews } = useGetProductReviewQuery(productId);
+  const { data: reviews } = useGetProductReviewQuery(productId ?? skipToken);
 
   return (
     <>
@@ -175,7 +177,7 @@ const SingleProduct = () => {
           <div className="rating">
             <div className="stars pt-[1px] pr-1 App">
               <Rating
-                placeholderRating={totalRating / data?.data?.Reviews?.length}
+                placeholderRating={averageRating}
                 emptySymbol={<FaRegStar className="text-primary" />}
                 placeholderSymbol={<FaStar className="text-primary" />}
                 fullSymbol={<FaStar className="text-primary" />}
@@ -199,7 +201,7 @@ const SingleProduct = () => {
             <button
               onClick={addToCartHandler}
               disabled={
-                data?.data?.stock - Number(cartQtyRef.current?.value) < 0
+                (data?.data?.stock ?? 0) - Number(cartQtyRef.current?.value) < 0
               }
               className="bg-primary text-white rounded-sm px-6 py-2 hover:bg-txtColor"
             >
@@ -219,7 +221,7 @@ const SingleProduct = () => {
 
       {/* long description */}
       <div className="container mx-auto px-3 pb-4"
-        dangerouslySetInnerHTML={{__html: data?.data?.long_description}} />
+        dangerouslySetInnerHTML={{__html: data?.data?.long_description ?? ""}} />
 
       {/* reviews */}
       <div className="reviews container mx-auto px-3 py-4">
@@ -256,7 +258,7 @@ const SingleProduct = () => {
       </div>
 
       {/* related products */}
-      <RelatedProducts category={data?.data?.category?.name} />
+      <RelatedProducts category={data?.data?.category?.name ?? ""} />
     </>
   );
 };

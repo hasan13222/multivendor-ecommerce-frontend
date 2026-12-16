@@ -11,6 +11,18 @@ export type CustomError = {
   };
 }
 
-// export type TResponse = {
+/** Pagination info the backend sends with list endpoints that support it. */
+export type TMeta = {
+  page: number;
+  limit: number;
+  total: number;
+};
 
-// }
+/** The JSON shape of every successful response from the backend's sendResponse(). */
+export type TResponse<T> = {
+  success: boolean;
+  status: number;
+  message: string;
+  data: T;
+  meta: TMeta | null;
+};

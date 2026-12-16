@@ -1,8 +1,13 @@
 import { baseApi } from "../../api/baseApi";
+import type { TResponse } from "../../../types/baseQueryApi";
+import type { TLoginResult, TRole, TUser } from "../../../types/models";
+
+type TLoginInput = { email: string; password: string };
+type TRegisterInput = TLoginInput & { name: string; role: Exclude<TRole, "Admin"> };
 
 const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    login: builder.mutation({
+    login: builder.mutation<TResponse<TLoginResult>, TLoginInput>({
       query: (payload) => {
         return {
           url: `/auth/login`,
@@ -11,7 +16,7 @@ const authApi = baseApi.injectEndpoints({
         };
       },
     }),
-    register: builder.mutation({
+    register: builder.mutation<TResponse<TUser>, TRegisterInput>({
       query: (payload) => {
         return {
           url: `/auth/register`,
@@ -20,7 +25,7 @@ const authApi = baseApi.injectEndpoints({
         };
       },
     }),
-    getAllUser: builder.query({
+    getAllUser: builder.query<TResponse<TUser[]>, void>({
       query: () => {
         return {
           url: `/auth`,
@@ -29,7 +34,7 @@ const authApi = baseApi.injectEndpoints({
       },
       providesTags: ["allUsers"]
     }),
-    changeStatus: builder.mutation({
+    changeStatus: builder.mutation<TResponse<TUser>, { id: string; data: { status: TUser["status"] } }>({
       query: (payload) => {
         return {
           url: `/auth/change-account-status/${payload.id}`,
@@ -39,7 +44,7 @@ const authApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ["allUsers"]
     }),
-    deleteAccount: builder.mutation({
+    deleteAccount: builder.mutation<TResponse<TUser>, string>({
       query: (id) => {
         return {
           url: `/auth/delete-account/${id}`,
@@ -49,7 +54,7 @@ const authApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ["allUsers"]
     }),
-    changePassword: builder.mutation({
+    changePassword: builder.mutation<TResponse<TUser>, { oldPassword: string; newPassword: string }>({
       query: (payload) => {
         return {
           url: `/auth/change-password`,
@@ -58,7 +63,7 @@ const authApi = baseApi.injectEndpoints({
         };
       },
     }),
-    forgetPassword: builder.mutation({
+    forgetPassword: builder.mutation<TResponse<null>, { email: string }>({
       query: (payload) => {
         return {
           url: `/auth/forget-password`,
@@ -67,7 +72,7 @@ const authApi = baseApi.injectEndpoints({
         };
       },
     }),
-    resetPassword: builder.mutation({
+    resetPassword: builder.mutation<TResponse<TUser>, { newPassword: string }>({
       query: (payload) => {
         return {
           url: `/auth/reset-password`,

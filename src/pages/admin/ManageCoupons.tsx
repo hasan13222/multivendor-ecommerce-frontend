@@ -34,7 +34,7 @@ const ManageCoupons = () => {
     error,
     isFetching,
     isLoading,
-  } = useGetAllCouponQuery({});
+  } = useGetAllCouponQuery();
 
   const [deleteCouponegory] = useDeleteCouponMutation(undefined)
 

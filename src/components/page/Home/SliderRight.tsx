@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { TProduct } from "../../../types/productType";
 
-const SliderRightProduct = ({ item }: { item: TProduct }) => {
+// item is undefined while the products are still loading.
+const SliderRightProduct = ({ item }: { item?: TProduct }) => {
   const navigate = useNavigate();
   return (
     <div
@@ -23,7 +24,7 @@ const SliderRightProduct = ({ item }: { item: TProduct }) => {
             </h2>
           </div>
 
-          <p>{item?.description.slice(0,57)}...</p>
+          <p>{(item?.description ?? "").slice(0,57)}...</p>
 
           <div className="card-actions flex justify-between items-center">
             <button

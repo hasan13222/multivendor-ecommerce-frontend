@@ -1,3 +1,4 @@
+import { skipToken } from "@reduxjs/toolkit/query/react";
 import CountUp from "react-countup";
 import { Card, Table } from "antd";
 import {
@@ -14,13 +15,13 @@ import { useGetMyShopQuery } from "../../redux/features/shop/shopApi";
 import { useGetMyShopOrderQuery } from "../../redux/features/order/orderApi";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { shopOrderStatusColumns } from "../../constants/shopOrderStatus";
-import { TOrder, TTransaction } from "../../types/models";
+import { TTransaction } from "../../types/models";
 import { toOrderRow } from "../../utils/orderRows";
 const VendorDashboard = () => {
   // my shop
   const { data: myshop } = useGetMyShopQuery(undefined);
   // get my shop transactions
-  const { data: transactions } = useGetMyShopTransactionQuery(myshop?.data?.id);
+  const { data: transactions } = useGetMyShopTransactionQuery(myshop?.data?.id ?? skipToken);
 
   //   my shop earning
   const totalEarning = useMemo(() => {
@@ -35,12 +36,12 @@ const VendorDashboard = () => {
   const { data: myshopOrders } = useGetMyShopOrderQuery(undefined);
 
   const modifiedData = useMemo(() => {
-    return (myshopOrders?.data as TOrder[] | undefined)?.map(toOrderRow)
+    return myshopOrders?.data?.map(toOrderRow)
   }, [myshopOrders])
 
   const revenuesByProductCode = useMemo(() => {
     const revenues: Record<string, number> = {};
-    (myshopOrders?.data as TOrder[] | undefined)?.forEach((item) => {
+    myshopOrders?.data?.forEach((item) => {
       const code = item.product?.code ?? "";
       revenues[code] = (revenues[code] ?? 0) + (item.product?.price ?? 0) * item.qty;
     });
@@ -60,7 +61,7 @@ const VendorDashboard = () => {
             extra={<a href="my-shop-order">See More</a>}
           >
             <p className="text-xl font-semibold">
-              $<CountUp end={totalEarning} />
+              $<CountUp end={totalEarning ?? 0} />
             </p>
           </Card>
           <Card
@@ -69,7 +70,7 @@ const VendorDashboard = () => {
             extra={<a href="my-shop-order">Explore</a>}
           >
             <p className="text-xl font-semibold">
-              <CountUp end={transactions?.data?.length} />
+              <CountUp end={transactions?.data?.length ?? 0} />
             </p>
           </Card>
         </div>

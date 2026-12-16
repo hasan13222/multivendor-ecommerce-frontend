@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 
-type TRegisterValues = { name: string; role: string; email: string; password: string };
+type TRegisterValues = { name: string; role: "Customer" | "Vendor"; email: string; password: string };
 import { useNavigate } from "react-router-dom";
 import { useRegisterMutation } from "../../redux/features/auth/authApi";
 

@@ -1,8 +1,10 @@
 import { baseApi } from "../../api/baseApi";
+import type { TResponse } from "../../../types/baseQueryApi";
+import type { TTransaction } from "../../../types/models";
 
 const transactionApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getAllTransaction: builder.query({
+    getAllTransaction: builder.query<TResponse<TTransaction[]>, void>({
       query: () => {
         return {
           url: "/transaction",
@@ -10,7 +12,7 @@ const transactionApi = baseApi.injectEndpoints({
         };
       },
     }),
-    getMyTransaction: builder.query({
+    getMyTransaction: builder.query<TResponse<TTransaction[]>, void>({
       query: () => {
         return {
           url: "/transaction/my-transaction",
@@ -18,7 +20,7 @@ const transactionApi = baseApi.injectEndpoints({
         };
       },
     }),
-    getMyShopTransaction: builder.query({
+    getMyShopTransaction: builder.query<TResponse<TTransaction[]>, string>({
       query: (shopId) => {
         return {
           url: `/transaction/my-shop-transaction/${shopId}`,

@@ -3,7 +3,7 @@ import { useGetCartProductsQuery } from "../../redux/features/cart/cartApi";
 import { useAppSelector } from "../../redux/hooks";
 import { TCartItem } from "../products/SingleProduct";
 import { content } from "../../components/ui/Loading";
-import { TProduct } from "../../types/productType";
+import { TProductBase } from "../../types/productType";
 import { useDispatch } from "react-redux";
 import { setCart } from "../../redux/features/cart/cartSlice";
 import { toast } from "sonner";
@@ -61,13 +61,13 @@ const Cart = () => {
   };
 
   // calculate subtotal for items added to cart
-  const subtotal = cartProducts?.data?.reduce((acc: number, item: TProduct) => {
+  const subtotal = (cartProducts?.data ?? []).reduce((acc, item) => {
     const itemIndex = cartItemIds.indexOf(item.id);
-    return acc + item?.price * cartItems[itemIndex]?.qty;
+    return acc + item.price * (cartItems[itemIndex]?.qty ?? 0);
   }, 0);
 
   // while changing quantity, check item is stock out or not
-  const isAnyCartItemStockOut = cartProducts?.data?.find((item: TProduct) => {
+  const isAnyCartItemStockOut = cartProducts?.data?.find((item) => {
     const itemIndex = cartItemIds.indexOf(item.id);
     return item.stock < cartItems[itemIndex]?.qty;
   });
@@ -99,7 +99,7 @@ const Cart = () => {
                   <th className="border py-2">Total</th>
                   <th className="border py-2">Action</th>
                 </tr>
-                {cartProducts?.data.map((product: TProduct) => {
+                {cartProducts?.data.map((product: TProductBase) => {
                   const productIndex = cartItemIds.indexOf(product.id);
 
                   return (
@@ -182,7 +182,7 @@ const Cart = () => {
               </div>
               <button
                 onClick={proceedCheckoutHandler}
-                disabled={isAnyCartItemStockOut}
+                disabled={Boolean(isAnyCartItemStockOut)}
                 className="btn btn-success text-white"
               >
                 Proceed to Checkout

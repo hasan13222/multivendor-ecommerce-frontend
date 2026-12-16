@@ -1,3 +1,4 @@
+import { skipToken } from "@reduxjs/toolkit/query/react";
 import { Button, ConfigProvider, Modal, Space, Spin, Table } from "antd";
 import { FaPlus } from "react-icons/fa6";
 import { columns } from "../../constants/manageProductTitle";
@@ -27,7 +28,7 @@ const ManageShop = () => {
 
   // add product state update before query
   const showModal = () => {
-    if (!myshop.data) {
+    if (!myshop?.data) {
       toast("Please add shop first");
       return;
     }
@@ -48,7 +49,7 @@ const ManageShop = () => {
     isError,
     error,
     isLoading,
-  } = useGetShopProductsQuery({ shopId: myshop?.data?.id });
+  } = useGetShopProductsQuery(myshop?.data ? { shopId: myshop.data.id } : skipToken);
 
   return (
     <>

@@ -18,7 +18,7 @@ const Shop = ({item}: { item: TShop }) => {
         </h2>
         <p>{item?.description}</p>
         <span className="px-2 py-1 text-[12px] rounded-sm border-primary border text-primary">
-          {item?.followedShop?.length} following
+          {item?._count?.followedShop ?? 0} following
         </span>
       </div>
     </div>

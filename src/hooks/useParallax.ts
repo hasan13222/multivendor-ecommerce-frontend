@@ -43,3 +43,43 @@ export function useParallax<T extends HTMLElement>(speed: number, max = 60) {
 
   return ref;
 }
+
+// The same drift for every element matching `selector`, from one scroll
+// listener, written straight to each element's `translate` (so it leaves
+// `transform`, `scale` and opacity to hover and entrance motion). Picks up
+// elements that appear later. Off under reduced motion.
+export function useParallaxAll(selector: string, speed: number, max = 20) {
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (reduce) return;
+    let frame = 0;
+    const moved = new Map<HTMLElement, number>();
+
+    const update = () => {
+      frame = 0;
+      const vh = window.innerHeight;
+      document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const top = rect.top - (moved.get(el) ?? 0);
+        if (top + rect.height < -vh / 2 || top > vh * 1.5) return;
+        const offset = Math.max(-max, Math.min(max, (top + rect.height / 2 - vh / 2) * speed));
+        moved.set(el, offset);
+        el.style.translate = `0 ${offset.toFixed(1)}px`;
+      });
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      moved.forEach((_, el) => el.style.removeProperty("translate"));
+    };
+  }, [selector, speed, max, reduce]);
+}

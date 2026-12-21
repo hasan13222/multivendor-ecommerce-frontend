@@ -95,6 +95,7 @@ const FeaturedStones = ({ products, isLoading }: TFeaturedStonesProps) => {
               <div className="stone-shadow">
                 <div className={`overflow-hidden bg-secondary ${layout.shape}`}>
                   <img
+                    data-reveal="image"
                     src={item.images[0]}
                     alt=""
                     className={`w-full object-cover transition-transform duration-[900ms] ease-settle group-hover:scale-105 ${layout.img}`}
@@ -103,6 +104,7 @@ const FeaturedStones = ({ products, isLoading }: TFeaturedStonesProps) => {
               </div>
             </Link>
             <div
+              data-reveal
               className={
                 isLead
                   ? "stone relative -mt-16 ml-6 mr-2 sm:ml-10 px-5 py-4"

@@ -401,6 +401,22 @@
   }
 }
 
+/* --- Section scrolling and entrances --------------------------------------
+   useSectionReveal (src/hooks/useSectionReveal.ts) hides a section's
+   [data-reveal] content while it is off screen, then plays it in with the Web
+   Animations API. usePoolScroll adds .pool-snap where scrolling stays native
+   (touch, narrow screens): a swipe that ends near a section's top settles there.
+   Plain CSS, outside Tailwind's layers, so nothing is purged. */
+[data-reveal][data-reveal-hidden] {
+  opacity: 0;
+}
+html.pool-snap {
+  scroll-snap-type: y proximity;
+}
+html.pool-snap [data-pool] {
+  scroll-snap-align: start;
+}
+
 /* --- Strip reveal ---------------------------------------------------------
    StripReveal (src/components/ui/StripReveal.tsx) cuts a heading into narrow
    vertical strips. Each strip is a fixed overflow-hidden window holding a full

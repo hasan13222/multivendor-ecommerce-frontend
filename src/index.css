@@ -402,130 +402,41 @@
 }
 
 /* --- Strip reveal ---------------------------------------------------------
-   Eight registered numbers, one per vertical strip of a StripReveal heading
-   (src/components/ui/StripReveal.tsx). Registering them lets each strip
-   animate on its own clock. */
-@property --s0 {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-@property --s1 {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-@property --s2 {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-@property --s3 {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-@property --s4 {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-@property --s5 {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-@property --s6 {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-@property --s7 {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-
+   StripReveal (src/components/ui/StripReveal.tsx) cuts a heading into narrow
+   vertical strips. Each strip is a fixed overflow-hidden window holding a full
+   copy of the title, offset so the strips line up into one word; the Web
+   Animations API slides only the copies. The real text is hidden while strips
+   are on screen and shown again at rest. */
 @layer components {
   .strip-reveal {
-    -webkit-mask-image:
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent);
-    mask-image:
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent),
-    linear-gradient(to top, #000 82%, transparent);
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-size:
-    calc(12.5% + 1px) calc(var(--s0) * 100%),
-    calc(12.5% + 1px) calc(var(--s1) * 100%),
-    calc(12.5% + 1px) calc(var(--s2) * 100%),
-    calc(12.5% + 1px) calc(var(--s3) * 100%),
-    calc(12.5% + 1px) calc(var(--s4) * 100%),
-    calc(12.5% + 1px) calc(var(--s5) * 100%),
-    calc(12.5% + 1px) calc(var(--s6) * 100%),
-    calc(12.5% + 1px) calc(var(--s7) * 100%);
-    mask-size:
-    calc(12.5% + 1px) calc(var(--s0) * 100%),
-    calc(12.5% + 1px) calc(var(--s1) * 100%),
-    calc(12.5% + 1px) calc(var(--s2) * 100%),
-    calc(12.5% + 1px) calc(var(--s3) * 100%),
-    calc(12.5% + 1px) calc(var(--s4) * 100%),
-    calc(12.5% + 1px) calc(var(--s5) * 100%),
-    calc(12.5% + 1px) calc(var(--s6) * 100%),
-    calc(12.5% + 1px) calc(var(--s7) * 100%);
-    -webkit-mask-position: 0.0% 100%, 14.2857% 100%, 28.5714% 100%, 42.8571% 100%, 57.1429% 100%, 71.4286% 100%, 85.7143% 100%, 100.0% 100%;
-    mask-position: 0.0% 100%, 14.2857% 100%, 28.5714% 100%, 42.8571% 100%, 57.1429% 100%, 71.4286% 100%, 85.7143% 100%, 100.0% 100%;
-    /* room for descenders inside the mask while it moves */
+    position: relative;
+    /* room for descenders inside the strips */
     padding-bottom: 0.14em;
     margin-bottom: -0.14em;
   }
-  .strip-reveal.is-idle { --s0: 0; --s1: 0; --s2: 0; --s3: 0; --s4: 0; --s5: 0; --s6: 0; --s7: 0; }
-  .strip-reveal.is-in {
-    animation-name: strip-in-0, strip-in-1, strip-in-2, strip-in-3, strip-in-4, strip-in-5, strip-in-6, strip-in-7;
-    animation-duration: 1100ms;
-    animation-timing-function: theme('transitionTimingFunction.settle');
-    animation-fill-mode: both;
+  .strip-reveal[data-hide] > .strip-reveal__text {
+    opacity: 0;
   }
-  .strip-reveal.is-out {
-    animation-name: strip-out-0, strip-out-1, strip-out-2, strip-out-3, strip-out-4, strip-out-5, strip-out-6, strip-out-7;
-    animation-duration: 520ms;
-    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.2);
-    animation-fill-mode: both;
+  .strip-reveal__strips {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
   }
-  /* at rest the heading is plain text: no mask, nothing clipped */
-  .strip-reveal.is-settled {
-    -webkit-mask-image: none;
-    mask-image: none;
+  .strip-reveal__strip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    overflow: hidden;
   }
-  @keyframes strip-in-0 { from { --s0: 0; } to { --s0: 1; } }
-  @keyframes strip-out-0 { from { --s0: 1; } to { --s0: 0; } }
-  @keyframes strip-in-1 { from { --s1: 0; } to { --s1: 1; } }
-  @keyframes strip-out-1 { from { --s1: 1; } to { --s1: 0; } }
-  @keyframes strip-in-2 { from { --s2: 0; } to { --s2: 1; } }
-  @keyframes strip-out-2 { from { --s2: 1; } to { --s2: 0; } }
-  @keyframes strip-in-3 { from { --s3: 0; } to { --s3: 1; } }
-  @keyframes strip-out-3 { from { --s3: 1; } to { --s3: 0; } }
-  @keyframes strip-in-4 { from { --s4: 0; } to { --s4: 1; } }
-  @keyframes strip-out-4 { from { --s4: 1; } to { --s4: 0; } }
-  @keyframes strip-in-5 { from { --s5: 0; } to { --s5: 1; } }
-  @keyframes strip-out-5 { from { --s5: 1; } to { --s5: 0; } }
-  @keyframes strip-in-6 { from { --s6: 0; } to { --s6: 1; } }
-  @keyframes strip-out-6 { from { --s6: 1; } to { --s6: 0; } }
-  @keyframes strip-in-7 { from { --s7: 0; } to { --s7: 1; } }
-  @keyframes strip-out-7 { from { --s7: 1; } to { --s7: 0; } }
+  .strip-reveal__copy {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: block;
+    box-sizing: border-box;
+    will-change: transform;
+  }
 
   /* the home intro holds the featured stones out of sight until they drop in */
   .intro-drop-wait .hero article {

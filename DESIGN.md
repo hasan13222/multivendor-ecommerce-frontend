@@ -56,7 +56,7 @@ On slate or moss, use `shell` for headings and `secondary` for body text, never 
 
 - One motion, **settle** (`ease-settle`, `cubic-bezier(0.22, 1, 0.36, 1)`): on hover, stones lift (`settle-hover`) and their pebble images ease rounder (`morph`); buttons reshape their radii.
 - **surface**: content rises and sharpens into place once on arrival.
-- **Strip reveal** (`StripReveal`): big headings rise through eight vertical strips, each at its own random moment, and sink away when they leave the bottom of the screen. Only a CSS mask moves; the heading stays one real element.
+- **Strip reveal** (`StripReveal`): big headings are cut into narrow vertical strips, each an `overflow: hidden` window onto a full copy of the title. On entry the text inside every strip slides up into place (330ms, random 0–260ms stagger); on exit it slides on upward behind its mask. Scrolling back reverses both, and section glides (`usePoolScroll`'s `pool:glide` / `pool:settle` events) time them to the transition. No fades. The real heading stays in the DOM and shows at rest.
 - **Spec rise** (`spec-rise`): the product page's details surface one after another.
 - **Odometer** (`PriceOdometer`): the product price rolls into place once. The digits are drawn by CSS; the element's only text is the real price.
 - **Parallax** (`parallax`, `useParallax`): the hero stones and the discount banner drift at their own depth with scroll, and the hero stones lean toward the mouse.

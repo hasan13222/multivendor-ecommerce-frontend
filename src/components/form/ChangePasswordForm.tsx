@@ -4,12 +4,16 @@ type TChangePasswordValues = { oldPassword: string; newPassword: string };
 import { useNavigate } from "react-router-dom";
 import { useChangePasswordMutation } from "../../redux/features/auth/authApi";
 import { CustomError } from "../../types/baseQueryApi";
+import { validatePassword } from "../../utils/passwordRules";
+import PasswordChecklist from "../ui/PasswordChecklist";
+import PasswordInput from "../ui/PasswordInput";
 
 const ChangePasswordForm = () => {
   // react hook form options
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<TChangePasswordValues>();
 
@@ -28,12 +32,10 @@ const ChangePasswordForm = () => {
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col">
           <label className="field-label" htmlFor="change-password-oldPassword">Old Password</label>
-          <input
+          <PasswordInput
             id="change-password-oldPassword"
+            autoComplete="current-password"
             aria-invalid={errors.oldPassword ? true : undefined}
-            type="password"
-            className="field"
-            // defaultValue={!isSPE ? data?.data?.name : ""}
             {...register("oldPassword", { required: true })}
           />
           <p className="text-danger text-sm mt-1">
@@ -42,16 +44,16 @@ const ChangePasswordForm = () => {
         </div>
         <div className="flex flex-col">
           <label className="field-label" htmlFor="change-password-newPassword">New Password</label>
-          <input
+          <PasswordInput
             id="change-password-newPassword"
+            autoComplete="new-password"
             aria-invalid={errors.newPassword ? true : undefined}
-            type="password"
-            className="field"
-            // defaultValue={!isSPE ? data?.data?.brand : ""}
-            {...register("newPassword", { required: true })}
+            aria-describedby="change-password-rules"
+            {...register("newPassword", { required: "This field is required", validate: validatePassword })}
           />
+          <PasswordChecklist id="change-password-rules" password={watch("newPassword") ?? ""} />
           <p className="text-danger text-sm mt-1">
-            {errors.newPassword && <span role="alert">This field is required</span>}
+            {errors.newPassword && <span role="alert">{errors.newPassword.message}</span>}
           </p>
         </div>
         {isError && <p className="text-danger text-sm mt-1">{(error as CustomError).data?.message}</p>}

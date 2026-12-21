@@ -34,6 +34,19 @@ describe("LoginForm", () => {
     expect(passwordInput()).toHaveAttribute("type", "password");
   });
 
+  it("shows and hides the password with the eye button", async () => {
+    const user = userEvent.setup();
+    renderLogin();
+    await user.type(passwordInput(), "secret");
+
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(passwordInput()).toHaveAttribute("type", "text");
+    expect(passwordInput()).toHaveValue("secret");
+
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(passwordInput()).toHaveAttribute("type", "password");
+  });
+
   it("stores tokens and navigates home on success", async () => {
     let body: unknown;
     server.use(

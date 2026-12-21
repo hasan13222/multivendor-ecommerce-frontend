@@ -31,12 +31,12 @@ describe("ResetPassword", () => {
       route: "/reset-password?token=reset-abc",
       extraRoutes: [{ path: "/login", element: <p>login page</p> }],
     });
-    await user.type(screen.getByLabelText("New Password"), "new-secret");
+    await user.type(screen.getByLabelText("New Password"), "new-secret-1!");
     await user.click(screen.getByRole("button", { name: "Submit" }));
 
     expect(await screen.findByText("login page")).toBeInTheDocument();
     expect(auth).toBe("Bearer reset-abc");
-    expect(body).toEqual({ newPassword: "new-secret" });
+    expect(body).toEqual({ newPassword: "new-secret-1!" });
     expect(localStorage.getItem("token")).toBe("my-login-token");
   });
 
@@ -45,11 +45,11 @@ describe("ResetPassword", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("missing its token");
   });
 
-  it("requires at least 6 characters", async () => {
+  it("requires at least 8 characters", async () => {
     const user = userEvent.setup();
     renderAt("/reset-password?token=t");
     await user.type(screen.getByLabelText("New Password"), "abc");
     await user.click(screen.getByRole("button", { name: "Submit" }));
-    expect(await screen.findByText("Password must be at least 6 characters")).toBeInTheDocument();
+    expect(await screen.findByText("Password must be at least 8 characters")).toBeInTheDocument();
   });
 });

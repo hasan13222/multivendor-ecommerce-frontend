@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { CustomError } from "../../types/baseQueryApi";
 import { getDemoAccounts, TDemoAccount } from "../../constants/demoAccounts";
 import { useEffect, useMemo, useState } from "react";
+import PasswordInput from "../ui/PasswordInput";
 
 const LoginForm = () => {
   const [dfEmail, setDfEmail] = useState("");
@@ -66,12 +67,10 @@ const LoginForm = () => {
         </div>
         <div className="flex flex-col">
           <label className="field-label" htmlFor="login-password">Password</label>
-          <input
+          <PasswordInput
             id="login-password"
+            autoComplete="current-password"
             aria-invalid={errors.password ? true : undefined}
-            type="password"
-            className="field"
-            // defaultValue={!isSPE ? data?.data?.brand : ""}
             {...register("password", { required: true })}
           />
           <p className="text-danger text-sm mt-1">

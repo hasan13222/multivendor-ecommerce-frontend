@@ -53,12 +53,34 @@ test("registers a vendor and goes to the login page", async ({ page, api }) => {
   await page.locator('input[name="name"]').fill("Vera Vendor");
   await page.locator('select[name="role"]').selectOption("Vendor");
   await page.locator('input[name="email"]').fill("vera@e2e.test");
-  await page.locator('input[name="password"]').fill("secret");
+  await page.locator('input[name="password"]').fill("Stone#123");
+  await page.locator('input[name="confirmPassword"]').fill("Stone#123");
   await page.getByRole("button", { name: "Submit" }).click();
 
   await expect(page).toHaveURL("/login");
   const register = await api.waitFor("POST", "/auth/register");
-  expect(register.body).toEqual({ name: "Vera Vendor", role: "Vendor", email: "vera@e2e.test", password: "secret" });
+  expect(register.body).toEqual({ name: "Vera Vendor", role: "Vendor", email: "vera@e2e.test", password: "Stone#123" });
+});
+
+test("shows the server's error when registration fails", async ({ page, api }) => {
+  api.on("POST", "/auth/register", () => ({
+    status: 409,
+    body: {
+      success: false,
+      message: "An account with this email already exists",
+      errorSources: [{ path: "", message: "An account with this email already exists" }],
+    },
+  }));
+
+  await page.goto("/register");
+  await page.locator('input[name="name"]').fill("Vera Vendor");
+  await page.locator('input[name="email"]').fill("vera@e2e.test");
+  await page.locator('input[name="password"]').fill("Stone#123");
+  await page.locator('input[name="confirmPassword"]').fill("Stone#123");
+  await page.getByRole("button", { name: "Submit" }).click();
+
+  await expect(page.getByText("An account with this email already exists")).toBeVisible();
+  await expect(page).toHaveURL("/register");
 });
 
 test("logs out from the user menu", async ({ page, api, loginAs }) => {

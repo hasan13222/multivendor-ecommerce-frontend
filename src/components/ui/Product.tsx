@@ -19,6 +19,7 @@ const Product = ({ item }: { item: TProduct }) => {
       <div className="card group stone settle settle-hover relative h-full w-full p-3">
         <figure className={`morph relative overflow-hidden bg-secondary ${pebbleShape(item.id)}`}>
           <img
+            data-reveal="image"
             src={item?.images[0]}
             alt={item?.name}
             width={320}

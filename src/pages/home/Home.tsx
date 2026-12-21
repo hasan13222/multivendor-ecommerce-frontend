@@ -26,9 +26,10 @@ import CurrentEdge from "../../components/ui/CurrentEdge";
 import FeaturedStones from "../../components/page/Home/FeaturedStones";
 import { pebbleShape } from "../../utils/pebbleShape";
 import StripReveal from "../../components/ui/StripReveal";
-import { useParallax } from "../../hooks/useParallax";
+import { useParallax, useParallaxAll } from "../../hooks/useParallax";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { usePoolScroll } from "../../hooks/usePoolScroll";
+import { useSectionReveal } from "../../hooks/useSectionReveal";
 import Intro from "../../components/page/Home/Intro";
 import { shouldPlayIntro } from "../../utils/intro";
 
@@ -81,6 +82,12 @@ const Home = () => {
 
   // on desktop, one flick glides to the next section
   usePoolScroll();
+  // each section's content plays in when the section arrives, every time;
+  // the intro has the hero to itself until it is over
+  const [introPlayed] = useState(intro !== "done");
+  useSectionReveal({ hold: intro !== "done", quietStart: introPlayed });
+  // product pictures drift a little against the scroll, inside their pebbles
+  useParallaxAll(".featured_products figure img", -0.03, 10);
 
   // the banner drifts slower than the page, inside its own stone
   const promoImageRef = useParallax<HTMLImageElement>(-0.07, 26);
@@ -121,6 +128,7 @@ const Home = () => {
           {items.map((product: TProduct) => (
             <div
               key={product.id}
+              data-reveal="card"
               className="surface lg:[&:nth-child(even)]:mt-6"
             >
               <Product item={product} />
@@ -137,6 +145,7 @@ const Home = () => {
       {intro !== "done" && <Intro onHeroReady={heroReady} onDone={introDone} />}
       <section
         data-pool
+        data-reveal-lead="350"
         ref={heroRef}
         onPointerMove={heroPointerMove}
         onPointerLeave={() => setPointer(0, 0)}
@@ -153,11 +162,12 @@ const Home = () => {
               <span className="sr-only">EcoHub: </span>
               Eco-friendly products from many shops
             </StripReveal>
-            <p data-intro-ui className="mt-6 max-w-md text-lg text-secondary">
+            <p data-intro-ui data-reveal className="mt-6 max-w-md text-lg text-secondary">
               A multivendor marketplace for eco-friendly products.
             </p>
             <form
               data-intro-ui
+              data-reveal
               role="search"
               onSubmit={searchHandler}
               className="mt-8 flex max-w-lg flex-col gap-2 sm:flex-row sm:items-center sm:gap-0 sm:bg-shell sm:p-1.5 sm:[border-radius:1.7rem_1.4rem_1.8rem_1.3rem/1.5rem_1.8rem_1.3rem_1.7rem]"
@@ -178,6 +188,7 @@ const Home = () => {
             </form>
             <Link
               data-intro-ui
+              data-reveal
               to="/shops"
               className="mt-6 inline-block font-semibold text-shell underline decoration-accentColor decoration-2 hover:text-accentColor"
             >
@@ -198,7 +209,7 @@ const Home = () => {
         <div className="bg-primary text-shell">
           <ul className="chooseUs container mx-auto px-5 py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {promises.map(({ Icon, title, text }, i) => (
-              <li key={title} className="flex items-center gap-4">
+              <li key={title} data-reveal className="flex items-center gap-4">
                 <span
                   className={`flex h-14 w-14 shrink-0 items-center justify-center bg-shell/15 text-accentColor ${pebbleShape(i)}`}
                 >
@@ -245,13 +256,14 @@ const Home = () => {
             loading="lazy"
             decoding="async"
             ref={promoImageRef}
+            data-reveal="image"
             className="parallax scale-[1.12] h-[240px] w-full object-cover object-[78%_center] sm:h-[340px] lg:h-[480px]"
           />
           <div className="relative -mt-10 mx-3 mb-3 stone p-7 sm:p-9 lg:absolute lg:inset-y-0 lg:left-0 lg:m-0 lg:flex lg:w-[46%] lg:flex-col lg:justify-center lg:bg-none lg:p-14 lg:pl-16 lg:shadow-none">
             <StripReveal className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[0.95] tracking-tight text-txtColor mb-5">
               Huge Discount !!!
             </StripReveal>
-            <p className="text-lg md:text-xl text-muted lg:text-txtColor/80 max-w-sm">
+            <p data-reveal className="text-lg md:text-xl text-muted lg:text-txtColor/80 max-w-sm">
               Use Coupon code{" "}
               <span className="chip bg-primary text-base text-shell align-middle">B71</span>{" "}
               to get upto $71 discount on your product purchase.
@@ -266,7 +278,7 @@ const Home = () => {
           <StripReveal id="we-sell" className="section-title mb-8">We Proudly Sell</StripReveal>
           <ul className="flex flex-wrap items-end gap-x-5 gap-y-6">
             {categories?.data?.map((category: TCategory, i: number) => (
-              <li key={category.id} className={i % 2 ? "sm:mb-6" : ""}>
+              <li key={category.id} data-reveal="card" className={i % 2 ? "sm:mb-6" : ""}>
                 <button
                   type="button"
                   onClick={() => categoryHandler(category.name)}
@@ -274,6 +286,7 @@ const Home = () => {
                 >
                   <span className={`morph flex h-20 w-20 items-center justify-center overflow-hidden bg-bgColor ${pebbleShape(category.id)}`}>
                     <img
+                      data-reveal="image"
                       className="h-14 w-14 object-cover"
                       loading="lazy"
                       src={category.image || DEFAULT_CATEGORY_IMAGE}
@@ -298,10 +311,12 @@ const Home = () => {
         <div className="relative overflow-hidden bg-primary text-shell px-7 py-14 sm:px-14 sm:py-16 [border-radius:4rem_6rem_4.5rem_7rem/5rem_4rem_6rem_4.5rem]">
           <div
             aria-hidden="true"
+            data-reveal="image"
             className="pebble-c absolute -right-16 -top-20 h-64 w-72 bg-shell/10"
           />
           <div
             aria-hidden="true"
+            data-reveal="image"
             className="pebble-a absolute right-24 -bottom-16 h-40 w-44 bg-accentColor/25"
           />
           <div className="relative max-w-xl">
@@ -309,6 +324,7 @@ const Home = () => {
               Subscribe to our Newsletter
             </StripReveal>
             <form
+              data-reveal
               onSubmit={newsletterHandler}
               className="flex flex-col sm:flex-row gap-3"
             >

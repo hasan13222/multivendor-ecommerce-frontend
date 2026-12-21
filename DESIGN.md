@@ -45,11 +45,12 @@ On slate or moss, use `shell` for headings and `secondary` for body text, never 
 - `btn-moss` (primary), `btn-stone` (secondary; add `bg-accentColor` for the final action on slate), `btn-ghost-stone` (tertiary), `btn-danger-stone`.
 - `field` for every input, select and textarea; `field-label` for its label. Invalid fields get `aria-invalid`.
 - `chip` for categories and counts.
+- Filter dock (`/products`): a long, low stone (`stone toolbar-shell`) that sticks 12px under the navbar and deepens its shadow once stuck. Inside: `toolbar-search`, `toolbar-trigger` (field-shaped buttons for antd Dropdown/Popover; `data-active` tints them moss), `toolbar-clear`. Active filters below as removable `filter-chip`s. On mobile: search plus a Filters trigger that opens a bottom-sheet Drawer (`filter-sheet`) with `choice-chip` radios.
 - antd widgets take the theme from `src/theme/antdTheme.ts` through the `ConfigProvider` in `main.tsx`. Inside dashboards, `src/styles/dashboard.css` turns antd Cards and Tables into stones.
 
 ## Layout
 
-- Fluid and asymmetric: product grids stagger alternate stones (`lg:[&:nth-child(even)]:mt-14`). The hero pairs one large slate stone with three featured products of different sizes. About sections step downstream with offsets.
+- Fluid and asymmetric: product grids stagger alternate stones (`/products`: middle column at three columns, even columns at four, from `xl`). The hero pairs one large slate stone with three featured products of different sizes. About sections step downstream with offsets.
 - `container mx-auto px-5`, with generous vertical rhythm (`py-10` and up) and more space above a heading than below it.
 
 ## Motion
@@ -57,6 +58,7 @@ On slate or moss, use `shell` for headings and `secondary` for body text, never 
 - One motion, **settle** (`ease-settle`, `cubic-bezier(0.22, 1, 0.36, 1)`): on hover, stones lift (`settle-hover`) and their pebble images ease rounder (`morph`); buttons reshape their radii.
 - **surface**: content rises and sharpens into place once on arrival.
 - **Strip reveal** (`StripReveal`): big headings are cut into narrow vertical strips, each an `overflow: hidden` window onto a full copy of the title. On entry the text inside every strip slides up into place (330ms, random 0–260ms stagger); on exit it slides on upward behind its mask. Scrolling back reverses both, and section glides (`usePoolScroll`'s `pool:glide` / `pool:settle` events) time them to the transition. No fades. The real heading stays in the DOM and shows at rest.
+- **Regroup** (`useFlipGrid`): when filters change the product grid, stones that stay glide to their new place (600ms settle); new ones surface one after another (45ms apart, at most 360ms).
 - **Spec rise** (`spec-rise`): the product page's details surface one after another.
 - **Odometer** (`PriceOdometer`): the product price rolls into place once. The digits are drawn by CSS; the element's only text is the real price.
 - **Parallax** (`parallax`, `useParallax`): the hero stones and the discount banner drift at their own depth with scroll, and the hero stones lean toward the mouse.

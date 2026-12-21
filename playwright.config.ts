@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { API_URL } from "./tests/e2e/fixtures";
 
 const PORT = 4173;
 
@@ -24,6 +25,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: { VITE_PAYMENT_PK: "pk_test_e2e_dummy" },
+    // VITE_API_URL here outranks .env, so the app calls the URL the mocks answer
+    env: { VITE_PAYMENT_PK: "pk_test_e2e_dummy", VITE_API_URL: API_URL },
   },
 });

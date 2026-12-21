@@ -48,16 +48,19 @@ test.describe("browsing products", () => {
     await page.goto("/products");
     await expect(page.getByRole("heading", { name: "Smart Phone" })).toBeVisible();
 
-    await page.getByPlaceholder("Type product name here...", { exact: true }).fill("laptop");
-    await page.getByRole("button", { name: "Search", exact: true }).first().click();
+    const search = page.getByRole("searchbox", { name: "Search products" });
+    await search.fill("laptop");
+    await search.press("Enter");
 
     await expect(page.getByRole("heading", { name: "Laptop Pro" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Smart Phone" })).toHaveCount(0);
     await api.waitFor("GET", "/product");
     expect(api.requests.some((r) => r.url.searchParams.get("searchTerm") === "laptop")).toBe(true);
 
-    await page.getByRole("button", { name: "Clear Search & Filter" }).first().click();
+    // the search shows as a chip; removing it brings every product back
+    await page.getByRole("button", { name: "Remove filter: search laptop" }).click();
     await expect(page.getByRole("heading", { name: "Smart Phone" })).toBeVisible();
+    await expect(search).toHaveValue("");
   });
 
   test("searches from the home page and lands on the results", async ({ page, api }) => {
@@ -71,7 +74,7 @@ test.describe("browsing products", () => {
     await expect(page.getByRole("heading", { name: "Laptop Pro" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Smart Phone" })).toHaveCount(0);
     // the term carries over into the search box
-    await expect(page.getByPlaceholder("Type product name here...", { exact: true })).toHaveValue("laptop");
+    await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue("laptop");
   });
 
   test("shows a message when nothing matches",async ({ page, api }) => {

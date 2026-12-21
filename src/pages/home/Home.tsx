@@ -94,6 +94,7 @@ const Home = () => {
 
   const categoryHandler = (category: string) => {
     dispatch(setCategory(category));
+    dispatch(setPage(1));
     navigate("/products");
   };
 

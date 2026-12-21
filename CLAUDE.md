@@ -78,7 +78,7 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 - When you add or change behaviour, add or update tests in `tests/`.
 
 ## Guardrails
-- **Never change the `baseUrl` in `src/redux/api/baseApi.ts`.** The maintainer switches between prod and localhost by hand. Adding to `tagTypes` is fine.
+- **The API URL comes from `VITE_API_URL`** (falls back to `http://localhost:5000/api`). Don't hardcode a URL in `baseApi.ts`; set it in `.env` locally and in the Vercel project env for production. Tests pin it themselves (`vitest.config.ts`, `playwright.config.ts`). Adding to `tagTypes` is fine.
 - **Never hardcode secrets or API keys.** Use `import.meta.env.VITE_*`.
 - **Don't add new `any` or `as any`.** Type props, endpoint args and responses properly.
 - **Don't add npm dependencies without asking first.**

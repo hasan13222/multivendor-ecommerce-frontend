@@ -8,23 +8,22 @@ import {
 import { clearStoredAuth, sessionEvents } from "../../utils/auth";
 
 const rawBaseQuery = fetchBaseQuery({
-    baseUrl: "https://multivendor-ecommerce-server.vercel.app/api",
-    // baseUrl: "http://localhost:5000/api",
-    prepareHeaders: (headers) => {
-      // Get the token from your state (e.g., Redux store)
-      const token = localStorage.getItem('token') || '';
+  baseUrl: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  prepareHeaders: (headers) => {
+    // Get the token from your state (e.g., Redux store)
+    const token = localStorage.getItem("token") || ""
 
-      // Add the token to the Authorization header if it exists
-      // An endpoint may send its own token (e.g. the password-reset link's): keep it.
-      if (token && !headers.has('Authorization')) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
+    // Add the token to the Authorization header if it exists
+    // An endpoint may send its own token (e.g. the password-reset link's): keep it.
+    if (token && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${token}`)
+    }
 
-      // You can set other headers too
-      headers.set('Content-Type', 'application/json');
-      return headers;
-    },
-  });
+    // You can set other headers too
+    headers.set("Content-Type", "application/json")
+    return headers
+  },
+})
 
 // Requests whose 401 means "wrong credentials", not "session expired".
 const NO_REFRESH_PATHS = ["/auth/login", "/auth/register", "/auth/refresh-token", "/auth/reset-password"];

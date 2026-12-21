@@ -2,7 +2,6 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
   modalOpen: false,
-  filterModalOpen: false,
   loading: false,
   productId: "",
   formMode: "add",
@@ -14,9 +13,6 @@ const productSlice = createSlice({
   reducers: {
     setmodalOpen: (state, action) => {
       state.modalOpen = action.payload;
-    },
-    setFilterModalOpen: (state, action) => {
-      state.filterModalOpen = action.payload;
     },
     setLoading: (state, action) => {
       state.loading = action.payload;
@@ -33,5 +29,5 @@ const productSlice = createSlice({
   },
 });
 
-export const { setmodalOpen, setLoading, setProductId, setFormMode, setProductPicture, setFilterModalOpen } = productSlice.actions;
+export const { setmodalOpen, setLoading, setProductId, setFormMode, setProductPicture } = productSlice.actions;
 export default productSlice.reducer;

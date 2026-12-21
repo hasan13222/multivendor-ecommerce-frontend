@@ -15,6 +15,11 @@ import { useGetProductReviewQuery } from "../../redux/features/review/reviewApi"
 import { useGetCartProductsQuery } from "../../redux/features/cart/cartApi";
 import { TReview } from "../../types/models";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
+import StripReveal from "../../components/ui/StripReveal";
+import PriceOdometer from "../../components/ui/PriceOdometer";
+
+// the details surface one after another, top to bottom
+const rise = (step: number) => ({ animationDelay: `${180 + step * 90}ms` });
 
 export type TCartItem = {
   productId: string;
@@ -130,7 +135,7 @@ const SingleProduct = () => {
       {data?.data && (
         <>
           <div className="singleProduct container mx-auto px-5 pt-8 lg:pt-12 flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-16">
-            <div className="img_wrapper w-full lg:w-1/2 lg:max-w-[600px] shrink-0">
+            <div className="img_wrapper surface w-full lg:w-1/2 lg:max-w-[600px] shrink-0">
               <div className="stone-shadow"><div className="big clip-stone-2 overflow-hidden bg-shell">
                 <img
                   className="w-full aspect-[11/9] object-contain p-4 sm:p-8"
@@ -159,7 +164,7 @@ const SingleProduct = () => {
               )}
             </div>
             <div className="text_wrapper flex flex-col gap-4 min-w-0">
-              <div className="flex flex-wrap items-center gap-3">
+              <div style={rise(0)} className="spec-rise flex flex-wrap items-center gap-3">
                 {data?.data?.category?.name && (
                   <span className="chip">{data.data.category.name}</span>
                 )}
@@ -169,10 +174,10 @@ const SingleProduct = () => {
                   </p>
                 )}
               </div>
-              <h1 className="page-title">{data?.data?.name}</h1>
+              <StripReveal as="h1" delay={120} className="page-title">{data?.data?.name}</StripReveal>
 
-              <p className="max-w-prose text-lg text-muted">{data?.data?.description}</p>
-              <div className="rating flex items-center gap-2 text-accentDark">
+              <p style={rise(2)} className="spec-rise max-w-prose text-lg text-muted">{data?.data?.description}</p>
+              <div style={rise(3)} className="spec-rise rating flex items-center gap-2 text-accentDark">
                 <Rating
                   placeholderRating={averageRating}
                   emptySymbol={<FaRegStar />}
@@ -182,13 +187,16 @@ const SingleProduct = () => {
                 />
                 <p className="text-sm text-muted">(Customer Reviews)</p>
               </div>
-              <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-                <p className="price font-display text-4xl font-extrabold text-primary">${data?.data?.price}</p>
+              <div style={rise(4)} className="spec-rise flex flex-wrap items-baseline gap-x-6 gap-y-1">
+                <PriceOdometer
+                  value={data?.data?.price}
+                  className="price font-display text-4xl font-extrabold text-primary"
+                />
                 <p className="tabular text-accentDark font-semibold">
                   Availability: {data?.data?.stock} in Stock
                 </p>
               </div>
-              <div className="addToCart stone flex flex-wrap gap-3 items-center self-start p-2 pl-4">
+              <div style={rise(5)} className="spec-rise addToCart stone flex flex-wrap gap-3 items-center self-start p-2 pl-4">
                 <label htmlFor="cart-qty" className="text-sm font-semibold">
                   Quantity
                 </label>
@@ -210,7 +218,7 @@ const SingleProduct = () => {
                   ADD TO CART
                 </button>
               </div>
-              <p className="text-muted">
+              <p style={rise(6)} className="spec-rise text-muted">
                 Sold by{" "}
                 <Link
                   to={`/products/shop/${data?.data?.shopId}`}

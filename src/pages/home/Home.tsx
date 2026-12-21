@@ -21,10 +21,16 @@ import { BsBox } from "react-icons/bs";
 import { GrDeliver } from "react-icons/gr";
 import { GoCreditCard } from "react-icons/go";
 import { TfiHeadphoneAlt } from "react-icons/tfi";
-import { FormEvent } from "react";
+import { FormEvent, PointerEvent, useCallback, useRef, useState } from "react";
 import CurrentEdge from "../../components/ui/CurrentEdge";
 import FeaturedStones from "../../components/page/Home/FeaturedStones";
 import { pebbleShape } from "../../utils/pebbleShape";
+import StripReveal from "../../components/ui/StripReveal";
+import { useParallax } from "../../hooks/useParallax";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
+import { usePoolScroll } from "../../hooks/usePoolScroll";
+import Intro from "../../components/page/Home/Intro";
+import { shouldPlayIntro } from "../../utils/intro";
 
 const promises = [
   { Icon: GrDeliver, title: "Fastest Delivery", text: "Delivery in 24/7" },
@@ -49,6 +55,35 @@ const Home = () => {
   const products = data?.data ?? [];
 
   const [addNewsletter] = useCreateNewsletterMutation(undefined);
+
+  // the hero stones lean toward a moving mouse, each by its own depth
+  const reduceMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+  const setPointer = (x: number, y: number) => {
+    heroRef.current?.style.setProperty("--pointer-x", x.toFixed(3));
+    heroRef.current?.style.setProperty("--pointer-y", y.toFixed(3));
+  };
+  const heroPointerMove = (e: PointerEvent<HTMLElement>) => {
+    if (reduceMotion || e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setPointer(
+      ((e.clientX - rect.left) / rect.width - 0.5) * 2,
+      ((e.clientY - rect.top) / rect.height - 0.5) * 2
+    );
+  };
+
+  // once per session the page opens with the intro; the hero heading waits for it
+  const [intro, setIntro] = useState<"playing" | "ready" | "done">(() =>
+    shouldPlayIntro() ? "playing" : "done"
+  );
+  const heroReady = useCallback(() => setIntro((s) => (s === "playing" ? "ready" : s)), []);
+  const introDone = useCallback(() => setIntro("done"), []);
+
+  // on desktop, one flick glides to the next section
+  usePoolScroll();
+
+  // the banner drifts slower than the page, inside its own stone
+  const promoImageRef = useParallax<HTMLImageElement>(-0.07, 26);
 
   const categoryHandler = (category: string) => {
     dispatch(setCategory(category));
@@ -80,8 +115,8 @@ const Home = () => {
   // On wide screens every other stone sits lower, like stones in a stream.
   const productSection = (title: string, items: TProduct[], id: string) =>
     items.length > 0 && (
-      <section aria-labelledby={id} className="featured_section container mx-auto px-5 py-10">
-        <h2 id={id} className="section-title mb-8">{title}</h2>
+      <section data-pool aria-labelledby={id} className="featured_section container mx-auto px-5 py-10">
+        <StripReveal id={id} className="section-title mb-8">{title}</StripReveal>
         <div className="featured_products grid lg:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-x-7 gap-y-9">
           {items.map((product: TProduct) => (
             <div
@@ -99,17 +134,30 @@ const Home = () => {
     <>
       {/* the opening: one large slate stone with the offer and a working search,
           real featured products resting beside it */}
-      <section className="hero container mx-auto px-5 pt-8 pb-6 lg:pt-12">
+      {intro !== "done" && <Intro onHeroReady={heroReady} onDone={introDone} />}
+      <section
+        data-pool
+        ref={heroRef}
+        onPointerMove={heroPointerMove}
+        onPointerLeave={() => setPointer(0, 0)}
+        className="hero container mx-auto px-5 pt-8 pb-6 lg:pt-12"
+      >
         <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1fr] gap-8 lg:gap-6 items-center">
           <div className="stone-slate surface relative px-7 py-12 sm:px-12 sm:py-16 lg:px-14 lg:py-20">
-            <h1 className="font-display font-extrabold text-shell text-[clamp(2.6rem,6.2vw,5.4rem)] leading-[0.95] tracking-[-0.035em] max-w-[12ch]">
+            <StripReveal
+              as="h1"
+              delay={150}
+              hold={intro === "playing"}
+              className="font-display font-extrabold text-shell text-[clamp(2.6rem,6.2vw,5.4rem)] leading-[0.95] tracking-[-0.035em] max-w-[12ch]"
+            >
               <span className="sr-only">EcoHub: </span>
               Eco-friendly products from many shops
-            </h1>
-            <p className="mt-6 max-w-md text-lg text-secondary">
+            </StripReveal>
+            <p data-intro-ui className="mt-6 max-w-md text-lg text-secondary">
               A multivendor marketplace for eco-friendly products.
             </p>
             <form
+              data-intro-ui
               role="search"
               onSubmit={searchHandler}
               className="mt-8 flex max-w-lg flex-col gap-2 sm:flex-row sm:items-center sm:gap-0 sm:bg-shell sm:p-1.5 sm:[border-radius:1.7rem_1.4rem_1.8rem_1.3rem/1.5rem_1.8rem_1.3rem_1.7rem]"
@@ -129,6 +177,7 @@ const Home = () => {
               </button>
             </form>
             <Link
+              data-intro-ui
               to="/shops"
               className="mt-6 inline-block font-semibold text-shell underline decoration-accentColor decoration-2 hover:text-accentColor"
             >
@@ -143,7 +192,7 @@ const Home = () => {
       </section>
 
       {/* why choose us: four promises along a moss bank */}
-      <section aria-labelledby="why-ecohub" className="mt-10 text-primary">
+      <section data-pool aria-labelledby="why-ecohub" className="mt-10 text-primary">
         <h2 id="why-ecohub" className="sr-only">Why shop with EcoHub</h2>
         <CurrentEdge />
         <div className="bg-primary text-shell">
@@ -186,7 +235,7 @@ const Home = () => {
 
       {/* promotion: the banner's calm left side carries the offer; on phones the
           offer rests on a stone just below the picture */}
-      <section className="container mx-auto px-5 py-12">
+      <section data-pool className="container mx-auto px-5 py-12">
         <div className="promo relative overflow-hidden bg-shell shadow-[0_40px_70px_-40px_rgb(23_32_26/0.7)] [border-radius:3rem_5rem_3.5rem_6rem/4rem_3rem_5rem_3.5rem] lg:[border-radius:4rem_8rem_5rem_9rem/6rem_4rem_8rem_5rem]">
           <img
             src="/ecohub-banner.webp"
@@ -195,12 +244,13 @@ const Home = () => {
             height={810}
             loading="lazy"
             decoding="async"
-            className="h-[240px] w-full object-cover object-[78%_center] sm:h-[340px] lg:h-[480px]"
+            ref={promoImageRef}
+            className="parallax scale-[1.12] h-[240px] w-full object-cover object-[78%_center] sm:h-[340px] lg:h-[480px]"
           />
           <div className="relative -mt-10 mx-3 mb-3 stone p-7 sm:p-9 lg:absolute lg:inset-y-0 lg:left-0 lg:m-0 lg:flex lg:w-[46%] lg:flex-col lg:justify-center lg:bg-none lg:p-14 lg:pl-16 lg:shadow-none">
-            <h2 className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[0.95] tracking-tight text-txtColor mb-5">
+            <StripReveal className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[0.95] tracking-tight text-txtColor mb-5">
               Huge Discount !!!
-            </h2>
+            </StripReveal>
             <p className="text-lg md:text-xl text-muted lg:text-txtColor/80 max-w-sm">
               Use Coupon code{" "}
               <span className="chip bg-primary text-base text-shell align-middle">B71</span>{" "}
@@ -212,8 +262,8 @@ const Home = () => {
 
       {/* categories: a stream of pebbles */}
       {(categories?.data?.length ?? 0) > 0 && (
-        <section aria-labelledby="we-sell" className="categories_section container mx-auto px-5 py-10">
-          <h2 id="we-sell" className="section-title mb-8">We Proudly Sell</h2>
+        <section data-pool aria-labelledby="we-sell" className="categories_section container mx-auto px-5 py-10">
+          <StripReveal id="we-sell" className="section-title mb-8">We Proudly Sell</StripReveal>
           <ul className="flex flex-wrap items-end gap-x-5 gap-y-6">
             {categories?.data?.map((category: TCategory, i: number) => (
               <li key={category.id} className={i % 2 ? "sm:mb-6" : ""}>
@@ -244,7 +294,7 @@ const Home = () => {
       {productSection("Featured Products", products.slice(8, 12), "featured")}
 
       {/* newsletter: a still moss pool */}
-      <section className="container mx-auto px-5 pt-10">
+      <section data-pool className="container mx-auto px-5 pt-10">
         <div className="relative overflow-hidden bg-primary text-shell px-7 py-14 sm:px-14 sm:py-16 [border-radius:4rem_6rem_4.5rem_7rem/5rem_4rem_6rem_4.5rem]">
           <div
             aria-hidden="true"
@@ -255,9 +305,9 @@ const Home = () => {
             className="pebble-a absolute right-24 -bottom-16 h-40 w-44 bg-accentColor/25"
           />
           <div className="relative max-w-xl">
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mb-6">
+            <StripReveal className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mb-6">
               Subscribe to our Newsletter
-            </h2>
+            </StripReveal>
             <form
               onSubmit={newsletterHandler}
               className="flex flex-col sm:flex-row gap-3"

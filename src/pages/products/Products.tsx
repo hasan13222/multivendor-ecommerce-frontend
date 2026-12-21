@@ -16,6 +16,7 @@ import BackToTop from "../../components/ui/BackToTop";
 import { setFilterModalOpen } from "../../redux/features/product/productSlice";
 import FilterForm from "../../components/form/FilterForm";
 import { FaX } from "react-icons/fa6";
+import StripReveal from "../../components/ui/StripReveal";
 
 const Products = () => {
   const dispatch = useAppDispatch();
@@ -73,7 +74,7 @@ const Products = () => {
   return (
     <>
       <div className="products container mx-auto px-5 py-10">
-        <h1 className="page-title mb-8 md:mb-10">Our Products</h1>
+        <StripReveal as="h1" className="page-title mb-8 md:mb-10">Our Products</StripReveal>
         <div className="flex gap-8 items-start">
           {/* riverbank: search and filters */}
           <aside

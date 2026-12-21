@@ -1,5 +1,7 @@
+import { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { TProduct } from "../../../types/productType";
+import { useParallax } from "../../../hooks/useParallax";
 
 type TFeaturedStonesProps = {
   products: TProduct[];
@@ -13,18 +15,47 @@ const layouts = [
     wrap: "col-span-2 sm:col-span-1 sm:row-span-2",
     shape: "clip-stone-1",
     img: "h-[260px] sm:h-[420px]",
+    speed: 0.04,
+    depth: 6,
   },
   {
     wrap: "sm:mt-10",
     shape: "clip-stone-2",
     img: "h-[150px] sm:h-[190px]",
+    speed: -0.07,
+    depth: 16,
   },
   {
     wrap: "sm:-ml-6",
     shape: "clip-stone-3",
     img: "h-[150px] sm:h-[170px]",
+    speed: 0.1,
+    depth: 11,
   },
 ];
+
+type TFloatingStoneProps = {
+  className: string;
+  speed: number;
+  depth: number;
+  delay: number;
+  children: ReactNode;
+};
+
+// One stone afloat: it drifts with the scroll at its own speed and leans toward
+// the mouse by its own depth (the hero section supplies --pointer-x/y).
+const FloatingStone = ({ className, speed, depth, delay, children }: TFloatingStoneProps) => {
+  const ref = useParallax<HTMLElement>(speed, 40);
+  return (
+    <article
+      ref={ref}
+      className={`group surface parallax relative ${className}`}
+      style={{ animationDelay: `${delay}ms`, "--depth": depth } as CSSProperties}
+    >
+      {children}
+    </article>
+  );
+};
 
 const FeaturedStones = ({ products, isLoading }: TFeaturedStonesProps) => {
   if (isLoading) {
@@ -46,10 +77,12 @@ const FeaturedStones = ({ products, isLoading }: TFeaturedStonesProps) => {
         const layout = layouts[i];
         const isLead = i === 0;
         return (
-          <article
+          <FloatingStone
             key={item.id}
-            className={`group surface relative ${layout.wrap}`}
-            style={{ animationDelay: `${150 + i * 140}ms` }}
+            className={layout.wrap}
+            speed={layout.speed}
+            depth={layout.depth}
+            delay={150 + i * 140}
           >
             <Link
               to={`/products/${item.id}`}
@@ -96,7 +129,7 @@ const FeaturedStones = ({ products, isLoading }: TFeaturedStonesProps) => {
                 <p className="price text-sm font-semibold text-primary">${item.price}</p>
               )}
             </div>
-          </article>
+          </FloatingStone>
         );
       })}
     </section>

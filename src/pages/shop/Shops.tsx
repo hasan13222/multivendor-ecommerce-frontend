@@ -4,6 +4,7 @@ import { content } from "../../components/ui/Loading";
 import LoadError from "../../components/ui/LoadError";
 import Shop from "../../components/ui/Shop";
 import { TShop } from "../../types/models";
+import StripReveal from "../../components/ui/StripReveal";
 
 const Shops = () => {
   const {
@@ -15,7 +16,7 @@ const Shops = () => {
   } = useGetAllShopQuery(undefined);
   return (
     <div className="products container mx-auto px-5 py-10">
-      <h1 className="page-title mb-10">EcoHub Shops</h1>
+      <StripReveal as="h1" className="page-title mb-10">EcoHub Shops</StripReveal>
       {isLoading && (
         <Spin tip="Loading" size="large">
           {content}

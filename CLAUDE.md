@@ -62,6 +62,7 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
   - Pages go in `src/pages/<feature>/`.
   - Page-specific parts go in `src/components/page/<Page>/`.
   - Reusable parts go in `src/components/ui/`.
+  - Shared hooks go in `src/hooks/` (motion: `useReducedMotion`, `useInView`, `useParallax`, `usePoolScroll`). GSAP is loaded with dynamic `import()` so it stays out of the entry bundle.
 - **Naming:**
   - Components and pages are PascalCase `.tsx` files with a **default export**.
   - API hooks and slice actions are named exports.

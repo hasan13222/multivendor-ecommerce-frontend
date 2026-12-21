@@ -319,6 +319,279 @@
   }
 }
 
+@layer components {
+  /* --- River loader ------------------------------------------------------
+     The default Spin indicator: a leaf afloat on a slow stream. */
+  .river-loader {
+    display: inline-block;
+    color: theme('colors.slate');
+    line-height: 0;
+  }
+  .river-loader svg {
+    width: 300px;
+    height: 164px;
+    overflow: visible;
+  }
+  .river-current {
+    animation: river-flow 3.2s linear infinite;
+  }
+  .river-current-1 { --wave: -40px; }
+  .river-current-2 { --wave: -48px; animation-duration: 4.4s; }
+  .river-current-3 { --wave: -56px; animation-duration: 6s; }
+  @keyframes river-flow {
+    to { transform: translateX(var(--wave)); }
+  }
+
+  .river-leaf {
+    transform-box: fill-box;
+    transform-origin: 50% 70%;
+    animation: river-bob 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .river-leaf-far {
+    animation-duration: 3.6s;
+    animation-delay: -1.2s;
+  }
+  @keyframes river-bob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(3px) rotate(4deg); }
+  }
+
+  .river-ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: river-ripple 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .river-ripple-late { animation-delay: 1.4s; }
+  @keyframes river-ripple {
+    0% { transform: scale(0.5); opacity: 0.6; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .river-current,
+    .river-leaf,
+    .river-ripple {
+      animation: none !important;
+    }
+    .river-ripple { opacity: 0.3; }
+  }
+
+  /* antd sizes its indicator as a small dot; give the river its own room. */
+  .ant-spin .ant-spin-dot.river-loader {
+    width: 300px;
+    height: 164px;
+    font-size: inherit;
+  }
+  .ant-spin-nested-loading > div > .ant-spin .ant-spin-dot.river-loader {
+    margin: -82px 0 0 -150px;
+  }
+  .ant-spin-nested-loading > div > .ant-spin.ant-spin-show-text .ant-spin-dot.river-loader {
+    margin-top: -100px;
+  }
+  .ant-spin-nested-loading > div > .ant-spin.ant-spin-show-text .ant-spin-text {
+    padding-top: 84px;
+    font-weight: 600;
+    color: theme('colors.slate');
+    text-shadow: none;
+    letter-spacing: 0.02em;
+  }
+  .ant-spin-nested-loading > div > .ant-spin {
+    max-height: none;
+  }
+}
+
+/* --- Strip reveal ---------------------------------------------------------
+   Eight registered numbers, one per vertical strip of a StripReveal heading
+   (src/components/ui/StripReveal.tsx). Registering them lets each strip
+   animate on its own clock. */
+@property --s0 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --s1 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --s2 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --s3 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --s4 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --s5 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --s6 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --s7 {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@layer components {
+  .strip-reveal {
+    -webkit-mask-image:
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent);
+    mask-image:
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent),
+    linear-gradient(to top, #000 82%, transparent);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size:
+    calc(12.5% + 1px) calc(var(--s0) * 100%),
+    calc(12.5% + 1px) calc(var(--s1) * 100%),
+    calc(12.5% + 1px) calc(var(--s2) * 100%),
+    calc(12.5% + 1px) calc(var(--s3) * 100%),
+    calc(12.5% + 1px) calc(var(--s4) * 100%),
+    calc(12.5% + 1px) calc(var(--s5) * 100%),
+    calc(12.5% + 1px) calc(var(--s6) * 100%),
+    calc(12.5% + 1px) calc(var(--s7) * 100%);
+    mask-size:
+    calc(12.5% + 1px) calc(var(--s0) * 100%),
+    calc(12.5% + 1px) calc(var(--s1) * 100%),
+    calc(12.5% + 1px) calc(var(--s2) * 100%),
+    calc(12.5% + 1px) calc(var(--s3) * 100%),
+    calc(12.5% + 1px) calc(var(--s4) * 100%),
+    calc(12.5% + 1px) calc(var(--s5) * 100%),
+    calc(12.5% + 1px) calc(var(--s6) * 100%),
+    calc(12.5% + 1px) calc(var(--s7) * 100%);
+    -webkit-mask-position: 0.0% 100%, 14.2857% 100%, 28.5714% 100%, 42.8571% 100%, 57.1429% 100%, 71.4286% 100%, 85.7143% 100%, 100.0% 100%;
+    mask-position: 0.0% 100%, 14.2857% 100%, 28.5714% 100%, 42.8571% 100%, 57.1429% 100%, 71.4286% 100%, 85.7143% 100%, 100.0% 100%;
+    /* room for descenders inside the mask while it moves */
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+  .strip-reveal.is-idle { --s0: 0; --s1: 0; --s2: 0; --s3: 0; --s4: 0; --s5: 0; --s6: 0; --s7: 0; }
+  .strip-reveal.is-in {
+    animation-name: strip-in-0, strip-in-1, strip-in-2, strip-in-3, strip-in-4, strip-in-5, strip-in-6, strip-in-7;
+    animation-duration: 1100ms;
+    animation-timing-function: theme('transitionTimingFunction.settle');
+    animation-fill-mode: both;
+  }
+  .strip-reveal.is-out {
+    animation-name: strip-out-0, strip-out-1, strip-out-2, strip-out-3, strip-out-4, strip-out-5, strip-out-6, strip-out-7;
+    animation-duration: 520ms;
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.2);
+    animation-fill-mode: both;
+  }
+  /* at rest the heading is plain text: no mask, nothing clipped */
+  .strip-reveal.is-settled {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  @keyframes strip-in-0 { from { --s0: 0; } to { --s0: 1; } }
+  @keyframes strip-out-0 { from { --s0: 1; } to { --s0: 0; } }
+  @keyframes strip-in-1 { from { --s1: 0; } to { --s1: 1; } }
+  @keyframes strip-out-1 { from { --s1: 1; } to { --s1: 0; } }
+  @keyframes strip-in-2 { from { --s2: 0; } to { --s2: 1; } }
+  @keyframes strip-out-2 { from { --s2: 1; } to { --s2: 0; } }
+  @keyframes strip-in-3 { from { --s3: 0; } to { --s3: 1; } }
+  @keyframes strip-out-3 { from { --s3: 1; } to { --s3: 0; } }
+  @keyframes strip-in-4 { from { --s4: 0; } to { --s4: 1; } }
+  @keyframes strip-out-4 { from { --s4: 1; } to { --s4: 0; } }
+  @keyframes strip-in-5 { from { --s5: 0; } to { --s5: 1; } }
+  @keyframes strip-out-5 { from { --s5: 1; } to { --s5: 0; } }
+  @keyframes strip-in-6 { from { --s6: 0; } to { --s6: 1; } }
+  @keyframes strip-out-6 { from { --s6: 1; } to { --s6: 0; } }
+  @keyframes strip-in-7 { from { --s7: 0; } to { --s7: 1; } }
+  @keyframes strip-out-7 { from { --s7: 1; } to { --s7: 0; } }
+
+  /* the home intro holds the featured stones out of sight until they drop in */
+  .intro-drop-wait .hero article {
+    opacity: 0;
+  }
+
+  /* --- Spec rise: product details surface one after another ------------- */
+  @keyframes spec-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(6px);
+    }
+  }
+  .spec-rise {
+    animation: spec-rise 800ms theme('transitionTimingFunction.settle') both;
+  }
+
+  /* --- Price odometer (src/components/ui/PriceOdometer.tsx) ------------- */
+  .odometer {
+    font-variant-numeric: tabular-nums;
+  }
+  .odometer-face {
+    display: inline-flex;
+    opacity: 0;
+    transition: opacity 400ms theme('transitionTimingFunction.settle');
+  }
+  .odometer.is-rolling .odometer-face {
+    opacity: 1;
+  }
+  .odometer-symbol::before {
+    content: attr(data-symbol);
+  }
+  .odometer-digit {
+    display: inline-block;
+    width: 1ch;
+    height: 1.15em;
+    line-height: 1.15em;
+    overflow: hidden;
+  }
+  .odometer-symbol {
+    line-height: 1.15em;
+  }
+  /* two full turns of digits; the column lands on the second turn */
+  .odometer-digit::before {
+    content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+    display: block;
+    white-space: pre;
+    text-align: center;
+    transform: translateY(0);
+    transition: transform 1500ms theme('transitionTimingFunction.settle');
+    transition-delay: calc(var(--order) * 110ms + 120ms);
+  }
+  .odometer.is-rolling .odometer-digit::before {
+    transform: translateY(calc((10 + var(--digit)) * -1.15em));
+  }
+
+  /* --- Parallax: stones afloat at different depths ---------------------- */
+  .parallax {
+    translate:
+      calc(var(--pointer-x, 0) * var(--depth, 0) * 1px)
+      calc(var(--parallax-y, 0px) + var(--pointer-y, 0) * var(--depth, 0) * 1px);
+    transition: translate 900ms theme('transitionTimingFunction.settle');
+  }
+}
+
 @layer utilities {
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .settle-hover:hover,

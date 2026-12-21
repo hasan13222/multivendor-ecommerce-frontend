@@ -1,3 +1,4 @@
+import StripReveal from "./StripReveal";
 import { ReactNode } from "react";
 
 type TStoneFormPageProps = {
@@ -11,7 +12,7 @@ const StoneFormPage = ({ title, children }: TStoneFormPageProps) => (
   <div className="contact_us container mx-auto px-5 py-10 lg:py-14">
     <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,560px)_1fr]">
       <div className="stone surface p-7 sm:p-11">
-        <h1 className="page-title mb-7">{title}</h1>
+        <StripReveal as="h1" className="page-title mb-7">{title}</StripReveal>
         {children}
       </div>
       <div aria-hidden="true" className="hidden lg:flex flex-col items-center justify-center">

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 
-// Must match baseUrl in src/redux/api/baseApi.ts.
+// vitest.config.ts sets VITE_API_URL to this, so baseApi calls land on these handlers.
 export const API_URL = "https://multivendor-ecommerce-server.vercel.app/api";
 
 export const api = (path: string) => `${API_URL}${path}`;

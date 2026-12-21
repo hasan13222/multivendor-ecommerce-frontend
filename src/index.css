@@ -265,6 +265,171 @@
     color: theme('colors.txtColor');
   }
 
+  /* --- Product filter dock ---------------------------------------------
+     A long, low stone that rests under the navbar while the grid scrolls. */
+  .toolbar-shell {
+    border-radius: 1.9rem 2.3rem 2rem 2.5rem / 2.1rem 1.8rem 2.4rem 2rem;
+    transition: box-shadow 400ms theme('transitionTimingFunction.settle');
+  }
+  .filter-dock[data-stuck="true"] .toolbar-shell {
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.7) inset,
+      0 26px 44px -26px rgb(23 32 26 / 0.6),
+      0 6px 14px -8px rgb(23 32 26 / 0.22);
+  }
+
+  .toolbar-search {
+    background-color: rgb(255 255 255 / 0.55);
+    border-color: transparent;
+  }
+  .toolbar-search::-webkit-search-cancel-button { display: none; }
+
+  .toolbar-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    max-width: 15rem;
+    padding: 0.55rem 0.95rem 0.55rem 1.1rem;
+    border-radius: 1rem 1.25rem 1.1rem 1.3rem / 1.2rem 1rem 1.3rem 1.1rem;
+    background-color: rgb(255 255 255 / 0.55);
+    border: 1.5px solid transparent;
+    font-weight: 600;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    color: theme('colors.txtColor');
+    transition:
+      background-color 250ms ease,
+      border-color 250ms ease,
+      border-radius 600ms theme('transitionTimingFunction.settle');
+  }
+  .toolbar-trigger:hover,
+  .toolbar-trigger[aria-expanded="true"] {
+    background-color: #fbfaf7;
+    border-color: theme('colors.pebble');
+    border-radius: 1.25rem 1rem 1.3rem 1.05rem / 1rem 1.3rem 1.05rem 1.25rem;
+  }
+  .toolbar-trigger[data-active="true"] {
+    background-color: rgb(47 74 46 / 0.09);
+    border-color: rgb(47 74 46 / 0.35);
+    color: theme('colors.primary');
+  }
+
+  .toolbar-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border-radius: 1.1rem 0.9rem 1.2rem 0.95rem / 1rem 1.2rem 0.9rem 1.1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: theme('colors.primary');
+    transition: background-color 250ms ease, opacity 250ms ease;
+  }
+  .toolbar-clear:hover:not(:disabled) { background-color: rgb(47 74 46 / 0.08); }
+  .toolbar-clear:disabled { color: theme('colors.muted'); opacity: 0.55; cursor: default; }
+
+  /* Removable filter pebbles under the dock. */
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.7rem 0.3rem 0.95rem;
+    border-radius: 0.95rem 0.75rem 1.05rem 0.7rem / 0.8rem 1.05rem 0.7rem 0.95rem;
+    background-color: theme('colors.secondary');
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: theme('colors.txtColor');
+    transition: background-color 250ms ease, border-radius 600ms theme('transitionTimingFunction.settle');
+  }
+  .filter-chip:hover {
+    background-color: theme('colors.pebble');
+    border-radius: 0.75rem 1rem 0.7rem 1.05rem / 1.05rem 0.75rem 0.95rem 0.8rem;
+  }
+  .filter-chip-enter { animation: chip-settle 500ms theme('transitionTimingFunction.settle') both; }
+  @keyframes chip-settle {
+    from { opacity: 0; transform: translateY(6px) scale(0.92); }
+  }
+
+  /* Radio choices in the mobile sheet. */
+  .choice-chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.05rem;
+    border-radius: 1rem 1.25rem 1.1rem 1.3rem / 1.2rem 1rem 1.3rem 1.1rem;
+    background-color: #fbfaf7;
+    border: 1.5px solid theme('colors.pebble');
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  }
+  .choice-chip input:checked + span {
+    background-color: theme('colors.primary');
+    border-color: theme('colors.primary');
+    color: theme('colors.shell');
+  }
+  .choice-chip input:focus-visible + span {
+    outline: 2px solid theme('colors.primary');
+    outline-offset: 2px;
+  }
+
+  /* antd menus and the price popover opened from the dock. */
+  .toolbar-menu .ant-dropdown-menu {
+    min-width: 13rem;
+    padding: 0.4rem;
+    border-radius: 1.3rem 1.6rem 1.4rem 1.7rem / 1.5rem 1.3rem 1.7rem 1.4rem;
+  }
+  .toolbar-menu .ant-dropdown-menu-item {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.85rem !important;
+    border-radius: 0.9rem 0.75rem 1rem 0.7rem / 0.8rem 1rem 0.7rem 0.9rem !important;
+    font-weight: 500;
+  }
+  .toolbar-menu .ant-dropdown-menu-item-selected {
+    background-color: rgb(47 74 46 / 0.1) !important;
+    color: theme('colors.primary') !important;
+    font-weight: 700;
+  }
+  .toolbar-popover .ant-popover-inner {
+    padding: 1.1rem 1.2rem 1.2rem;
+    border-radius: 1.6rem 2rem 1.7rem 2.1rem / 1.9rem 1.6rem 2.1rem 1.7rem;
+  }
+
+  /* The mobile bottom sheet: a stone half-risen from the bottom edge. */
+  .filter-sheet .ant-drawer-content-wrapper { box-shadow: 0 -20px 50px -20px rgb(23 32 26 / 0.45) !important; }
+  .filter-sheet .ant-drawer-content {
+    max-height: 88dvh;
+    border-radius: 2.2rem 2.8rem 0 0 / 2rem 2.4rem 0 0;
+    background: theme('colors.shell');
+  }
+  .filter-sheet .ant-drawer-header {
+    position: relative;
+    padding: 1.6rem 1.5rem 0.75rem;
+    border-bottom: 0;
+  }
+  .filter-sheet .ant-drawer-header::before {
+    content: "";
+    position: absolute;
+    top: 0.6rem;
+    left: 50%;
+    width: 2.75rem;
+    height: 0.3rem;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: theme('colors.pebble');
+  }
+  .filter-sheet .ant-drawer-title {
+    font-family: theme('fontFamily.display');
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .filter-sheet .ant-drawer-body { padding: 0.5rem 1.5rem 1rem; }
+
   .page-title {
     font-family: theme('fontFamily.display');
     font-weight: 800;

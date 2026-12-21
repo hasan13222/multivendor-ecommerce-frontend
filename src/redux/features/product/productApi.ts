@@ -13,6 +13,8 @@ type TProductQuery = {
   minPrice?: number;
   maxPrice?: number;
   page?: number;
+  // "" keeps the server's default (most-followed shops first)
+  sort?: string;
 };
 
 type TProductPayload = Pick<
@@ -34,8 +36,10 @@ const productApi = baseApi.injectEndpoints({
         minPrice = 0,
         maxPrice = 100000000,
         page = 1,
+        sort = "",
       }) => ({
-        url: `/product?limit=${limit}&page=${page}&searchTerm=${searchTerm}&category=${category}&minPrice=${minPrice}&maxPrice=${maxPrice}`,
+        url: "/product",
+        params: { limit, page, searchTerm, category, minPrice, maxPrice, sort },
         method: "GET",
       }),
       providesTags: ["products"],

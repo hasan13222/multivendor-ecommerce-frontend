@@ -1,6 +1,7 @@
 import { test as base, expect, type Page, type Request } from "@playwright/test";
 
-// Must match baseUrl in src/redux/api/baseApi.ts.
+// The app is started with VITE_API_URL set to this (playwright.config.ts), so every
+// API call lands here and is answered by the mocks below.
 export const API_URL = "https://multivendor-ecommerce-server.vercel.app/api";
 
 type TRole = "Customer" | "Vendor" | "Admin";

@@ -124,6 +124,40 @@ test.describe("browsing products", () => {
     expect(image.width).toBeGreaterThan(300);
     expect(buy.y).toBeGreaterThan(image.y + image.height);
   });
+
+  test("a chosen thumbnail flies into the main image and the old one takes its place", async ({ page, api }) => {
+    const lamp = makeProduct({
+      id: "p-lamp",
+      name: "Desk Lamp",
+      images: ["/store.png", "/customer.png", "/discount.jpg", "/newsletter.jpg"],
+    });
+    mockCatalog(api, [lamp]);
+    await page.goto(`/products/${lamp.id}`);
+
+    const main = page.locator(".singleProduct .big img");
+    const thumb = page.getByRole("button", { name: "Desk Lamp, view 3" });
+    await expect(main).toHaveAttribute("src", "/store.png");
+    const bigBox = page.locator(".singleProduct .big");
+    // in page coordinates, so scrolling to the thumbnail does not count
+    const place = () =>
+      bigBox.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height };
+      });
+    await thumb.scrollIntoViewIfNeeded();
+    const before = await place();
+
+    await thumb.click();
+    // mid-flight: two stand-ins over the page, the real images hidden under them
+    await expect(page.locator("[data-gallery-flight]")).toHaveCount(2);
+    await expect(page.locator(".singleProduct .stone-shadow")).toHaveClass(/invisible/);
+
+    await expect(page.locator("[data-gallery-flight]")).toHaveCount(0);
+    await expect(main).toHaveAttribute("src", "/discount.jpg");
+    await expect(page.getByRole("button", { name: "Desk Lamp, view 1" })).toBeVisible();
+    // nothing moved: the swap is only of pictures, not of layout
+    expect(await place()).toEqual(before);
+  });
 });
 
 test.describe("cart and checkout", () => {

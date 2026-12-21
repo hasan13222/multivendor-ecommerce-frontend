@@ -11,6 +11,7 @@ import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { setCart } from "../../redux/features/cart/cartSlice";
 import { useRef, useState } from "react";
 import RelatedProducts from "../../components/page/SingleProduct/RelatedProducts";
+import ProductGallery from "../../components/page/SingleProduct/ProductGallery";
 import { useGetProductReviewQuery } from "../../redux/features/review/reviewApi";
 import { useGetCartProductsQuery } from "../../redux/features/cart/cartApi";
 import { TReview } from "../../types/models";
@@ -135,34 +136,11 @@ const SingleProduct = () => {
       {data?.data && (
         <>
           <div className="singleProduct container mx-auto px-5 pt-8 lg:pt-12 flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-16">
-            <div className="img_wrapper surface w-full lg:w-1/2 lg:max-w-[600px] shrink-0">
-              <div className="stone-shadow"><div className="big clip-stone-2 overflow-hidden bg-shell">
-                <img
-                  className="w-full aspect-[11/9] object-contain p-4 sm:p-8"
-                  width={600}
-                  height={490}
-                  src={data?.data?.images[0]}
-                  alt={data?.data?.name}
-                />
-              </div></div>
-              {data?.data?.images.length > 1 && (
-                <div className="mt-5 flex gap-4 px-4">
-                  {data.data.images.slice(1, 4).map((src, i) => (
-                    <div
-                      key={src}
-                      className={`flex-1 overflow-hidden bg-shell ${["pebble-c", "pebble-d", "pebble-b"][i]} ${i === 1 ? "mt-4" : ""}`}
-                    >
-                      <img
-                        className="w-full h-[100px] object-contain p-2"
-                        src={src}
-                        alt={`${data?.data?.name}, view ${i + 2}`}
-                        loading="lazy"
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <ProductGallery
+              key={data.data.id}
+              images={data.data.images}
+              name={data.data.name}
+            />
             <div className="text_wrapper flex flex-col gap-4 min-w-0">
               <div style={rise(0)} className="spec-rise flex flex-wrap items-center gap-3">
                 {data?.data?.category?.name && (

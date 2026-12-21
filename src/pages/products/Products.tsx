@@ -31,7 +31,7 @@ const Products = () => {
   );
   const { filterModalOpen } = useAppSelector((state) => state.product);
 
-  const { data, isError, error, isLoading, refetch } = useGetProductsQuery({
+  const { data, isError, error, isLoading, isFetching, refetch } = useGetProductsQuery({
     searchTerm,
     limit: 6,
     category,
@@ -44,6 +44,9 @@ const Products = () => {
   const searchFormRef = useRef<HTMLFormElement>(null);
   const mobileSearchFormRef = useRef<HTMLFormElement>(null);
   const products = data?.data ?? [];
+  // refetching after a filter, search or page change: the previous stones stay
+  // on screen and a light sweeps across them until the new ones arrive
+  const refetching = isFetching && !isLoading;
 
   const handleSearch = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -159,7 +162,10 @@ const Products = () => {
               <LoadError what="products" error={error} onRetry={refetch} />
             )}
 
-            <div className="featured_products grid xl:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-x-7 gap-y-9">
+            <div
+              aria-busy={refetching}
+              className="featured_products light-sweep grid xl:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-x-7 gap-y-9"
+            >
               {products.map((product: TProduct) => (
                 <div key={product.id} className="surface xl:[&:nth-child(3n+2)]:mt-6">
                   <Product item={product} />
@@ -179,9 +185,11 @@ const Products = () => {
               </div>
             )}
             {!isLoading && !isError && products.length === 0 && (
-              <div className="stone flex flex-col items-start gap-2 p-8">
-                <h2 className="font-display text-2xl font-bold">No Product Found</h2>
-                <p className="text-muted">Try a different search term or clear the filters.</p>
+              <div aria-busy={refetching} className="light-sweep">
+                <div className="stone relative flex flex-col items-start gap-2 p-8">
+                  <h2 className="font-display text-2xl font-bold">No Product Found</h2>
+                  <p className="text-muted">Try a different search term or clear the filters.</p>
+                </div>
               </div>
             )}
           </div>

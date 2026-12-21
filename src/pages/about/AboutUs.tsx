@@ -1,3 +1,4 @@
+import StripReveal from "../../components/ui/StripReveal";
 const stream = [
   {
     title: "Our Products",
@@ -17,7 +18,7 @@ const AboutUs = () => {
   return (
     <>
       <div className="about_us container mx-auto px-5 py-10 lg:py-14">
-        <h1 className="page-title mb-10">About Ecohub</h1>
+        <StripReveal as="h1" className="page-title mb-10">About Ecohub</StripReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-10 items-center about_us">
           <div className="texts stone surface p-7 sm:p-11">

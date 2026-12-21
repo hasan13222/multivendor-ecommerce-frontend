@@ -1,3 +1,4 @@
+import StripReveal from "../../components/ui/StripReveal";
 import { Spin } from "antd";
 import { useGetCartProductsQuery } from "../../redux/features/cart/cartApi";
 import { useAppSelector } from "../../redux/hooks";
@@ -81,7 +82,7 @@ const Cart = () => {
   return (
     <>
       <div className="products container mx-auto px-5 py-10">
-        <h1 className="page-title mb-8">Cart</h1>
+        <StripReveal as="h1" className="page-title mb-8">Cart</StripReveal>
         {cartItems?.length === 0 && (
           <div className="stone flex max-w-xl flex-col items-start gap-4 p-8">
             <p className="text-lg">You have no products in your cart.</p>

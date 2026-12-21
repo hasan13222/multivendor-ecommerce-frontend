@@ -8,9 +8,13 @@ import { store } from "./redux/store.ts";
 import { Toaster } from "sonner";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
-import { ConfigProvider } from "antd";
+import { ConfigProvider, Spin } from "antd";
 import { antdTheme } from "./theme/antdTheme";
 import { brandColors } from "./constants/brandColors";
+import RiverLoader from "./components/ui/RiverLoader";
+
+// every loading state in the app: a leaf drifting on the stream
+Spin.setDefaultIndicator(<RiverLoader />);
 
 const stripePromise = loadStripe(import.meta.env.VITE_PAYMENT_PK);
 const removeLoader = () => {

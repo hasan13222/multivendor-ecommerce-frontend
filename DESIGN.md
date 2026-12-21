@@ -56,7 +56,14 @@ On slate or moss, use `shell` for headings and `secondary` for body text, never 
 
 - One motion, **settle** (`ease-settle`, `cubic-bezier(0.22, 1, 0.36, 1)`): on hover, stones lift (`settle-hover`) and their pebble images ease rounder (`morph`); buttons reshape their radii.
 - **surface**: content rises and sharpens into place once on arrival.
-- Everything collapses under `prefers-reduced-motion`.
+- **Strip reveal** (`StripReveal`): big headings rise through eight vertical strips, each at its own random moment, and sink away when they leave the bottom of the screen. Only a CSS mask moves; the heading stays one real element.
+- **Spec rise** (`spec-rise`): the product page's details surface one after another.
+- **Odometer** (`PriceOdometer`): the product price rolls into place once. The digits are drawn by CSS; the element's only text is the real price.
+- **Parallax** (`parallax`, `useParallax`): the hero stones and the discount banner drift at their own depth with scroll, and the hero stones lean toward the mouse.
+- **River loader** (`RiverLoader`, and its copy in `index.html`): a leaf afloat on three currents is every loading state.
+- **Home intro** (`components/page/Home/Intro.tsx`, GSAP): once per session that starts on home, about 2.5s. The EcoHub letters drift in, a slate pebble grows into the hero stone, the featured stones drop in with ripples, the menu surfaces. Any input skips it; the page underneath stays usable.
+- **Section glide** (`usePoolScroll`, GSAP): on the home page, at 1024px and wider with a mouse or trackpad, one flick or Arrow/Page/Space glides about 1s to the next `data-pool` section. Taller sections scroll natively inside first. Every other page scrolls natively.
+- Everything collapses under `prefers-reduced-motion`: no intro, no glide, no parallax, plain headings and price.
 
 ## Accessibility
 

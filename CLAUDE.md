@@ -29,7 +29,7 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
   - CI job `e2e` runs them on every PR and uploads the Playwright report when they fail.
 
 ## Architecture
-- **Entry point:** `src/main.tsx` sets up the providers in this order: Redux `Provider`, sonner `Toaster`, Stripe `Elements` (key from `VITE_PAYMENT_PK`), then `RouterProvider`.
+- **Entry point:** `src/main.tsx` sets up the providers in this order: Redux `Provider`, antd `ConfigProvider` (theme in `src/theme/antdTheme.ts`), sonner `Toaster`, Stripe `Elements` (key from `VITE_PAYMENT_PK`), then `RouterProvider`.
 - **Routing:** everything is in `src/routes/Routes.tsx`. There is one `createBrowserRouter` with flat children under `/`.
 - **Dashboard routes** are wrapped as `<Guard><DashboardLayout><Page/></DashboardLayout></Guard>`. The guards live in `src/pages/` and all use `components/ui/RoleGuard.tsx`, which sends the user to `/login` with `state.from` so login can return them:
   - `ProtectedPage` allows any logged-in user.
@@ -53,7 +53,8 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 ## Conventions
 - **UI:**
   - Use antd for complex widgets (Table, Modal, Spin, Card) and Tailwind for layout and styling.
-  - Use the theme colours from `tailwind.config.js` (`primary`, `secondary`, `bgColor`, `accentColor`, `txtColor`), not raw hex values.
+  - The visual system is "River stones", documented in `DESIGN.md`. Use its theme colours from `tailwind.config.js` (`primary`, `slate`, `secondary`, `pebble`, `shell`, `bgColor`, `accentColor`, `accentDark`, `txtColor`, `muted`), not raw hex values.
+  - Use the shared classes from `src/index.css` (`stone`, `stone-slate`, `pebble-*`, `btn-moss`, `btn-stone`, `field`, `chip`, …) rather than new one-off rectangles.
   - Don't add new DaisyUI-only patterns.
 - **Feedback:** show it with `toast` from `sonner`. Show loading state with antd `Spin` and `content` from `components/ui/Loading`.
 - **Forms:** use react-hook-form with inline `register` rules. Each form is a component in `src/components/form/<Name>Form.tsx`. Cast API errors to `CustomError` (`src/types/baseQueryApi.ts`).

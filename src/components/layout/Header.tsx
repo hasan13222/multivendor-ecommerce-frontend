@@ -1,34 +1,31 @@
-import { Layout } from "antd";
 import MenuSection from "./Menu";
 import "../../styles/header.css";
 import { FaFacebook, FaInstagramSquare, FaLinkedin } from "react-icons/fa";
-
-const { Header } = Layout;
 
 const HeaderSection = () => {
   return (
     <>
       <a
         href="#main-content"
-        className="absolute left-3 top-3 z-[1000] -translate-y-[200%] rounded-md bg-primary px-4 py-2 text-white focus:translate-y-0"
+        className="btn-moss absolute left-3 top-3 z-[1000] -translate-y-[200%] focus:translate-y-0"
       >
         Skip to main content
       </a>
-      <div className="topbar bg-secondary py-2 text-txtColor">
-        <div className="container mx-auto px-3">
+      <div className="topbar hidden sm:block text-sm text-muted">
+        <div className="container mx-auto px-5 pt-3">
           <div className="flex justify-between items-center">
             <p>Welcome to EcoHub</p>
-            <div className="flex gap-5">
+            <div className="flex gap-4 items-center">
               <p>Follow Us at</p>
               {/* TODO: point these at the real profiles */}
-              <div className="flex items-center gap-4">
-                <a href="/" aria-label="EcoHub on Facebook">
+              <div className="flex items-center gap-3">
+                <a href="/" aria-label="EcoHub on Facebook" className="hover:text-primary">
                   <FaFacebook aria-hidden="true" />
                 </a>
-                <a href="/" aria-label="EcoHub on LinkedIn">
+                <a href="/" aria-label="EcoHub on LinkedIn" className="hover:text-primary">
                   <FaLinkedin aria-hidden="true" />
                 </a>
-                <a href="/" aria-label="EcoHub on Instagram">
+                <a href="/" aria-label="EcoHub on Instagram" className="hover:text-primary">
                   <FaInstagramSquare aria-hidden="true" />
                 </a>
               </div>
@@ -36,27 +33,11 @@ const HeaderSection = () => {
           </div>
         </div>
       </div>
-      <div
-      className="bg-bgColor"
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 1,
-        }}
-      >
+      <header className="sticky top-0 z-[200] pt-3 px-3">
         <div className="container mx-auto">
-          <Header
-            className="text-primary bg-bgColor"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              padding: 0,
-            }}
-          >
-            <MenuSection />
-          </Header>
+          <MenuSection />
         </div>
-      </div>
+      </header>
     </>
   );
 };

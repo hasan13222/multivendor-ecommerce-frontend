@@ -55,15 +55,15 @@ const ManageUsers = () => {
         {isError && <p>{(error as CustomError)?.data?.message}</p>}
       </div>
       <div className="container mx-auto">
-        <h1 className="font-bold text-2xl mb-3">Manage Users</h1>
+        <h1 className="dash-title mb-6">Manage Users</h1>
         <table className="overflow-auto border w-full">
           <thead className="">
             <tr>
-              <th className="bg-primary text-white px-3 py-2">User Name</th>
-              <th className="bg-primary text-white px-3 py-2">User Email</th>
-              <th className="bg-primary text-white px-3 py-2">Role</th>
-              <th className="bg-primary text-white px-3 py-2">Status</th>
-              <th className="bg-primary text-white px-3 py-2">Action</th>
+              <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">User Name</th>
+              <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">User Email</th>
+              <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">Role</th>
+              <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">Status</th>
+              <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -81,7 +81,7 @@ const ManageUsers = () => {
                     {item.status === "Active" ? "Suspend" : "Unblock"}
                   </button>
                   /{" "}
-                  <button onClick={() => accountDeleteHandler(item.id)} className="bg-red-600 text-white px-2 py-1">
+                  <button onClick={() => accountDeleteHandler(item.id)} className="btn-danger-stone min-h-0 px-3 py-1.5 text-sm">
                     Delete
                   </button>
                 </td>

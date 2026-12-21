@@ -34,23 +34,23 @@ const ForgetPasswordForm = () => {
     <>
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col">
-          <label htmlFor="forget-password-email">Email</label>
+          <label className="field-label" htmlFor="forget-password-email">Email</label>
           <input
             id="forget-password-email"
             aria-invalid={errors.email ? true : undefined}
-            className="py-2 border rounded-md px-2"
+            className="field"
             // defaultValue={!isSPE ? data?.data?.name : ""}
             {...register("email", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.email && <span role="alert">This field is required</span>}
           </p>
         </div>
         {isError && (
-          <p className="text-danger">{(error as CustomError).data?.message}</p>
+          <p className="text-danger text-sm mt-1">{(error as CustomError).data?.message}</p>
         )}
         <input
-          className="btn bg-primary text-white hover:bg-black"
+          className="btn-moss"
           type="submit"
           value="Submit"
         />

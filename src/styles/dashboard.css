@@ -1,3 +1,79 @@
-.sidebar a.active{
-    color: theme('colors.primary');
+.dash-link {
+  display: block;
+  padding: 0.6rem 1rem;
+  border-radius: 1.1rem 1.4rem 1rem 1.5rem / 1.3rem 1rem 1.4rem 1.1rem;
+  font-weight: 600;
+  transition: background-color 250ms ease, color 250ms ease, border-radius 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar .dash-link {
+  color: theme('colors.secondary');
+}
+.sidebar .dash-link:hover {
+  background-color: rgb(244 243 238 / 0.1);
+  color: theme('colors.shell');
+}
+.sidebar .dash-link.active {
+  background-color: theme('colors.shell');
+  color: theme('colors.primary');
+  border-radius: 1.5rem 1rem 1.4rem 1.1rem / 1rem 1.4rem 1.1rem 1.3rem;
+}
+
+.dash-drawer .dash-link:hover {
+  background-color: theme('colors.bgColor');
+}
+.dash-drawer .dash-link.active {
+  background-color: theme('colors.primary');
+  color: #fff;
+}
+
+/* antd surfaces inside dashboards become stones. */
+.dash-content .ant-card {
+  border: 0;
+  border-radius: 2rem 2.6rem 2.2rem 2.8rem / 2.4rem 2rem 2.8rem 2.2rem;
+  background: linear-gradient(168deg, #f8f7f3 0%, theme('colors.shell') 55%, #ebe9e1 100%);
+  box-shadow:
+    0 22px 40px -28px rgb(23 32 26 / 0.55),
+    0 4px 10px -6px rgb(23 32 26 / 0.18);
+}
+.dash-content .ant-card + .ant-card,
+.dash-content .ant-card + div,
+.dash-content div + .ant-card {
+  margin-top: 1.5rem;
+}
+.dash-content .ant-card .ant-card {
+  background: rgb(230 234 225 / 0.7);
+  box-shadow: none;
+  border-radius: 1.4rem 1.8rem 1.5rem 1.9rem / 1.7rem 1.4rem 1.9rem 1.5rem;
+}
+.dash-content .ant-card-head {
+  border-bottom-color: rgb(184 177 162 / 0.4);
+}
+.dash-content .ant-card-head-title {
+  font-family: theme('fontFamily.display');
+  font-weight: 700;
+}
+.dash-content .ant-card-extra a {
+  color: theme('colors.primary');
+  font-weight: 600;
+}
+
+/* Bare tables (order and transaction lists) sit on a stone too. */
+.dash-content .ant-table-wrapper {
+  padding: 0.5rem;
+  border-radius: 1.8rem 2.2rem 1.9rem 2.4rem / 2rem 1.8rem 2.4rem 1.9rem;
+  background: theme('colors.shell');
+  box-shadow: 0 22px 40px -28px rgb(23 32 26 / 0.55);
+}
+.dash-content .ant-card .ant-table-wrapper {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.dash-content .ant-table {
+  background: transparent;
+}
+.dash-content .ant-table-thead > tr > th {
+  font-family: theme('fontFamily.display');
+  font-weight: 700;
 }

@@ -143,9 +143,9 @@ const CheckoutForm = () => {
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-3">
-        <p>Your cart is empty.</p>
-        <Link to="/products" className="rounded-md bg-primary px-4 py-2 text-white hover:bg-txtColor">
+      <div className="stone flex max-w-xl flex-col items-start gap-4 p-8">
+        <p className="text-lg">Your cart is empty.</p>
+        <Link to="/products" className="btn-moss">
           Browse products
         </Link>
       </div>
@@ -154,99 +154,104 @@ const CheckoutForm = () => {
 
   return (
     <>
-      <form className="flex flex-col gap-3 max-w-[400px]" onSubmit={handleSubmit(placeOrder)}>
+      <form className="grid gap-8 lg:grid-cols-[1.2fr_1fr] items-start" onSubmit={handleSubmit(placeOrder)}>
         {/* billing details */}
-        <h3 className="font-semibold text-lg">Billing Details</h3>
+        <fieldset className="min-w-0 stone flex flex-col gap-3 p-6 sm:p-9">
+        <h2 className="font-display text-2xl font-bold mb-2">Billing Details</h2>
         <div className="flex flex-col">
-          <label htmlFor="checkout-name">Full Name</label>
+          <label className="field-label" htmlFor="checkout-name">Full Name</label>
           <input
             id="checkout-name"
             aria-invalid={errors.name ? true : undefined}
-            className="py-2 border rounded-md px-2"
+            className="field"
             {...register("name", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.name && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label htmlFor="checkout-email">Email</label>
+          <label className="field-label" htmlFor="checkout-email">Email</label>
           <input
             id="checkout-email"
             type="email"
             aria-invalid={errors.email ? true : undefined}
-            className="py-2 border rounded-md px-2"
+            className="field"
             {...register("email", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.email && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label htmlFor="checkout-phone">Phone Number</label>
+          <label className="field-label" htmlFor="checkout-phone">Phone Number</label>
           <input
             id="checkout-phone"
             aria-invalid={errors.phone ? true : undefined}
-            className="py-2 border rounded-md px-2"
+            className="field"
             {...register("phone", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.phone && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label htmlFor="checkout-city">City</label>
+          <label className="field-label" htmlFor="checkout-city">City</label>
           <input
             id="checkout-city"
             aria-invalid={errors.city ? true : undefined}
-            className="py-2 border rounded-md px-2"
+            className="field"
             {...register("city", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.city && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label htmlFor="checkout-full-address">Delivery Address</label>
+          <label className="field-label" htmlFor="checkout-full-address">Delivery Address</label>
           <textarea
             id="checkout-full-address"
             aria-invalid={errors.full_address ? true : undefined}
-            className="py-2 border rounded-md px-2"
+            className="field"
             {...register("full_address", { required: true })}
           ></textarea>
 
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.full_address && <span role="alert">This field is required</span>}
           </p>
         </div>
 
+        </fieldset>
+
         {/* payment details */}
-        <h3 className="font-semibold text-lg">Payment Details</h3>
-        <div className="gap-2">
-          <p>Use "B71" to get Bijoy Dibash discount.</p>
-          <br />
+        <fieldset className="min-w-0 stone-slate flex flex-col gap-5 p-6 sm:p-9 lg:sticky lg:top-28">
+        <h2 className="font-display text-2xl font-bold text-shell">Payment Details</h2>
+        <div className="flex flex-col gap-3">
+          <p className="text-secondary">Use "B71" to get Bijoy Dibash discount.</p>
           <label htmlFor="checkout-coupon" className="sr-only">
             Coupon code
           </label>
-          <input
-            id="checkout-coupon"
-            className="border px-2 py-1 rounded-sm"
-            ref={couponRef}
-            type="text"
-            placeholder="Coupon code"
-          />
-          <button type="button" className="bg-orange-300 py-1 px-2" onClick={couponHandler}>
-            Apply
-          </button>
+          <div className="flex gap-2">
+            <input
+              id="checkout-coupon"
+              className="field min-w-0 flex-1 border-transparent"
+              ref={couponRef}
+              type="text"
+              placeholder="Coupon code"
+            />
+            <button type="button" className="btn-stone bg-accentColor hover:bg-shell" onClick={couponHandler}>
+              Apply
+            </button>
+          </div>
         </div>
 
-        <div className="order-summary" aria-live="polite" aria-busy={quoting}>
+        <div className="order-summary tabular text-shell" aria-live="polite" aria-busy={quoting}>
           {quoteFailed && !couponCode ? (
-            <p className="text-danger" role="alert">
+            <p className="bg-shell text-danger p-3 [border-radius:1rem_1.2rem_0.9rem_1.3rem]" role="alert">
               {errorMessage(quoteError, "Could not price your cart")}
             </p>
           ) : (
-            <dl className="grid grid-cols-2 gap-1">
+            <dl className="grid grid-cols-2 gap-y-2 [&>dt]:text-secondary [&>dt.font-bold]:text-shell [&>dt.font-bold]:border-t [&>dd.font-bold]:border-t [&>.font-bold]:border-shell/25 [&>.font-bold]:pt-3 [&>.font-bold]:mt-1 [&>.font-bold]:text-xl">
               <dt>Subtotal</dt>
               <dd className="text-right">{money(quote?.data?.subtotal)}</dd>
               <dt>Vat (15%)</dt>
@@ -258,6 +263,7 @@ const CheckoutForm = () => {
             </dl>
           )}
         </div>
+        <div className="bg-shell px-4 py-4 [border-radius:1rem_1.25rem_1.1rem_1.3rem/1.2rem_1rem_1.3rem_1.1rem]">
         <CardElement
           options={{
             style: {
@@ -274,14 +280,16 @@ const CheckoutForm = () => {
             },
           }}
         />
+        </div>
         <div>
           <input
-            className="btn bg-primary text-white hover:bg-black"
+            className="btn-stone w-full bg-accentColor hover:bg-shell"
             type="submit"
             value="Place Order"
             disabled={submitting || quoting || !quote?.data}
           />
         </div>
+        </fieldset>
       </form>
 
       {submitting && (

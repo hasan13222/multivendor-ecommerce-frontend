@@ -58,54 +58,54 @@ const CouponForm = ({ formMode, couponName,couponCode, couponDiscount, couponId,
     <>
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col">
-          <label htmlFor="coupon-name">Coupon Name</label>
+          <label className="field-label" htmlFor="coupon-name">Coupon Name</label>
           <input
             id="coupon-name"
             aria-invalid={errors.name ? true : undefined}
             type="name"
-            className="py-2 border rounded-md px-2"
+            className="field"
             // defaultValue={!isSPE ? data?.data?.brand : ""}
             {...register("name", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.name && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label htmlFor="coupon-code">Coupon Code</label>
+          <label className="field-label" htmlFor="coupon-code">Coupon Code</label>
           <input
             id="coupon-code"
             aria-invalid={errors.code ? true : undefined}
             type="text"
-            className="py-2 border rounded-md px-2"
+            className="field"
             // defaultValue={!isSPE ? data?.data?.brand : ""}
             {...register("code", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.code && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label htmlFor="coupon-discount">Discount</label>
+          <label className="field-label" htmlFor="coupon-discount">Discount</label>
           <input
             id="coupon-discount"
             aria-invalid={errors.discount ? true : undefined}
             type="number"
-            className="py-2 border rounded-md px-2"
+            className="field"
             // defaultValue={!isSPE ? data?.data?.brand : ""}
             {...register("discount", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.discount && <span role="alert">This field is required</span>}
           </p>
         </div>
         {isError && (
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {(error as CustomError).data?.message}
           </p>
         )}
         {isCreateCouponErr && (
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {(couponErr as CustomError).data?.message}
           </p>
         )}
@@ -120,7 +120,7 @@ const CouponForm = ({ formMode, couponName,couponCode, couponDiscount, couponId,
           </Spin>
         )}
         <input
-          className="btn bg-primary text-white hover:bg-black"
+          className="btn-moss"
           type="submit"
           value="Submit"
         />

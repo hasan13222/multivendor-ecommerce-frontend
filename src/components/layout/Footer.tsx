@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { FaFacebook, FaInstagramSquare, FaLinkedin, FaYoutube } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
+import CurrentEdge from "../ui/CurrentEdge";
+import StoneMark from "../ui/StoneMark";
 
 // Only links to pages that exist.
 const footerLinks = [
@@ -40,32 +42,53 @@ const socialLinks = [
 
 const FooterSection = () => {
   return (
-    <footer className="footer bg-bgColor border-t text-txtColor p-10 justify-between">
-      {footerLinks.map((group) => (
-        <nav key={group.title} aria-label={group.title}>
-          <h2 className="footer-title text-txtColor opacity-100">{group.title}</h2>
-          {group.links.map((link) => (
-            <Link key={link.to} to={link.to} className="link link-hover">
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-      ))}
-      <nav aria-label="Social">
-        <h2 className="footer-title text-txtColor opacity-100">Social</h2>
-        <div className="grid grid-cols-2 gap-4">
-          {socialLinks.map(({ label, href, Icon }) => (
-            <a key={label} href={href} aria-label={`EcoHub on ${label}`}>
-              <Icon aria-hidden="true" />
-            </a>
-          ))}
+    <footer className="mt-16 text-riverbed">
+      <CurrentEdge className="-mb-px" />
+      <div className="bg-riverbed text-secondary">
+        <div className="container mx-auto px-5 pt-10 pb-12 grid gap-12 lg:grid-cols-[1.3fr_2fr]">
+          <div className="max-w-sm">
+            <p className="flex items-center gap-3 font-display text-4xl font-extrabold tracking-tight text-shell">
+              <StoneMark className="h-10 w-12 text-pebble" />
+              EcoHub
+            </p>
+            <p className="mt-4 text-lg leading-relaxed max-w-xs">
+              A multivendor marketplace for eco-friendly products.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
+            {footerLinks.map((group) => (
+              <nav key={group.title} aria-label={group.title}>
+                <h2 className="font-display text-base font-bold text-accentColor mb-3">
+                  {group.title}
+                </h2>
+                <ul className="flex flex-col gap-2">
+                  {group.links.map((link) => (
+                    <li key={link.to}>
+                      <Link to={link.to} className="hover:text-shell hover:underline">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+            <nav aria-label="Social">
+              <h2 className="font-display text-base font-bold text-accentColor mb-3">Social</h2>
+              <div className="flex flex-wrap gap-2">
+                {socialLinks.map(({ label, href, Icon }, i) => (
+                  <a
+                    key={label}
+                    href={href}
+                    aria-label={`EcoHub on ${label}`}
+                    className={`flex h-10 w-10 items-center justify-center bg-shell/10 text-shell settle hover:bg-primary ${["pebble-a", "pebble-b", "pebble-c", "pebble-d"][i % 4]}`}
+                  >
+                    <Icon aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </nav>
+          </div>
         </div>
-      </nav>
-      <div>
-        <p className="text-2xl font-bold text-primary">EcoHub</p>
-        <p className="max-w-xs">
-          A multivendor marketplace for eco-friendly products.
-        </p>
       </div>
     </footer>
   );

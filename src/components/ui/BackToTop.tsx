@@ -1,6 +1,6 @@
 import { FaAngleUp } from "react-icons/fa";
 
-// Floating "back to top" button used on long product listings.
+// Floating "back to top" pebble used on long product listings.
 const BackToTop = () => {
   return (
     <button
@@ -12,7 +12,7 @@ const BackToTop = () => {
         ).matches;
         window.scrollTo({ top: 0, left: 0, behavior: reduceMotion ? "auto" : "smooth" });
       }}
-      className="fixed z-50 bottom-5 right-5 flex flex-col items-center py-1 rounded-sm px-3 bg-primary text-white hover:bg-txtColor"
+      className="pebble-b settle fixed z-50 bottom-5 right-5 flex h-14 w-14 flex-col items-center justify-center bg-slate text-shell text-xs font-semibold shadow-[0_16px_30px_-16px_rgb(23_32_26/0.8)] hover:bg-primary hover:pebble-d"
     >
       <FaAngleUp aria-hidden="true" />
       <span>Top</span>

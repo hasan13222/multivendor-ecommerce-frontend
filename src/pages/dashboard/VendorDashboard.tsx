@@ -61,7 +61,7 @@ const VendorDashboard = () => {
             title="Total Earning"
             extra={<a href="my-shop-order">See More</a>}
           >
-            <p className="text-xl font-semibold">
+            <p className="tabular font-display text-3xl font-extrabold text-primary">
               $<CountUp end={totalEarning ?? 0} />
             </p>
           </Card>
@@ -70,15 +70,15 @@ const VendorDashboard = () => {
             title="Total Order Placed"
             extra={<a href="my-shop-order">Explore</a>}
           >
-            <p className="text-xl font-semibold">
+            <p className="tabular font-display text-3xl font-extrabold text-primary">
               <CountUp end={transactions?.data?.length ?? 0} />
             </p>
           </Card>
         </div>
       </Card>
 
-      <Card className="h-[500px] px-5 mt-2">
-        <h3 className="text-xl font-semibold mb-5">Revenues by Product</h3>
+      <Card className="h-[500px] px-5">
+        <h3 className="font-display text-xl font-bold mb-5">Revenues by Product</h3>
         <AutoSizer>
           {({ width }) => {
             return (
@@ -93,7 +93,7 @@ const VendorDashboard = () => {
                   bottom: 0,
                 }}
               >
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid strokeDasharray="3 3" stroke={brandColors.pebble} />
                 <XAxis dataKey="code" />
                 <YAxis />
                 <Tooltip />
@@ -102,6 +102,8 @@ const VendorDashboard = () => {
                   dataKey="amount"
                   stroke={brandColors.primary}
                   fill={brandColors.primary}
+                  fillOpacity={0.22}
+                  strokeWidth={2}
                 />
               </AreaChart>
             );
@@ -111,7 +113,7 @@ const VendorDashboard = () => {
 
       <Card>
         <div className="manage_products container mx-auto px-3">
-          <h2 className="font-bold text-3xl mb-5">Recent Delivered Order</h2>
+          <h2 className="section-title mb-5">Recent Delivered Order</h2>
           {/* products table */}
           <div className="overflow-auto">
             <Table

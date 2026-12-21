@@ -59,34 +59,34 @@ const ShopForm = ({ setShopModalOpen }: { setShopModalOpen: (open: boolean) => v
     <>
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col">
-          <label htmlFor="shop-name">Name</label>
+          <label className="field-label" htmlFor="shop-name">Name</label>
           <input
             id="shop-name"
             aria-invalid={errors.name ? true : undefined}
-            className="py-2 border rounded-md px-2"
+            className="field"
             // defaultValue={!isSPE ? data?.data?.name : ""}
             {...register("name", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.name && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label htmlFor="shop-description">Description</label>
+          <label className="field-label" htmlFor="shop-description">Description</label>
           <textarea
             id="shop-description"
-            className="py-2 border rounded-md px-2"
+            className="field"
             {...register("description", { required: false })}
           ></textarea>
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="shop-logo">Shop Logo</label>
+          <label className="field-label" htmlFor="shop-logo">Shop Logo</label>
           <input id="shop-logo" ref={shopLogoRef} type="file" accept="image/*" />
         </div>
 
         <input
-          className="btn bg-primary text-white hover:bg-black"
+          className="btn-moss"
           type="submit"
           value="Submit"
         />

@@ -52,45 +52,45 @@ const LoginForm = () => {
     <>
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col">
-          <label htmlFor="login-email">Email</label>
+          <label className="field-label" htmlFor="login-email">Email</label>
           <input
             id="login-email"
             aria-invalid={errors.email ? true : undefined}
-            className="py-2 border rounded-md px-2"
+            className="field"
             // defaultValue={!isSPE ? data?.data?.name : ""}
             {...register("email", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.email && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label htmlFor="login-password">Password</label>
+          <label className="field-label" htmlFor="login-password">Password</label>
           <input
             id="login-password"
             aria-invalid={errors.password ? true : undefined}
             type="password"
-            className="py-2 border rounded-md px-2"
+            className="field"
             // defaultValue={!isSPE ? data?.data?.brand : ""}
             {...register("password", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.password && <span role="alert">This field is required</span>}
           </p>
         </div>
-        <p>Forget Password? <button type="button" onClick={() => navigate('/forget-password')} className="underline">Reset Password</button></p>
-        {isError && <p className="text-danger">{(error as CustomError).data?.message}</p>}
+        <p className="text-muted">Forget Password? <button type="button" onClick={() => navigate('/forget-password')} className="font-semibold text-primary underline">Reset Password</button></p>
+        {isError && <p className="text-danger text-sm mt-1">{(error as CustomError).data?.message}</p>}
         <input
-          className="btn bg-primary text-white hover:bg-black"
+          className="btn-moss"
           type="submit"
           value="Submit"
         />
         {demoAccounts.length > 0 && (
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-2 border-t border-pebble/50 pt-4">
             {demoAccounts.map((account) => (
               <button
                 key={account.label}
-                className="btn btn-secondary"
+                className="btn-stone"
                 onClick={() => fillDemo(account)}
                 type="button"
               >

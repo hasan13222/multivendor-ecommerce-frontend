@@ -100,19 +100,19 @@ const CategoryForm = ({ formMode, category, setCatModalOpen }: TCategoryFormProp
     <>
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col">
-          <label htmlFor="category-name">Category Name</label>
+          <label className="field-label" htmlFor="category-name">Category Name</label>
           <input
             id="category-name"
             type="text"
-            className="py-2 border rounded-md px-2"
+            className="field"
             {...register("name", { required: true, validate: (v) => v.trim() !== "" })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.name && <span>This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="category-image-file">Category Image</label>
+          <label className="field-label" htmlFor="category-image-file">Category Image</label>
           <input
             key={fileInputKey}
             id="category-image-file"
@@ -128,13 +128,13 @@ const CategoryForm = ({ formMode, category, setCatModalOpen }: TCategoryFormProp
             id="category-image-url"
             type="url"
             placeholder="https://..."
-            className="py-2 border rounded-md px-2"
+            className="field"
             {...register("imageUrl")}
           />
           {previewSrc && (
             <div className="flex items-center gap-3 mt-2">
               <img
-                className="w-16 h-16 object-cover border rounded-md"
+                className="w-16 h-16 object-cover pebble-c bg-secondary"
                 src={previewSrc}
                 alt="Category image preview"
                 onError={showDefaultCategoryImage}
@@ -154,12 +154,12 @@ const CategoryForm = ({ formMode, category, setCatModalOpen }: TCategoryFormProp
           )}
         </div>
         {isError && (
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {(error as CustomError).data?.message}
           </p>
         )}
         {isCreateCatErr && (
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {(catErr as CustomError).data?.message}
           </p>
         )}
@@ -169,7 +169,7 @@ const CategoryForm = ({ formMode, category, setCatModalOpen }: TCategoryFormProp
           </Spin>
         )}
         <input
-          className="btn bg-primary text-white hover:bg-black"
+          className="btn-moss"
           type="submit"
           value="Submit"
           disabled={isLoading || iscreateCatL || isUploading}

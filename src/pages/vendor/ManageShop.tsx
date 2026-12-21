@@ -66,7 +66,7 @@ const ManageShop = () => {
       <div className="manage_products container mx-auto px-3">
         <div className="flex gap-2 items-center mb-5">
           
-      <h1 className="font-bold text-2xl">My Shop Products</h1>
+      <h1 className="dash-title">My Shop Products</h1>
           {/* add product button */}
           <ConfigProvider
             theme={{

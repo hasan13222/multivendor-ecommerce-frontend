@@ -28,16 +28,18 @@ const MyShop = () => {
 
         {isError && <p>{(error as CustomError)?.data?.message}</p>}
 
-        <div className="shop flex items-center gap-5 px-3 py-2">
-          <img
-            className="h-16 object-contain"
-            src={myshop?.data?.logo || "/store.png"}
-            alt="store"
-          />
-          <div>
-            <h4 className="font-medium text-sm">{myshop?.data?.name}</h4>
-            <p>{myshop?.data?.description}</p>
-            <span className="px-2 py-1 text-[12px] rounded-sm border-violet-600 border text-violet5-400">
+        <div className="shop stone-slate flex flex-col sm:flex-row sm:items-center gap-6 p-7 sm:p-9">
+          <span className="pebble-a flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden bg-shell">
+            <img
+              className="h-16 w-16 object-contain"
+              src={myshop?.data?.logo || "/store.png"}
+              alt="store"
+            />
+          </span>
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-shell">{myshop?.data?.name}</h1>
+            <p className="mt-1 text-secondary">{myshop?.data?.description}</p>
+            <span className="chip mt-3">
               {myshop?.data?._count?.followedShop ?? 0} following
             </span>
           </div>
@@ -48,14 +50,14 @@ const MyShop = () => {
           {myshop?.data ? (
             <button
               onClick={() => setShopModalOpen(true)}
-              className="bg-accent py-3 px-4 mb-5 rounded-lg flex gap-2 items-center text-white"
+              className="btn-moss mb-5"
             >
               <FaPlus /> <span>Update Shop</span>
             </button>
           ) : (
             <button
               onClick={() => setShopModalOpen(true)}
-              className="bg-accent py-3 px-4 mb-5 rounded-lg flex gap-2 items-center text-white"
+              className="btn-moss mb-5"
             >
               <FaPlus /> <span>Add Shop</span>
             </button>

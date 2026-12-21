@@ -2,6 +2,7 @@ import { Button, ConfigProvider, Modal, Space, Spin } from "antd";
 import { FaPlus } from "react-icons/fa6";
 import { content } from "../../components/ui/Loading";
 import { CustomError } from "../../types/baseQueryApi";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 import CategoryForm from "../../components/form/CategoryForm";
 import { useState } from "react";
 import { useDeleteCategoryMutation, useGetCategoriesQuery } from "../../redux/features/category/categoryApi";
@@ -50,7 +51,7 @@ const ManageCategories = () => {
         toast("Category deleted successfully")
     } else if (deletedCategory.error) {
         toast.error(
-          (deletedCategory.error as CustomError).data?.message || "Could not delete the category",
+          getErrorMessage(deletedCategory.error, "Could not delete the category"),
           { duration: 3000, position: "top-right" }
         )
     }

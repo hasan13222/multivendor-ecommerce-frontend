@@ -12,7 +12,7 @@ import {
   useUpdateProductMutation,
 } from "../../redux/features/product/productApi";
 import { toast } from "sonner";
-import { CustomError } from "../../types/baseQueryApi";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 import { uploadToImgbb } from "../../utils/uploadToImgbb";
 import { useGetCategoriesQuery } from "../../redux/features/category/categoryApi";
 import { TCategory } from "../../types/categoryType";
@@ -150,7 +150,7 @@ export default function ProductForm({ shopId }: { shopId?: string }) {
       dispatch(setmodalOpen(false));
       // Read the error from this call's result: the hook's isError/error are from the previous render.
       if (res?.error) {
-        toast.error((res.error as CustomError).data?.message ?? "Something went wrong", {
+        toast.error(getErrorMessage(res.error), {
           duration: 3000,
           position: "top-right",
         });

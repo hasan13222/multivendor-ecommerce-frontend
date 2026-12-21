@@ -1,7 +1,7 @@
 import { Space } from "antd";
 import { useDeleteProductMutation, useGetSingleProductQuery } from "../../redux/features/product/productApi";
 import { toast } from "sonner";
-import { CustomError } from "../../types/baseQueryApi";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { setFormMode, setmodalOpen, setProductId } from "../../redux/features/product/productSlice";
 
@@ -18,7 +18,7 @@ const UpdateProduct = ({ id }: { id: string }) => {
   const { refetch } = useGetSingleProductQuery(productId);
 
   // rtk delete product
-  const [deleteProduct, { isError, error }] = useDeleteProductMutation();
+  const [deleteProduct] = useDeleteProductMutation();
 
   // update product state handler before query
   const handleUpdate = (id: string) => {
@@ -44,8 +44,9 @@ const UpdateProduct = ({ id }: { id: string }) => {
       toast.success("Product Deleted successfully!", { duration: 2000, position: "top-right" });
     }
 
-    if (isError) {
-      toast.error((error as CustomError).data.message, {
+    // Read the error from this call's result: the hook's isError/error are from the previous render.
+    if (res.error) {
+      toast.error(getErrorMessage(res.error, "Could not delete the product"), {
         duration: 3000,
         position: "top-right"
       });

@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { AiFillDelete } from "react-icons/ai";
 import { Link, useNavigate } from "react-router-dom";
 import LoadError from "../../components/ui/LoadError";
+import { pebbleShape } from "../../utils/pebbleShape";
 
 const Cart = () => {
   // redux cart state
@@ -79,15 +80,12 @@ const Cart = () => {
   };
   return (
     <>
-      <div className="products container mx-auto px-3 py-8">
-        <h1 className="font-bold text-3xl mb-5">Cart</h1>
+      <div className="products container mx-auto px-5 py-10">
+        <h1 className="page-title mb-8">Cart</h1>
         {cartItems?.length === 0 && (
-          <div className="flex flex-col items-start gap-3">
-            <p>You have no products in your cart.</p>
-            <Link
-              to="/products"
-              className="rounded-md bg-primary px-4 py-2 text-white hover:bg-txtColor"
-            >
+          <div className="stone flex max-w-xl flex-col items-start gap-4 p-8">
+            <p className="text-lg">You have no products in your cart.</p>
+            <Link to="/products" className="btn-moss">
               Browse products
             </Link>
           </div>
@@ -104,16 +102,16 @@ const Cart = () => {
         {cartItems?.length > 0 && !isError && (
           <div className="cart_price grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
             {/* cart products */}
-            <div className="cart_products overflow-auto col-span-2 w-full">
-              <table className="w-full min-w-[500px]">
+            <div className="cart_products stone overflow-auto lg:col-span-2 w-full p-2 sm:p-4">
+              <table className="w-full min-w-[540px] border-separate border-spacing-y-2">
                 <caption className="sr-only">Items in your cart</caption>
                 <thead>
-                <tr>
-                  <th className="border py-2">Items</th>
-                  <th className="border py-2">Price</th>
-                  <th className="border py-2">Quantity</th>
-                  <th className="border py-2">Total</th>
-                  <th className="border py-2">Action</th>
+                <tr className="text-left text-sm text-muted">
+                  <th className="px-4 py-2 font-semibold">Items</th>
+                  <th className="px-4 py-2 font-semibold">Price</th>
+                  <th className="px-4 py-2 font-semibold text-center">Quantity</th>
+                  <th className="px-4 py-2 font-semibold">Total</th>
+                  <th className="px-4 py-2 font-semibold">Action</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -121,58 +119,61 @@ const Cart = () => {
                   const productIndex = cartItemIds.indexOf(product.id);
 
                   return (
-                    <tr key={product.id} id={product.id}>
-                      <td className="border p-5 text-center">
-                        <div className="img-wrap flex justify-center">
-                          <img
-                            className="w-[75px] h-auto object-contain"
-                            src={product?.images[0]}
-                            alt=""
-                            loading="lazy"
-                          />
+                    <tr key={product.id} id={product.id} className="bg-bgColor/60 [&>td:first-child]:rounded-l-[1.6rem] [&>td:last-child]:rounded-r-[1.6rem]">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-4">
+                          <span className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden bg-shell ${pebbleShape(product.id)}`}>
+                            <img
+                              className="h-14 w-14 object-contain"
+                              src={product?.images[0]}
+                              alt=""
+                              loading="lazy"
+                            />
+                          </span>
+                          <p className="font-display font-bold">{product.name}</p>
                         </div>
-
-                        <p className="text-center">{product.name}</p>
                       </td>
-                      <td className="border p-5 text-center">
+                      <td className="px-4 py-3 tabular">
                         ${product.price}
                       </td>
-                      <td className="border p-5 text-center">
-                        <button
-                          onClick={() =>
-                            decreaseCartHandler(product.id as string)
-                          }
-                          aria-label={`Decrease quantity of ${product.name}`}
-                          className="p-1 px-2 bg-gray-200"
-                        >
-                          -
-                        </button>
-                        <span className="p-1 px-2 bg-gray-50" aria-live="polite">
-                          {cartItems[productIndex]?.qty}
-                        </span>
-                        <button
-                          onClick={() =>
-                            increaseCartHandler(product.id as string)
-                          }
-                          aria-label={`Increase quantity of ${product.name}`}
-                          className="p-1 px-2 bg-gray-200"
-                        >
-                          +
-                        </button>
+                      <td className="px-4 py-3 text-center">
+                        <div className="inline-flex items-center gap-1 bg-shell p-1 [border-radius:1.2rem_1rem_1.3rem_0.9rem/1rem_1.3rem_0.9rem_1.2rem]">
+                          <button
+                            onClick={() =>
+                              decreaseCartHandler(product.id as string)
+                            }
+                            aria-label={`Decrease quantity of ${product.name}`}
+                            className="flex h-8 w-8 items-center justify-center pebble-b bg-secondary font-bold hover:bg-pebble"
+                          >
+                            -
+                          </button>
+                          <span className="tabular min-w-8 px-1 font-semibold" aria-live="polite">
+                            {cartItems[productIndex]?.qty}
+                          </span>
+                          <button
+                            onClick={() =>
+                              increaseCartHandler(product.id as string)
+                            }
+                            aria-label={`Increase quantity of ${product.name}`}
+                            className="flex h-8 w-8 items-center justify-center pebble-d bg-secondary font-bold hover:bg-pebble"
+                          >
+                            +
+                          </button>
+                        </div>
                         {isAnyCartItemStockOut?.id === product.id && (
-                          <p className="text-danger" role="alert">The Item is stock out</p>
+                          <p className="mt-1 text-sm text-danger" role="alert">The Item is stock out</p>
                         )}
                       </td>
-                      <td className="border p-5 text-center">
+                      <td className="px-4 py-3 tabular font-semibold">
                         {cartItems[productIndex]?.qty * product.price}
                       </td>
-                      <td className="border p-5 text-center">
+                      <td className="px-4 py-3">
                         <button
                           onClick={() =>
                             removeCartHandler(product.id as string)
                           }
                           aria-label={`Remove ${product.name} from cart`}
-                          className="btn px-2 min-h-8 h-8 border-none bg-danger text-white hover:bg-txtColor"
+                          className="flex h-9 w-9 items-center justify-center pebble-c text-danger hover:bg-danger hover:text-white"
                         >
                           <AiFillDelete aria-hidden="true" />
                         </button>
@@ -185,18 +186,18 @@ const Cart = () => {
             </div>
 
             {/* price details */}
-            <div className="price_details card mt-0 m-8 p-5 border border-primary/30 rounded-md bg-white">
-              <h2 className="font-semibold text-lg mb-5">Price Summary</h2>
-              <div className="items">
-                <div className="item mb-2 flex justify-between">
+            <div className="price_details stone-slate p-7 sm:p-9 lg:sticky lg:top-28">
+              <h2 className="font-display text-2xl font-bold text-shell mb-5">Price Summary</h2>
+              <div className="items tabular">
+                <div className="item mb-2 flex justify-between text-secondary">
                   <span>Subtotal</span>
                   <span>${subtotal}</span>
                 </div>
-                <div className="item mb-2 flex justify-between">
+                <div className="item mb-2 flex justify-between text-secondary">
                   <span>Vat (15%)</span>
                   <span>${(subtotal * 0.15).toFixed(2)}</span>
                 </div>
-                <div className="total item border-t flex justify-between border-gray-300 my-3 pt-2">
+                <div className="total item flex justify-between border-t border-shell/25 my-4 pt-4 text-xl text-shell">
                   <span className="font-bold">Total</span>
                   <span className="font-bold">
                     ${(subtotal + subtotal * 0.15).toFixed(2)}
@@ -206,7 +207,7 @@ const Cart = () => {
               <button
                 onClick={proceedCheckoutHandler}
                 disabled={Boolean(isAnyCartItemStockOut)}
-                className="btn border-none bg-primary text-white hover:bg-txtColor disabled:bg-gray-300 disabled:text-gray-600"
+                className="btn-stone w-full bg-accentColor hover:bg-shell"
               >
                 Proceed to Checkout
               </button>

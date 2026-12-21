@@ -26,19 +26,19 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
   return (
     <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col">
-        <label htmlFor="reset-password-newPassword">New Password</label>
+        <label className="field-label" htmlFor="reset-password-newPassword">New Password</label>
         <input
           id="reset-password-newPassword"
           aria-invalid={errors.newPassword ? true : undefined}
           type="password"
           autoComplete="new-password"
-          className="py-2 border rounded-md px-2"
+          className="field"
           {...register("newPassword", {
             required: "This field is required",
             minLength: { value: 6, message: "Password must be at least 6 characters" },
           })}
         />
-        <p className="text-danger">
+        <p className="text-danger text-sm mt-1">
           {errors.newPassword && <span role="alert">{errors.newPassword.message}</span>}
         </p>
       </div>
@@ -48,7 +48,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
         </p>
       )}
       <input
-        className="btn bg-primary text-white hover:bg-black"
+        className="btn-moss"
         type="submit"
         value="Submit"
         disabled={isLoading}

@@ -62,7 +62,7 @@ const Review = ({ orderItem }: { orderItem: TOrderRow }) => {
           </div>
           <div>
             <input
-              className="border rounded-sm px-2 py-2"
+              className="field"
               type="text"
               name="review"
               placeholder="Write honest review"
@@ -71,7 +71,7 @@ const Review = ({ orderItem }: { orderItem: TOrderRow }) => {
           </div>
           <div>
             <input
-              className="bg-primary px-3 py-1 rounded-md cursor-pointer"
+              className="btn-moss"
               type="submit"
               value="Add Review"
             />

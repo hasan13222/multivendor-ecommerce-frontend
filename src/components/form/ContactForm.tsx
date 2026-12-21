@@ -27,47 +27,48 @@ const ContactForm = () => {
     <>
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col">
-          <label htmlFor="contact-name">Name</label>
+          <label className="field-label" htmlFor="contact-name">Name</label>
           <input
             id="contact-name"
             aria-invalid={errors.name ? true : undefined}
-            className="py-2 border rounded-md px-2"
+            className="field"
             // defaultValue={!isSPE ? data?.data?.name : ""}
             {...register("name", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.name && <span role="alert">This field is required</span>}
           </p>
         </div>
         <div className="flex flex-col">
-          <label htmlFor="contact-email">Email</label>
+          <label className="field-label" htmlFor="contact-email">Email</label>
           <input
             id="contact-email"
             aria-invalid={errors.email ? true : undefined}
-            className="py-2 border rounded-md px-2"
+            className="field"
             // defaultValue={!isSPE ? data?.data?.brand : ""}
             {...register("email", { required: true })}
           />
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.email && <span role="alert">This field is required</span>}
           </p>
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="contact-message">Message</label>
+          <label className="field-label" htmlFor="contact-message">Message</label>
           <textarea
             id="contact-message"
+            rows={5}
             aria-invalid={errors.message ? true : undefined}
-            className="py-2 border rounded-md px-2"
+            className="field"
             {...register("message", { required: true })}
           ></textarea>
-          <p className="text-danger">
+          <p className="text-danger text-sm mt-1">
             {errors.message && <span role="alert">This field is required</span>}
           </p>
         </div>
 
         <input
-          className="btn bg-primary text-white hover:bg-black"
+          className="btn-moss"
           type="submit"
           value="Submit"
         />

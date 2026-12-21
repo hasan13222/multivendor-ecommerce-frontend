@@ -103,8 +103,8 @@ const ManageCoupons = () => {
           <table className="overflow-auto border w-full">
             <thead className="">
               <tr>
-                <th className="bg-primary text-white px-3 py-2">Coupon Name</th>
-                <th className="bg-primary text-white px-3 py-2">Action</th>
+                <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">Coupon Name</th>
+                <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -121,7 +121,7 @@ const ManageCoupons = () => {
                     /{" "}
                     <button
                       onClick={() => deleteCouponegoryHandler(item.id)}
-                      className="bg-red-600 text-white px-2 py-1"
+                      className="btn-danger-stone min-h-0 px-3 py-1.5 text-sm"
                     >
                       Delete
                     </button>

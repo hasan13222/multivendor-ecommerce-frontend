@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />    
-    <!-- inter font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#e6eae1" />
+    <meta name="description" content="EcoHub: a multivendor marketplace for eco-friendly products." />
+    <link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>EcoHub</title>
 
     <style>
@@ -21,25 +21,31 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        background-color: #f9f9f9;
+        background-color: #e6eae1;
         z-index: 1000;
       }
       .spinner {
-        width: 50px;
-        height: 50px;
-        border: 5px solid #ccc;
-        border-top-color: #007bff;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
+        width: 56px;
+        height: 48px;
+        background: #4f6457;
+        border-radius: 58% 42% 47% 53% / 44% 52% 48% 56%;
+        animation: spin 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
       }
       @keyframes spin {
+        50% {
+          border-radius: 44% 56% 58% 42% / 56% 44% 56% 44%;
+          transform: rotate(180deg) scale(0.92);
+        }
         to {
           transform: rotate(360deg);
         }
       }
+      @media (prefers-reduced-motion: reduce) {
+        .spinner { animation: none; }
+      }
     </style>
   </head>
-  <body class="font-inter">
+  <body class="font-sans">
     <div id="loading">
       <div class="spinner"></div>
     </div>

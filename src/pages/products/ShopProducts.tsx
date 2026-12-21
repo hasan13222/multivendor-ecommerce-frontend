@@ -4,7 +4,7 @@ import { TProduct } from "../../types/productType";
 import { content } from "../../components/ui/Loading";
 import LoadError from "../../components/ui/LoadError";
 import BackToTop from "../../components/ui/BackToTop";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { useParams } from "react-router-dom";
 import { skipToken } from "@reduxjs/toolkit/query/react";
@@ -64,27 +64,31 @@ const ShopProducts = () => {
 
   return (
     <>
-      <div className="products container mx-auto px-3 py-8">
-        <div className="shop flex items-center gap-5">
-          <img className="h-16 object-contain" src={shop?.data?.logo || "/store.png"} alt="" />
-          <div>
-            <h1 className="font-semibold text-xl">{shop?.data?.name}</h1>
-            <p>{shop?.data?.description}</p>
-            <span className="px-2 py-1 text-[12px] rounded-sm border-primary border text-primary">
-              {shop?.data?._count?.followedShop ?? 0} following
-            </span>
-            <br />
-            <button
-              type="button"
-              onClick={shopFollowHandler}
-              aria-pressed={Boolean(isShopAlreadyFollowed?.data)}
-              className="px-4 py-1 rounded-sm bg-txtColor text-white hover:bg-primary mt-2"
-            >
-              {isShopAlreadyFollowed?.data ? "Unfollow" : "Follow"}
-            </button>
+      <div className="products container mx-auto px-5 py-10">
+        {/* the vendor's own patch of the riverbed */}
+        <div className="shop stone-slate flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8 p-7 sm:p-11">
+          <span className="pebble-a flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden bg-shell">
+            <img className="h-20 w-20 object-contain" src={shop?.data?.logo || "/store.png"} alt="" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-shell">{shop?.data?.name}</h1>
+            <p className="mt-2 max-w-prose text-secondary">{shop?.data?.description}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <span className="chip">
+                {shop?.data?._count?.followedShop ?? 0} following
+              </span>
+              <button
+                type="button"
+                onClick={shopFollowHandler}
+                aria-pressed={Boolean(isShopAlreadyFollowed?.data)}
+                className={isShopAlreadyFollowed?.data ? "btn-ghost-stone text-shell [box-shadow:inset_0_0_0_1.5px_rgb(244_243_238/0.6)] hover:text-txtColor" : "btn-stone bg-accentColor hover:bg-shell"}
+              >
+                {isShopAlreadyFollowed?.data ? "Unfollow" : "Follow"}
+              </button>
+            </div>
           </div>
         </div>
-        <h2 className="font-bold text-3xl my-5">Products</h2>
+        <h2 className="section-title mt-14 mb-8">Products</h2>
 
         {isLoading && (
           <Spin tip="Loading" size="large">
@@ -98,14 +102,15 @@ const ShopProducts = () => {
           dataLength={postLimit}
           next={loadData}
           hasMore={hasMore}
-          loader={<p>Loading...</p>}
-          endMessage={<p>No more data to load.</p>}
+          loader={<p className="mt-8 text-muted">Loading...</p>}
+          endMessage={<p className="mt-12 text-center text-muted">No more data to load.</p>}
+          style={{ overflow: "visible" }}
         >
-          <div className="featured_products grid lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-7">
+          <div className="featured_products grid lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-x-7 gap-y-9">
             {data?.data?.map((product: TProduct) => (
-              <Fragment key={product.id}>
+              <div key={product.id} className="surface lg:[&:nth-child(even)]:mt-6">
                 <Product item={product} />
-              </Fragment>
+              </div>
             ))}
           </div>
         </InfiniteScroll>

@@ -13,18 +13,14 @@ const LoadError = ({ what, error, onRetry }: TLoadErrorProps) => {
   return (
     <div
       role="alert"
-      className="flex flex-col items-start gap-3 rounded-md border border-danger/30 bg-white p-5"
+      className="stone flex flex-col items-start gap-3 p-6 sm:p-8 border border-danger/30"
     >
-      <p className="font-semibold text-danger">We couldn't load the {what}.</p>
-      <p>
+      <p className="font-display text-lg font-bold text-danger">We couldn't load the {what}.</p>
+      <p className="text-muted">
         {serverMessage ?? "Check your connection and try again."}
       </p>
       {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="rounded-md bg-primary px-4 py-2 text-white hover:bg-txtColor"
-        >
+        <button type="button" onClick={onRetry} className="btn-moss">
           Try again
         </button>
       )}

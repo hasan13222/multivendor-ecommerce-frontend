@@ -42,14 +42,14 @@ const ManageShops = () => {
         {isError && <p>{(error as CustomError)?.data?.message}</p>}
       </div>
       <div className="container mx-auto">
-        <h1 className="font-bold text-2xl mb-3">Manage Shops</h1>
+        <h1 className="dash-title mb-6">Manage Shops</h1>
         <table className="overflow-auto border w-full">
           <thead className="">
             <tr>
-              <th className="bg-primary text-white px-3 py-2">Logo</th>
-              <th className="bg-primary text-white px-3 py-2">Name</th>
-              <th className="bg-primary text-white px-3 py-2">Status</th>
-              <th className="bg-primary text-white px-3 py-2">Action</th>
+              <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">Logo</th>
+              <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">Name</th>
+              <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">Status</th>
+              <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">Action</th>
             </tr>
           </thead>
           <tbody>

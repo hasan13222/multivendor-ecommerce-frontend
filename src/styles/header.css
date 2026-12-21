@@ -1,12 +1,30 @@
-.categories .item:first-of-type {
-  border-left: 1px solid white;
+/* Active nav link: a small current line drawn under the word, not a colour swap. */
+.nav-link {
+  position: relative;
+  padding: 0.5rem 0.85rem;
+  border-radius: 1rem 1.2rem 0.9rem 1.3rem / 1.1rem 0.9rem 1.2rem 1rem;
+  font-weight: 600;
+  color: theme('colors.txtColor');
+  transition: background-color 250ms ease;
 }
-.categories button {
-  transform: skewX(19deg);
+.nav-link:hover {
+  background-color: rgb(212 204 187 / 0.55);
 }
-.categories .item {
-  border-right: 1px solid white;
-  transform: skewX(-36deg);
-  padding: 0 20px;
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.1rem;
+  height: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3 Q5 0 10 3 T20 3 T30 3 T40 3' fill='none' stroke='%232f4a2e' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-
+.nav-link.active::after {
+  transform: scaleX(1);
+}
+.nav-link.active {
+  color: theme('colors.primary');
+}

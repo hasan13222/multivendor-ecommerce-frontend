@@ -1,32 +1,40 @@
-import {  Spin } from "antd";
+import { Spin } from "antd";
 import { useGetProductsQuery } from "../../redux/features/product/productApi";
 import Product from "../../components/ui/Product";
 import { TProduct } from "../../types/productType";
 import { content } from "../../components/ui/Loading";
 import LoadError from "../../components/ui/LoadError";
 import BackToTop from "../../components/ui/BackToTop";
-import ScrollAnimation from "react-animate-on-scroll";
-import "animate.css/animate.compat.css";
 import { useAppDispatch } from "../../redux/hooks";
 import {
   setCategory,
-  // setSort,
+  setPage,
+  setSearchTerm,
 } from "../../redux/features/product/productQuerySlice";
-import { useNavigate } from "react-router-dom";
-import { Fragment } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useGetCategoriesQuery } from "../../redux/features/category/categoryApi";
 import { TCategory } from "../../types/categoryType";
 import { DEFAULT_CATEGORY_IMAGE, showDefaultCategoryImage } from "../../utils/categoryImage";
-import Slider from "../../components/ui/Slider";
-import "../../styles/discount.css";
 import { useCreateNewsletterMutation } from "../../redux/features/newsletter/newsletterApi";
 import { toast } from "sonner";
-import SliderRightProduct from "../../components/page/Home/SliderRight";
 import { BsBox } from "react-icons/bs";
 import { GrDeliver } from "react-icons/gr";
 import { GoCreditCard } from "react-icons/go";
 import { TfiHeadphoneAlt } from "react-icons/tfi";
 import { FormEvent } from "react";
+import CurrentEdge from "../../components/ui/CurrentEdge";
+import FeaturedStones from "../../components/page/Home/FeaturedStones";
+import { pebbleShape } from "../../utils/pebbleShape";
+
+const promises = [
+  { Icon: GrDeliver, title: "Fastest Delivery", text: "Delivery in 24/7" },
+  { Icon: BsBox, title: "24 Hours Return", text: "100% money back guarantee" },
+  { Icon: GoCreditCard, title: "Secure Payment", text: "Your money is safe" },
+  { Icon: TfiHeadphoneAlt, title: "24/7 Customer Support", text: "Live Contact" },
+];
+
+// category pebbles vary in size so the row reads like stones in a stream
+const categorySizes = ["w-36", "w-44", "w-40", "w-48", "w-36", "w-44"];
 
 const Home = () => {
   const dispatch = useAppDispatch();
@@ -47,6 +55,14 @@ const Home = () => {
     navigate("/products");
   };
 
+  function searchHandler(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const input = e.currentTarget.elements.namedItem("searchText") as HTMLInputElement;
+    dispatch(setSearchTerm(input.value.trim()));
+    dispatch(setPage(1));
+    navigate("/products");
+  }
+
   async function newsletterHandler(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -60,154 +76,198 @@ const Home = () => {
     }
   }
 
-  // one product grid section; shows nothing when there are no products for it
-  const productSection = (title: string, items: TProduct[], className: string) =>
+  // one product section; shows nothing when there are no products for it.
+  // On wide screens every other stone sits lower, like stones in a stream.
+  const productSection = (title: string, items: TProduct[], id: string) =>
     items.length > 0 && (
-      <section className={`featured_section container mx-auto px-3 ${className}`}>
-        <h2 className="font-bold text-2xl mb-5">{title}</h2>
-        <ScrollAnimation animateIn="fadeIn" animateOnce>
-          <div className="featured_products grid lg:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-7">
-            {items.map((product: TProduct) => (
-              <Fragment key={product.id}>
-                <Product item={product} />
-              </Fragment>
-            ))}
-          </div>
-        </ScrollAnimation>
+      <section aria-labelledby={id} className="featured_section container mx-auto px-5 py-10">
+        <h2 id={id} className="section-title mb-8">{title}</h2>
+        <div className="featured_products grid lg:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-x-7 gap-y-9">
+          {items.map((product: TProduct) => (
+            <div
+              key={product.id}
+              className="surface lg:[&:nth-child(even)]:mt-6"
+            >
+              <Product item={product} />
+            </div>
+          ))}
+        </div>
       </section>
     );
 
   return (
     <>
-      <h1 className="sr-only">EcoHub: eco-friendly products from many shops</h1>
-
-      {/* slider: left out when products fail to load, so there is no empty hero */}
-      {!isError && (
-        <div className="slider_section featured_section container mx-auto px-3 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="col-span-1">
-              <Slider />
-            </div>
-            <div className="col-span-1 flex flex-col justify-center gap-3">
-              {products[2] && <SliderRightProduct item={products[2]} />}
-              {products[1] && <SliderRightProduct item={products[1]} />}
-            </div>
+      {/* the opening: one large slate stone with the offer and a working search,
+          real featured products resting beside it */}
+      <section className="hero container mx-auto px-5 pt-8 pb-6 lg:pt-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1fr] gap-8 lg:gap-6 items-center">
+          <div className="stone-slate surface relative px-7 py-12 sm:px-12 sm:py-16 lg:px-14 lg:py-20">
+            <h1 className="font-display font-extrabold text-shell text-[clamp(2.6rem,6.2vw,5.4rem)] leading-[0.95] tracking-[-0.035em] max-w-[12ch]">
+              <span className="sr-only">EcoHub: </span>
+              Eco-friendly products from many shops
+            </h1>
+            <p className="mt-6 max-w-md text-lg text-secondary">
+              A multivendor marketplace for eco-friendly products.
+            </p>
+            <form
+              role="search"
+              onSubmit={searchHandler}
+              className="mt-8 flex max-w-lg flex-col gap-2 sm:flex-row sm:items-center sm:gap-0 sm:bg-shell sm:p-1.5 sm:[border-radius:1.7rem_1.4rem_1.8rem_1.3rem/1.5rem_1.8rem_1.3rem_1.7rem]"
+            >
+              <label htmlFor="home-search" className="sr-only">
+                Search products
+              </label>
+              <input
+                id="home-search"
+                name="searchText"
+                type="search"
+                placeholder="Search products"
+                className="field sm:border-transparent sm:bg-transparent sm:shadow-none sm:focus:shadow-none flex-1"
+              />
+              <button type="submit" className="btn-moss sm:px-7">
+                Search
+              </button>
+            </form>
+            <Link
+              to="/shops"
+              className="mt-6 inline-block font-semibold text-shell underline decoration-accentColor decoration-2 hover:text-accentColor"
+            >
+              Browse the shops
+            </Link>
           </div>
+
+          {!isError && (
+            <FeaturedStones products={products.slice(0, 3)} isLoading={isLoading} />
+          )}
         </div>
-      )}
+      </section>
 
-      {/* why choose us */}
-        <section aria-labelledby="why-ecohub" className="container my-8 mx-auto px-3">
-          <h2 id="why-ecohub" className="sr-only">Why shop with EcoHub</h2>
-          <div className="chooseUs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 justify-between mt-1 border rounded-md p-5">
-            <div className="item flex items-center gap-3">
-              <GrDeliver size={25} aria-hidden="true" />
-              <div className="text">
-                <h3 className="font-semibold text-base">Fastest Delivery</h3>
-                <p>Delivery in 24/7</p>
-              </div>
-            </div>
-            <div className="item flex items-center gap-3">
-              <BsBox size={25} aria-hidden="true" />
-              <div className="text">
-                <h3 className="font-semibold text-base">24 Hours Return</h3>
-                <p>100% money back guarantee</p>
-              </div>
-            </div>
-            <div className="item flex items-center gap-3">
-              <GoCreditCard size={25} aria-hidden="true" />
-              <div className="text">
-                <h3 className="font-semibold text-base">Secure Payment</h3>
-                <p>Your money is safe</p>
-              </div>
-            </div>
-            <div className="item flex items-center gap-3">
-              <TfiHeadphoneAlt size={25} aria-hidden="true" />
-              <div className="text">
-                <h3 className="font-semibold text-base">
-                  24/7 Customer Support
-                </h3>
-                <p>Live Contact</p>
-              </div>
-            </div>
-          </div>
-        </section>
+      {/* why choose us: four promises along a moss bank */}
+      <section aria-labelledby="why-ecohub" className="mt-10 text-primary">
+        <h2 id="why-ecohub" className="sr-only">Why shop with EcoHub</h2>
+        <CurrentEdge />
+        <div className="bg-primary text-shell">
+          <ul className="chooseUs container mx-auto px-5 py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {promises.map(({ Icon, title, text }, i) => (
+              <li key={title} className="flex items-center gap-4">
+                <span
+                  className={`flex h-14 w-14 shrink-0 items-center justify-center bg-shell/15 text-accentColor ${pebbleShape(i)}`}
+                >
+                  {/* GrDeliver draws with stroke only; tint it from the parent */}
+                  <Icon size={24} aria-hidden="true" className="[&_path]:stroke-current" />
+                </span>
+                <div>
+                  <h3 className="font-display text-lg font-bold text-shell">{title}</h3>
+                  <p className="text-secondary">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <CurrentEdge flip className="rotate-180" />
+      </section>
 
       {/* product sections share one request: one loading and one error state */}
       {isLoading && (
-        <div className="container mx-auto px-3 py-5">
+        <div className="container mx-auto px-5 py-8">
           <Spin tip="Loading" size="large">
             {content}
           </Spin>
         </div>
       )}
       {isError && (
-        <div className="container mx-auto px-3 py-5">
+        <div className="container mx-auto px-5 py-8">
           <LoadError what="products" error={error} onRetry={refetch} />
         </div>
       )}
-      {productSection("Recommended For You", products.slice(0, 4), "py-5")}
+      {productSection("Recommended For You", products.slice(0, 4), "recommended")}
 
-      {productSection("Top Picks for you", products.slice(4, 8), "py-8")}
+      {productSection("Top Picks for you", products.slice(4, 8), "top-picks")}
 
-      {/* promotion section */}
-      <div className="container my-8 mx-auto px-3 text-center text-white">
-        <div className="discount rounded-md">
-          <div className="bg-black/50 py-16 md:py-24 px-4 rounded-md">
-            <h2 className="scroll-m-20 text-bgclr text-3xl md:text-5xl italic font-semibold tracking-tight mb-5">
+      {/* promotion: the banner's calm left side carries the offer; on phones the
+          offer rests on a stone just below the picture */}
+      <section className="container mx-auto px-5 py-12">
+        <div className="promo relative overflow-hidden bg-shell shadow-[0_40px_70px_-40px_rgb(23_32_26/0.7)] [border-radius:3rem_5rem_3.5rem_6rem/4rem_3rem_5rem_3.5rem] lg:[border-radius:4rem_8rem_5rem_9rem/6rem_4rem_8rem_5rem]">
+          <img
+            src="/ecohub-banner.webp"
+            alt="A kraft shopping bag, a green steel bottle, a bamboo-lidded jar and a wrapped gift on stone plinths among leaves"
+            width={1440}
+            height={810}
+            loading="lazy"
+            decoding="async"
+            className="h-[240px] w-full object-cover object-[78%_center] sm:h-[340px] lg:h-[480px]"
+          />
+          <div className="relative -mt-10 mx-3 mb-3 stone p-7 sm:p-9 lg:absolute lg:inset-y-0 lg:left-0 lg:m-0 lg:flex lg:w-[46%] lg:flex-col lg:justify-center lg:bg-none lg:p-14 lg:pl-16 lg:shadow-none">
+            <h2 className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[0.95] tracking-tight text-txtColor mb-5">
               Huge Discount !!!
             </h2>
-            <p className="text-lg md:text-2xl text-bgclr mb-3">
-              Use Coupon code B71 to get upto $71 discount on your product
-              purchase.
+            <p className="text-lg md:text-xl text-muted lg:text-txtColor/80 max-w-sm">
+              Use Coupon code{" "}
+              <span className="chip bg-primary text-base text-shell align-middle">B71</span>{" "}
+              to get upto $71 discount on your product purchase.
             </p>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* categories */}
-      <div className="categories_section container mx-auto px-3 py-8">
-        <h2 className="font-bold text-2xl mb-5">We Proudly Sell</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 justify-around gap-3 border rounded-md">
-          {categories?.data?.map((category: TCategory) => (
-            <div key={category.id} className="item p-5 flex flex-col gap-3 items-center">
-              <img
-                className="w-16 h-16 object-cover"
-                loading="lazy"
-                src={category.image || DEFAULT_CATEGORY_IMAGE}
-                alt={category.name}
-                onError={showDefaultCategoryImage}
-              />
-              <button
-                className="hover:bg-white hover:text-primary cursor-pointer font-semibold px-1"
-                onClick={() => categoryHandler(category.name)}
-              >
-                {category.name}
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* categories: a stream of pebbles */}
+      {(categories?.data?.length ?? 0) > 0 && (
+        <section aria-labelledby="we-sell" className="categories_section container mx-auto px-5 py-10">
+          <h2 id="we-sell" className="section-title mb-8">We Proudly Sell</h2>
+          <ul className="flex flex-wrap items-end gap-x-5 gap-y-6">
+            {categories?.data?.map((category: TCategory, i: number) => (
+              <li key={category.id} className={i % 2 ? "sm:mb-6" : ""}>
+                <button
+                  type="button"
+                  onClick={() => categoryHandler(category.name)}
+                  className={`group stone settle settle-hover flex flex-col items-center gap-3 px-4 pt-5 pb-4 ${categorySizes[i % categorySizes.length]}`}
+                >
+                  <span className={`morph flex h-20 w-20 items-center justify-center overflow-hidden bg-bgColor ${pebbleShape(category.id)}`}>
+                    <img
+                      className="h-14 w-14 object-cover"
+                      loading="lazy"
+                      src={category.image || DEFAULT_CATEGORY_IMAGE}
+                      alt=""
+                      onError={showDefaultCategoryImage}
+                    />
+                  </span>
+                  <span className="font-display font-bold group-hover:text-primary">
+                    {category.name}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      {productSection("Featured Products", products.slice(8, 12), "py-8")}
+      {productSection("Featured Products", products.slice(8, 12), "featured")}
 
-      {/* newsletter section */}
-      <div className="container my-8 mx-auto px-3 text-center text-white/90">
-        <div className="discount newsletter rounded-md">
-          <div className="bg-black/80 py-16 md:py-24 px-4 rounded-md">
-            <h2 className="scroll-m-20 text-bgclr text-3xl italic font-semibold tracking-tight mb-5">
+      {/* newsletter: a still moss pool */}
+      <section className="container mx-auto px-5 pt-10">
+        <div className="relative overflow-hidden bg-primary text-shell px-7 py-14 sm:px-14 sm:py-16 [border-radius:4rem_6rem_4.5rem_7rem/5rem_4rem_6rem_4.5rem]">
+          <div
+            aria-hidden="true"
+            className="pebble-c absolute -right-16 -top-20 h-64 w-72 bg-shell/10"
+          />
+          <div
+            aria-hidden="true"
+            className="pebble-a absolute right-24 -bottom-16 h-40 w-44 bg-accentColor/25"
+          />
+          <div className="relative max-w-xl">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight mb-6">
               Subscribe to our Newsletter
             </h2>
             <form
               onSubmit={newsletterHandler}
-              className="flex flex-wrap gap-4 items-center justify-center"
+              className="flex flex-col sm:flex-row gap-3"
             >
               <label htmlFor="newsletter-email" className="sr-only">
                 Email address
               </label>
               <input
                 id="newsletter-email"
-                className="form-input p-4 rounded-md text-black"
+                className="field flex-1 border-transparent"
                 type="email"
                 name="email"
                 required
@@ -215,14 +275,14 @@ const Home = () => {
                 placeholder="Put Your Email Here"
               />
               <input
-                className="btn border-none bg-secondary text-txtColor hover:bg-white"
+                className="btn-stone bg-accentColor hover:bg-shell"
                 type="submit"
                 value="Subscribe"
               />
             </form>
           </div>
         </div>
-      </div>
+      </section>
 
       <BackToTop />
     </>

@@ -8,6 +8,9 @@ import { store } from "./redux/store.ts";
 import { Toaster } from "sonner";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
+import { ConfigProvider } from "antd";
+import { antdTheme } from "./theme/antdTheme";
+import { brandColors } from "./constants/brandColors";
 
 const stripePromise = loadStripe(import.meta.env.VITE_PAYMENT_PK);
 const removeLoader = () => {
@@ -17,11 +20,23 @@ const removeLoader = () => {
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Provider store={store}>
-      <Toaster />
+      <ConfigProvider theme={antdTheme}>
+        <Toaster
+          toastOptions={{
+            style: {
+              background: brandColors.shell,
+              color: brandColors.txtColor,
+              border: `1px solid ${brandColors.pebble}`,
+              borderRadius: "1.2rem 1.5rem 1.1rem 1.6rem",
+              fontFamily: "Figtree, ui-sans-serif, system-ui, sans-serif",
+            },
+          }}
+        />
 
-      <Elements stripe={stripePromise}>
-        <RouterProvider router={router} />
-      </Elements>
+        <Elements stripe={stripePromise}>
+          <RouterProvider router={router} />
+        </Elements>
+      </ConfigProvider>
     </Provider>
   </React.StrictMode>
 );

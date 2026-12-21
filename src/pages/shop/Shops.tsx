@@ -14,8 +14,8 @@ const Shops = () => {
     refetch,
   } = useGetAllShopQuery(undefined);
   return (
-    <div className="products container mx-auto px-3 py-8">
-      <h1 className="font-bold text-3xl mb-5">EcoHub Shops</h1>
+    <div className="products container mx-auto px-5 py-10">
+      <h1 className="page-title mb-10">EcoHub Shops</h1>
       {isLoading && (
         <Spin tip="Loading" size="large">
           {content}
@@ -24,14 +24,17 @@ const Shops = () => {
       {isError && (
         <LoadError what="shops" error={error} onRetry={refetch} />
       )}
-      <div className="flex flex-col gap-5">
+      {/* shops sit like stones along a bank: two columns, the second set lower */}
+      <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-7">
         {allShops?.data?.map((itm: TShop) => (
-          <Shop key={itm.id} item={itm} />
+          <li key={itm.id} className="surface md:[&:nth-child(even)]:translate-y-10">
+            <Shop item={itm} />
+          </li>
         ))}
-        {!isLoading && !isError && allShops?.data?.length === 0 && (
-          <p>No shops yet.</p>
-        )}
-      </div>
+      </ul>
+      {!isLoading && !isError && allShops?.data?.length === 0 && (
+        <p className="stone max-w-xl p-8 text-lg">No shops yet.</p>
+      )}
     </div>
   );
 };

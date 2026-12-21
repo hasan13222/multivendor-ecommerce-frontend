@@ -86,7 +86,7 @@ const AdminDashboard = () => {
             title="Total Categories"
             extra={<a href="manage-category">Manage</a>}
           >
-            <p className="text-xl font-semibold">
+            <p className="tabular font-display text-3xl font-extrabold text-primary">
               <CountUp end={categories?.data?.length ?? 0} />
             </p>
           </Card>
@@ -95,7 +95,7 @@ const AdminDashboard = () => {
             title="Total Coupons"
             extra={<a href="manage-coupon">Manage</a>}
           >
-            <p className="text-xl font-semibold">
+            <p className="tabular font-display text-3xl font-extrabold text-primary">
               <CountUp end={coupons?.data?.length ?? 0} />
             </p>
           </Card>
@@ -104,7 +104,7 @@ const AdminDashboard = () => {
             title="Total Users"
             extra={<a href="manage-users">Manage</a>}
           >
-            <p className="text-xl font-semibold">
+            <p className="tabular font-display text-3xl font-extrabold text-primary">
               <CountUp end={users?.data?.length ?? 0} />
             </p>
           </Card>
@@ -113,27 +113,27 @@ const AdminDashboard = () => {
             title="Total Shops"
             extra={<a href="manage-shops">Manage</a>}
           >
-            <p className="text-xl font-semibold">
+            <p className="tabular font-display text-3xl font-extrabold text-primary">
               <CountUp end={shops?.data?.length ?? 0} />
             </p>
           </Card>
         </div>
       </Card>
 
-      <Card className="px-5 mt-2">
-        <h3 className="text-xl font-semibold mb-5">Shopwise Products</h3>
-        <table className="overflow-auto border w-full">
+      <Card className="px-5">
+        <h3 className="font-display text-xl font-bold mb-5">Shopwise Products</h3>
+        <table className="overflow-auto w-full">
           <thead className="">
             <tr>
-              <th className="bg-primary text-white px-3 py-2">Name</th>
-              <th className="bg-primary text-white px-3 py-2">
+              <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">Name</th>
+              <th className="bg-slate text-shell font-display font-semibold text-left px-4 py-3 first:rounded-tl-[1.4rem] last:rounded-tr-[1.4rem]">
                 No. Of Products
               </th>
             </tr>
           </thead>
           <tbody>
             {shops?.data?.map((item: TShop) => (
-              <tr className="border-b" key={item.id}>
+              <tr className="border-b border-pebble/40" key={item.id}>
                 <td className="text-center p-3">{item.name}</td>
                 <td className="text-center p-3">{item?._count?.Product}</td>
               </tr>
@@ -144,8 +144,8 @@ const AdminDashboard = () => {
 
       {/* monthwise transaction */}
 
-      <Card className="h-[400px] px-5 mt-2">
-        <h3 className="text-xl font-semibold mb-5">Monthwise Transactions</h3>
+      <Card className="h-[400px] px-5">
+        <h3 className="font-display text-xl font-bold mb-5">Monthwise Transactions</h3>
         <AutoSizer>
           {({ width }) => {
             return (
@@ -160,7 +160,7 @@ const AdminDashboard = () => {
                   bottom: 0,
                 }}
               >
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid strokeDasharray="3 3" stroke={brandColors.pebble} />
                 <XAxis dataKey="month" />
                 <YAxis />
                 <Tooltip />
@@ -169,6 +169,8 @@ const AdminDashboard = () => {
                   dataKey="amount"
                   stroke={brandColors.primary}
                   fill={brandColors.primary}
+                  fillOpacity={0.22}
+                  strokeWidth={2}
                 />
               </AreaChart>
             );
@@ -176,8 +178,8 @@ const AdminDashboard = () => {
         </AutoSizer>
       </Card>
 
-      <Card className="h-[500px] px-5 mt-2">
-        <h3 className="text-xl font-semibold mb-5">Site Users</h3>
+      <Card className="h-[500px] px-5">
+        <h3 className="font-display text-xl font-bold mb-5">Site Users</h3>
         <AutoSizer>
           {({ width }) => {
             return (
@@ -192,14 +194,15 @@ const AdminDashboard = () => {
                   bottom: 5,
                 }}
               >
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid strokeDasharray="3 3" stroke={brandColors.pebble} />
                 <XAxis dataKey="type" />
                 <YAxis />
                 <Tooltip />
                 <Legend />
                 <Bar
                   dataKey="Total"
-                  fill={brandColors.secondary}
+                  fill={brandColors.slate}
+                  radius={[14, 14, 4, 4]}
                   activeBar={<Rectangle fill={brandColors.accentColor} stroke={brandColors.txtColor} />}
                 />
               </BarChart>

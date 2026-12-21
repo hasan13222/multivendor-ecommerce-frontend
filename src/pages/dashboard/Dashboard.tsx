@@ -21,7 +21,7 @@ const Dashboard = () => {
   
   return (
     <>
-      <h1 className="font-bold text-2xl mb-2">Dashboard</h1>
+      <h1 className="dash-title mb-6">Dashboard</h1>
       {decoded?.role === "Vendor" && (
         <VendorDashboard/>
       )}
@@ -34,7 +34,7 @@ const Dashboard = () => {
                 title="My Total Order"
                 extra={<a href="my-order">Details</a>}
               >
-                <p className="text-xl font-semibold">
+                <p className="tabular font-display text-3xl font-extrabold text-primary">
                   <CountUp end={customerProducts?.data?.length ?? 0} />
                 </p>
               </Card>
@@ -43,7 +43,7 @@ const Dashboard = () => {
                 title="Order Successful"
                 extra={<a href="my-order">Details</a>}
               >
-                <p className="text-xl font-semibold">
+                <p className="tabular font-display text-3xl font-extrabold text-primary">
                   <CountUp
                     end={
                       customerProducts?.data?.filter(

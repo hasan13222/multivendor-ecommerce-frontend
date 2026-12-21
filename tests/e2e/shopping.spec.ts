@@ -60,7 +60,21 @@ test.describe("browsing products", () => {
     await expect(page.getByRole("heading", { name: "Smart Phone" })).toBeVisible();
   });
 
-  test("shows a message when nothing matches", async ({ page, api }) => {
+  test("searches from the home page and lands on the results", async ({ page, api }) => {
+    mockCatalog(api);
+    await page.goto("/");
+
+    await page.getByRole("searchbox", { name: "Search products" }).fill("laptop");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+
+    await expect(page).toHaveURL("/products");
+    await expect(page.getByRole("heading", { name: "Laptop Pro" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Smart Phone" })).toHaveCount(0);
+    // the term carries over into the search box
+    await expect(page.getByPlaceholder("Type product name here...", { exact: true })).toHaveValue("laptop");
+  });
+
+  test("shows a message when nothing matches",async ({ page, api }) => {
     mockCatalog(api, []);
     await page.goto("/products");
     await expect(page.getByText("No Product Found")).toBeVisible();

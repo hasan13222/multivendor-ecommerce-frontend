@@ -49,10 +49,10 @@ const FilterForm = () => {
       <form className="flex flex-col gap-3" onSubmit={handleSubmit(onSubmit)}>
         
         <div className="flex flex-col">
-          <label htmlFor={`${fieldId}-category`}>Category</label>
+          <label className="field-label" htmlFor={`${fieldId}-category`}>Category</label>
           <select
             id={`${fieldId}-category`}
-            className="py-2 border rounded-md px-2"
+            className="field"
             {...register("category", { required: false })}
           >
             {categories?.data?.map((category: {name: string}, i: number) => (
@@ -64,20 +64,20 @@ const FilterForm = () => {
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor={`${fieldId}-min-price`}>Minimum Price</label>
+          <label className="field-label" htmlFor={`${fieldId}-min-price`}>Minimum Price</label>
           <input
             type="number"
-            className="py-2 border rounded-md px-2"
+            className="field"
             id={`${fieldId}-min-price`}
             min={0}
             {...register("minPrice", { required: false })}
           />
         </div>
         <div className="flex flex-col">
-          <label htmlFor={`${fieldId}-max-price`}>Maximum Price</label>
+          <label className="field-label" htmlFor={`${fieldId}-max-price`}>Maximum Price</label>
           <input
             type="number"
-            className="py-2 border rounded-md px-2"
+            className="field"
             id={`${fieldId}-max-price`}
             min={0}
             {...register("maxPrice", { required: false })}
@@ -86,7 +86,7 @@ const FilterForm = () => {
         
 
         <input
-          className="btn bg-primary text-white"
+          className="btn-moss"
           type="submit"
           value="Filter"
         />

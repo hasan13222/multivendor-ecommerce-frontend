@@ -91,7 +91,7 @@ test.describe("route guards in a real browser", () => {
     await expect(page).toHaveURL("/login");
 
     await page.getByLabel("Email").fill("c@e2e.test");
-    await page.getByLabel("Password").fill("secret-1");
+    await page.getByLabel("Password", { exact: true }).fill("secret-1");
     await page.getByRole("button", { name: "Submit" }).click();
     await expect(page).toHaveURL("/my-order");
   });

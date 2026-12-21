@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { CustomError } from "../../types/baseQueryApi";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 import { Spin } from "antd";
 import { content } from "../ui/Loading";
 import { Link, useNavigate } from "react-router-dom";
@@ -24,9 +24,6 @@ type TBillingValues = {
   city: string;
   full_address: string;
 };
-
-const errorMessage = (error: unknown, fallback: string) =>
-  (error as CustomError | undefined)?.data?.message ?? fallback;
 
 const money = (value: number | undefined) => `$${(value ?? 0).toFixed(2)}`;
 
@@ -57,7 +54,7 @@ const CheckoutForm = () => {
   // A rejected coupon makes the whole quote fail: report it and price without it.
   useEffect(() => {
     if (quoteFailed && couponCode) {
-      toast.warning(errorMessage(quoteError, "Coupon Code is not valid"));
+      toast.warning(getErrorMessage(quoteError, "Coupon Code is not valid"));
       setCouponCode(undefined);
     }
   }, [quoteFailed, quoteError, couponCode]);
@@ -135,7 +132,7 @@ const CheckoutForm = () => {
       );
       navigate("/my-order");
     } catch (error) {
-      toast.error(errorMessage(error, (error as Error)?.message || "Checkout failed"));
+      toast.error(getErrorMessage(error, "Checkout failed"));
     } finally {
       setSubmitting(false);
     }
@@ -248,7 +245,7 @@ const CheckoutForm = () => {
         <div className="order-summary tabular text-shell" aria-live="polite" aria-busy={quoting}>
           {quoteFailed && !couponCode ? (
             <p className="bg-shell text-danger p-3 [border-radius:1rem_1.2rem_0.9rem_1.3rem]" role="alert">
-              {errorMessage(quoteError, "Could not price your cart")}
+              {getErrorMessage(quoteError, "Could not price your cart")}
             </p>
           ) : (
             <dl className="grid grid-cols-2 gap-y-2 [&>dt]:text-secondary [&>dt.font-bold]:text-shell [&>dt.font-bold]:border-t [&>dd.font-bold]:border-t [&>.font-bold]:border-shell/25 [&>.font-bold]:pt-3 [&>.font-bold]:mt-1 [&>.font-bold]:text-xl">

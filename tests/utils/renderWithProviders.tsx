@@ -26,6 +26,8 @@ type TOptions = Omit<RenderOptions, "wrapper"> & {
   store?: TTestStore;
   /** Starting URL for the MemoryRouter. */
   route?: string;
+  /** Route pattern for the UI, e.g. "/products/shop/:shopId" so useParams works. Defaults to the route's path. */
+  path?: string;
   /** Extra routes rendered beside the UI, e.g. a "/login" marker for redirect assertions. */
   extraRoutes?: { path: string; element: ReactNode }[];
   /** history.state for the starting URL, e.g. { from: "/my-order" } as a guard sets it. */
@@ -34,7 +36,7 @@ type TOptions = Omit<RenderOptions, "wrapper"> & {
 
 export const renderWithProviders = (
   ui: ReactElement,
-  { store = makeStore(), route = "/", extraRoutes = [], state, ...options }: TOptions = {},
+  { store = makeStore(), route = "/", path, extraRoutes = [], state, ...options }: TOptions = {},
 ) => {
   const result = render(
     <Provider store={store}>
@@ -47,7 +49,7 @@ export const renderWithProviders = (
       >
         <Routes>
           {/* Route paths never include the query string. */}
-          <Route path={route.split("?")[0]} element={ui} />
+          <Route path={path ?? route.split("?")[0]} element={ui} />
           {extraRoutes.map((r) => (
             <Route key={r.path} path={r.path} element={r.element} />
           ))}

@@ -113,3 +113,57 @@ test.describe("home section scrolling", () => {
     expect(await page.evaluate(() => scrollY)).toBeLessThanOrEqual(120);
   });
 });
+
+test.describe("section titles", () => {
+  test("slide in through full-title strips with the section glide, then rest as one heading", async ({ page, api }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    mockHome(api);
+    await skipIntro(page);
+    await page.goto("/");
+    const hero = page.getByRole("heading", { level: 1, name: /Eco-friendly products/ });
+    await expect(hero).toHaveAttribute("data-state", "in");
+    // at rest: the real heading shows and the strips are gone
+    await expect(hero.locator(".strip-reveal__strips")).toHaveCount(0);
+    await expect(hero).not.toHaveAttribute("data-hide");
+
+    const title = page.locator("#recommended");
+    await expect(title).toHaveAttribute("data-state", "idle");
+    await page.mouse.move(600, 400);
+    await page.mouse.wheel(0, 100);
+
+    // the hero title leaves with its section: its strips slide up, nothing fades
+    await expect(hero).toHaveAttribute("data-state", "out");
+    const strips = hero.locator(".strip-reveal__strip");
+    expect(await strips.count()).toBeGreaterThanOrEqual(8);
+    const frames = await hero.evaluate((h) =>
+      h
+        .querySelector(".strip-reveal__copy")!
+        .getAnimations()
+        .map((a) => (a.effect as KeyframeEffect).getKeyframes().map((k) => Object.keys(k).filter((p) => !["offset", "easing", "composite", "computedOffset"].includes(p))))
+    );
+    expect(frames.flat(2)).toEqual(["transform", "transform"]);
+    await page.screenshot({ path: "test-results/strip-reveal-out.png" });
+
+    // the next glide brings the products; their title stays hidden while the
+    // section travels and only starts rising once it has come to rest
+    await page.waitForTimeout(1400);
+    // peeking in below the current section is not enough to play
+    await expect(title).toHaveAttribute("data-state", "idle");
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(500);
+    await expect(title).toHaveAttribute("data-state", "idle");
+    await page.screenshot({ path: "test-results/strip-reveal-gliding.png" });
+    // the moment it starts, the section is already in place and the strips are up
+    const start = await page.waitForFunction(() => {
+      const h = document.querySelector("#recommended");
+      return h?.getAttribute("data-state") === "in" && h.querySelectorAll(".strip-reveal__strip").length;
+    });
+    expect(await start.jsonValue()).toBeGreaterThanOrEqual(8);
+    expect(await sectionOffset(page, "recommended")).toBe(0);
+    await page.screenshot({ path: "test-results/strip-reveal-mid.png" });
+    await page.waitForTimeout(650);
+    await page.screenshot({ path: "test-results/strip-reveal-in.png" });
+    await expect(title.locator(".strip-reveal__strips")).toHaveCount(0, { timeout: 3000 });
+    await expect(title).toBeVisible();
+  });
+});

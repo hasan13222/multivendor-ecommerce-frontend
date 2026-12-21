@@ -13,6 +13,13 @@ const DURATION = 1;
 const MOMENTUM_GAP = 180;
 const EDGE = 4;
 
+// Window events fired around each glide, so motion elsewhere (StripReveal
+// headings) can move in step with the section transition.
+export const POOL_GLIDE = "pool:glide";
+export const POOL_SETTLE = "pool:settle";
+export type TPoolGlideDetail = { y: number; duration: number };
+const settle = () => window.dispatchEvent(new Event(POOL_SETTLE));
+
 const canMatch = () => typeof window !== "undefined" && typeof window.matchMedia === "function";
 function subscribe(onChange: () => void) {
   if (!canMatch()) return () => {};
@@ -27,6 +34,21 @@ const getSnapshot = () => canMatch() && window.matchMedia(QUERY).matches;
 function headerOffset() {
   const header = document.querySelector<HTMLElement>("body header");
   return header ? header.offsetHeight + 8 : 0;
+}
+
+// The section being read while section scrolling is on: the last one whose top
+// has reached the spot under the menu (the first one at the top of the page).
+// Null when section scrolling is off or the page has no sections.
+export function activePool(): HTMLElement | null {
+  if (!getSnapshot()) return null;
+  const pools = [...document.querySelectorAll<HTMLElement>("[data-pool]")];
+  if (pools.length === 0) return null;
+  const line = headerOffset() + EDGE * 3;
+  let active = pools[0];
+  pools.forEach((p) => {
+    if (p.getBoundingClientRect().top <= line) active = p;
+  });
+  return active;
 }
 
 // the scroll position to glide to, or null to let the browser scroll natively
@@ -93,15 +115,22 @@ export function usePoolScroll() {
       glide = (y) => {
         gliding = true;
         swallowing = true;
+        window.dispatchEvent(
+          new CustomEvent<TPoolGlideDetail>(POOL_GLIDE, { detail: { y, duration: DURATION * 1000 } })
+        );
         const tween = gsap.to(window, {
           scrollTo: { y, autoKill: false },
           duration: DURATION,
           ease: "power3.inOut",
           onComplete: () => {
             gliding = false;
+            settle();
           },
         });
-        stop = () => tween.kill();
+        stop = () => {
+          tween.kill();
+          if (gliding) settle();
+        };
       };
     });
 

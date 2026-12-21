@@ -6,7 +6,7 @@ import LoadError from "../../components/ui/LoadError";
 import BackToTop from "../../components/ui/BackToTop";
 import { useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
-import { useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import {
   useGetShopProductsQuery,
@@ -18,6 +18,8 @@ import {
   useUnfollowShopMutation,
 } from "../../redux/features/shop/shopApi";
 import { toast } from "sonner";
+import { getStoredAuth } from "../../utils/auth";
+import { getErrorMessage, isUnauthorizedError } from "../../utils/getErrorMessage";
 
 const ShopProducts = () => {
   const [hasMore, setHasMore] = useState(true);
@@ -29,10 +31,19 @@ const ShopProducts = () => {
     useGetShopProductsQuery(shopId ? { limit: postLimit, shopId } : skipToken);
 
   const { data: shop } = useGetSingleShopQuery(shopId ?? skipToken);
-  const { data: isShopAlreadyFollowed } = useCheckShopFollowQuery(shopId ?? skipToken);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isLoggedIn = Boolean(getStoredAuth());
 
-  const [followShop,] = useFollowShopMutation(undefined);
-  const [unfollowShop,] = useUnfollowShopMutation(undefined);
+  // Guests can't follow, so don't ask the server (it would answer 401).
+  const { data: isShopAlreadyFollowed, isFetching: isCheckingFollow } = useCheckShopFollowQuery(
+    shopId && isLoggedIn ? shopId : skipToken,
+  );
+
+  const [followShop, { isLoading: isFollowing }] = useFollowShopMutation(undefined);
+  const [unfollowShop, { isLoading: isUnfollowing }] = useUnfollowShopMutation(undefined);
+  // Stay disabled until the follow status has been re-read, so the label only flips on success.
+  const followBusy = isFollowing || isUnfollowing || isCheckingFollow;
 
   async function loadData() {
     if ((data?.data?.length ?? 0) < postLimit) {
@@ -42,24 +53,34 @@ const ShopProducts = () => {
     }
   }
 
+  const goToLogin = () =>
+    navigate("/login", { state: { from: `${location.pathname}${location.search}` } });
+
   async function shopFollowHandler() {
-    if (!shopId) return;
-    let result;
-    // isShopAlreadyFollowed is undefined when the check fails (e.g. not logged in).
-    if (!isShopAlreadyFollowed?.data) {
-      result = await followShop(shopId);
-      toast.success(result?.data?.message, {
-        duration: 2000,
-        position: "top-right",
-      });
-    } else {
-      result = await unfollowShop(shopId);
-      toast.success(result?.data?.message, {
-        duration: 2000,
-        position: "top-right",
-      });
+    if (!shopId || followBusy) return;
+    if (!getStoredAuth()) {
+      toast.info("Please log in to follow this shop.", { duration: 3000, position: "top-right" });
+      goToLogin();
+      return;
     }
-     
+
+    const alreadyFollowed = Boolean(isShopAlreadyFollowed?.data);
+    const result = alreadyFollowed ? await unfollowShop(shopId) : await followShop(shopId);
+
+    if (result.error) {
+      if (isUnauthorizedError(result.error)) {
+        toast.error("Your session has expired. Please log in again.", { duration: 3000, position: "top-right" });
+        goToLogin();
+      } else {
+        toast.error(getErrorMessage(result.error), { duration: 3000, position: "top-right" });
+      }
+      return;
+    }
+
+    toast.success(
+      result.data?.message || (alreadyFollowed ? "You unfollowed this shop." : "You are now following this shop."),
+      { duration: 2000, position: "top-right" },
+    );
   }
 
   return (
@@ -80,9 +101,12 @@ const ShopProducts = () => {
               <button
                 type="button"
                 onClick={shopFollowHandler}
+                disabled={followBusy}
+                aria-busy={followBusy}
                 aria-pressed={Boolean(isShopAlreadyFollowed?.data)}
                 className={isShopAlreadyFollowed?.data ? "btn-ghost-stone text-shell [box-shadow:inset_0_0_0_1.5px_rgb(244_243_238/0.6)] hover:text-txtColor" : "btn-stone bg-accentColor hover:bg-shell"}
               >
+                {followBusy && <Spin size="small" className="mr-2" />}
                 {isShopAlreadyFollowed?.data ? "Unfollow" : "Follow"}
               </button>
             </div>

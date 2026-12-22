@@ -9,6 +9,7 @@ const reviewApi = baseApi.injectEndpoints({
         url: `/review/${productId}`,
         method: "GET",
       }),
+      providesTags: (_result, _error, productId) => [{ type: "reviews", id: productId }],
     }),
     addReview: builder.mutation<TResponse<TReview>, { productId: string; orderId: string; rating: number; description?: string }>({
       query: (payload) => ({
@@ -16,6 +17,13 @@ const reviewApi = baseApi.injectEndpoints({
         method: "POST",
         body: payload,
       }),
+      // Products carry their review ratings.
+      invalidatesTags: (_result, _error, { productId }) => [
+        { type: "reviews", id: productId },
+        { type: "singleProduct", id: productId },
+        "products",
+        "shopProduct",
+      ],
     }),
   }),
 });

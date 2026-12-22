@@ -11,6 +11,7 @@ const transactionApi = baseApi.injectEndpoints({
           method: "GET",
         };
       },
+      providesTags: ["transactions"],
     }),
     getMyTransaction: builder.query<TResponse<TTransaction[]>, void>({
       query: () => {
@@ -19,6 +20,7 @@ const transactionApi = baseApi.injectEndpoints({
           method: "GET",
         };
       },
+      providesTags: ["transactions"],
     }),
     getMyShopTransaction: builder.query<TResponse<TTransaction[]>, string>({
       query: (shopId) => {
@@ -27,6 +29,7 @@ const transactionApi = baseApi.injectEndpoints({
           method: "GET",
         };
       },
+      providesTags: ["transactions"],
     }),
   }),
 });

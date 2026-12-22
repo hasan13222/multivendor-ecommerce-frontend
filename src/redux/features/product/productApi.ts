@@ -60,14 +60,23 @@ const productApi = baseApi.injectEndpoints({
         method: "POST",
         body: payload,
       }),
-      invalidatesTags: ["products", "shopProduct"],
+      // Shops carry their product count.
+      invalidatesTags: ["products", "shopProduct", "allShop", "usershop", "followedShop"],
     }),
     deleteProduct: builder.mutation<TResponse<TProductBase>, string>({
       query: (productId) => ({
         url: `/product/${productId}`,
         method: "DELETE",
       }),
-      invalidatesTags: ["products", "shopProduct"],
+      invalidatesTags: (_result, _error, productId) => [
+        { type: "singleProduct", id: productId },
+        "products",
+        "shopProduct",
+        "cartProducts",
+        "allShop",
+        "usershop",
+        "followedShop",
+      ],
     }),
     updateProduct: builder.mutation<TResponse<TProductBase>, { productId: string; data: Partial<TProductPayload> }>({
       query: (payload) => {
@@ -77,13 +86,22 @@ const productApi = baseApi.injectEndpoints({
           body: payload.data
         })
       },
-      invalidatesTags: ["products", "shopProduct"],
+      // Orders carry the product they are for.
+      invalidatesTags: (_result, _error, { productId }) => [
+        { type: "singleProduct", id: productId },
+        "products",
+        "shopProduct",
+        "cartProducts",
+        "MyOrder",
+        "MyShopOrder",
+      ],
     }),
     getSingleProduct: builder.query<TResponse<TSingleProduct | null>, string>({
       query: (productId) => ({
         url: `/product/${productId}`,
         method: "GET",
       }),
+      providesTags: (_result, _error, productId) => [{ type: "singleProduct", id: productId }],
     }),
   }),
 });

@@ -11,12 +11,14 @@ const couponApi = baseApi.injectEndpoints({
         url: `/coupon/?code=${code}`,
         method: "GET",
       }),
+      providesTags: ["coupons"],
     }),
     getAllCoupon: builder.query<TResponse<TCoupon[]>, void>({
       query: () => ({
         url: `/coupon/all`,
         method: "GET",
       }),
+      providesTags: ["coupons"],
     }),
     createCoupon: builder.mutation<TResponse<TCoupon>, TCouponInput>({
       query: (payload) => ({
@@ -24,6 +26,7 @@ const couponApi = baseApi.injectEndpoints({
         method: "POST",
         body: payload,
       }),
+      invalidatesTags: ["coupons"],
     }),
     updateCoupon: builder.mutation<TResponse<TCoupon>, { id: string; payload: Partial<TCouponInput> }>({
       query: (arg) => ({
@@ -31,12 +34,14 @@ const couponApi = baseApi.injectEndpoints({
         method: "PATCH",
         body: arg.payload,
       }),
+      invalidatesTags: ["coupons"],
     }),
     deleteCoupon: builder.mutation<TResponse<TCoupon>, string>({
       query: (id) => ({
         url: `/coupon/${id}`,
         method: "DELETE",
       }),
+      invalidatesTags: ["coupons"],
     }),
   }),
 });

@@ -17,7 +17,8 @@ const categoryApi = baseApi.injectEndpoints({
         method: "PATCH",
         body: arg.payload
       }),
-      invalidatesTags: ["categories"]
+      // Products carry their category.
+      invalidatesTags: ["categories", "products", "shopProduct", "singleProduct"],
     }),
     createCategory: builder.mutation<TResponse<TCategory>, { name: string; image?: string }>({
       query: (payload) => ({

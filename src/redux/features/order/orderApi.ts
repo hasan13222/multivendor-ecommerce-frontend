@@ -37,7 +37,16 @@ const orderApi = baseApi.injectEndpoints({
         method: "POST",
         body: payload,
       }),
-      invalidatesTags: ["MyOrder", "MyShopOrder", "products", "cartProducts"],
+      // A paid order takes stock and records a transaction.
+      invalidatesTags: [
+        "MyOrder",
+        "MyShopOrder",
+        "transactions",
+        "products",
+        "shopProduct",
+        "singleProduct",
+        "cartProducts",
+      ],
     }),
     getMyOrder: builder.query<TResponse<TOrder[]>, void>({
       query: () => {

@@ -42,7 +42,8 @@ const shopApi = baseApi.injectEndpoints({
           body: {},
         };
       },
-      invalidatesTags: ["followedShop", "checkFollowedShop"]
+      // Shops carry their follower count, which also sets the default product order.
+      invalidatesTags: ["followedShop", "checkFollowedShop", "allShop", "usershop", "products"],
     }),
     unfollowShop: builder.mutation<TResponse<{ count: number }>, string>({
       query: (shopId) => {
@@ -52,7 +53,7 @@ const shopApi = baseApi.injectEndpoints({
           body: {},
         };
       },
-      invalidatesTags: ["followedShop", "checkFollowedShop"]
+      invalidatesTags: ["followedShop", "checkFollowedShop", "allShop", "usershop", "products"],
     }),
     createShop: builder.mutation<TResponse<TShop>, TShopInput>({
       query: (payload) => {
@@ -62,7 +63,7 @@ const shopApi = baseApi.injectEndpoints({
           body: payload,
         };
       },
-      invalidatesTags: ["usershop"]
+      invalidatesTags: ["usershop", "allShop"],
     }),
     updateShop: builder.mutation<TResponse<TShop>, { shopId: string; payload: Partial<TShopInput> }>({
       query: (arg) => {
@@ -72,7 +73,7 @@ const shopApi = baseApi.injectEndpoints({
           body: arg.payload,
         };
       },
-      invalidatesTags: ["usershop"]
+      invalidatesTags: ["usershop", "allShop", "followedShop", "singleProduct"],
     }),
     changeShopStatus: builder.mutation<TResponse<TShop>, { shopId: string; status: TShop["status"] }>({
       query: (arg) => {
@@ -82,7 +83,16 @@ const shopApi = baseApi.injectEndpoints({
           body: {status: arg.status},
         };
       },
-      invalidatesTags: ["allShop", "usershop"]
+      // The API hides a blacklisted shop's products.
+      invalidatesTags: [
+        "allShop",
+        "usershop",
+        "followedShop",
+        "products",
+        "shopProduct",
+        "singleProduct",
+        "cartProducts",
+      ],
     }),
   }),
 });

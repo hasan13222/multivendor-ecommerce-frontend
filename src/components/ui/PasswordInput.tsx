@@ -18,7 +18,7 @@ const PasswordInput = forwardRef<HTMLInputElement, TPasswordInputProps>(
           aria-controls={props.id}
           className="absolute inset-y-0 right-1 my-auto flex h-9 w-10 items-center justify-center rounded-full text-muted hover:text-primary"
         >
-          {visible ? <FiEyeOff size={18} aria-hidden /> : <FiEye size={18} aria-hidden />}
+          {visible ? <FiEye size={18} aria-hidden /> : <FiEyeOff size={18} aria-hidden />}
         </button>
       </div>
     );

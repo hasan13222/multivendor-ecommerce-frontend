@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { baseApi } from "./api/baseApi";
 import productReducer from "./features/product/productSlice"
 import cartReducer from "./features/cart/cartSlice"
+import assistantReducer from "./features/assistant/assistantSlice";
 import productQueryReducer from "./features/product/productQuerySlice";
 
 export const store = configureStore({
@@ -9,7 +10,8 @@ export const store = configureStore({
     [baseApi.reducerPath]: baseApi.reducer,
     product: productReducer,
     productQuery: productQueryReducer,
-    cart: cartReducer
+    cart: cartReducer,
+    assistant: assistantReducer
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(baseApi.middleware),

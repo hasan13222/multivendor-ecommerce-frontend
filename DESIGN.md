@@ -64,6 +64,7 @@ On slate or moss, use `shell` for headings and `secondary` for body text, never 
 - **Parallax** (`parallax`, `useParallax`): the hero stones and the discount banner drift at their own depth with scroll, and the hero stones lean toward the mouse.
 - **River loader** (`RiverLoader`, and its copy in `index.html`): a leaf afloat on three currents is every loading state.
 - **Home intro** (`components/page/Home/Intro.tsx`, GSAP): once per session that starts on home, about 2.5s. The EcoHub letters drift in, a slate pebble grows into the hero stone, the featured stones drop in with ripples, the menu surfaces. Any input skips it; the page underneath stays usable.
+- **Eco AI orb** (`components/assistant`): the floating assistant springs in once, unfolds into the "Ask Eco AI" pill once after about 3.5s, then folds back; after that only hover or keyboard focus unfolds it. At rest its halo breathes over 7s and its outline shifts over 14s. It never pulses, bounces or opens the chat by itself. `EcoOrb` is also the mark inside the hero search's "Ask AI" button.
 - **Section glide** (`usePoolScroll`, GSAP): on the home page, at 1024px and wider with a mouse or trackpad, one flick or Arrow/Page/Space glides about 1s to the next `data-pool` section. Taller sections scroll natively inside first. Every other page scrolls natively.
 - Everything collapses under `prefers-reduced-motion`: no intro, no glide, no parallax, plain headings and price.
 

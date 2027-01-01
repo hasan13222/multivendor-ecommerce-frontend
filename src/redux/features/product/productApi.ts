@@ -108,6 +108,7 @@ const productApi = baseApi.injectEndpoints({
 
 export const {
   useGetProductsQuery,
+  useLazyGetProductsQuery,
   useGetShopProductsQuery,
   useAddProductMutation,
   useDeleteProductMutation,

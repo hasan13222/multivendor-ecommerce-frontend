@@ -1,3 +1,4 @@
+import type { UIMessageChunk } from "ai";
 import { test as base, expect, type Page, type Request } from "@playwright/test";
 
 // The app is started with VITE_API_URL set to this (playwright.config.ts), so every
@@ -57,7 +58,8 @@ export const makeProduct = (overrides: Partial<TMockProduct> & Pick<TMockProduct
   ...overrides,
 });
 
-type THandlerResult = { status?: number; body: unknown };
+// `stream` answers like the Eco AI endpoint: a server-sent event per chunk
+type THandlerResult = { status?: number; body: unknown } | { stream: UIMessageChunk[] };
 type THandler = (req: Request, url: URL) => THandlerResult | Promise<THandlerResult>;
 type TRoute = { method: string; path: string | RegExp; handler: THandler };
 
@@ -112,6 +114,14 @@ export class MockApi {
         const match = this.routes.find((r) => r.method === method && matches(r.path, path));
         if (!match) this.unhandled.push(`${method} ${path}`);
         const result = match ? await match.handler(req, url) : { body: ok([]) };
+        if ("stream" in result) {
+          return route.fulfill({
+            status: 200,
+            contentType: "text/event-stream",
+            headers: corsHeaders,
+            body: result.stream.map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`).join(""),
+          });
+        }
         return route.fulfill({
           status: result.status ?? 200,
           contentType: "application/json",

@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { getErrorMessage } from "../../utils/getErrorMessage";
 import { Spin } from "antd";
 import { content } from "../ui/Loading";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import { CardElement, useElements, useStripe } from "@stripe/react-stripe-js";
@@ -29,7 +29,11 @@ const money = (value: number | undefined) => `$${(value ?? 0).toFixed(2)}`;
 
 const CheckoutForm = () => {
   const [submitting, setSubmitting] = useState(false);
-  const [couponCode, setCouponCode] = useState<string>();
+  // Eco AI hands over the coupon the shopper gave it in router state
+  const handedCoupon = (useLocation().state as { couponCode?: unknown } | null)?.couponCode;
+  const [couponCode, setCouponCode] = useState(
+    typeof handedCoupon === "string" && handedCoupon ? handedCoupon : undefined,
+  );
   const couponRef = useRef<HTMLInputElement>(null);
 
   const stripe = useStripe();
@@ -49,7 +53,10 @@ const CheckoutForm = () => {
     isFetching: quoting,
     isError: quoteFailed,
     error: quoteError,
-  } = useGetQuoteQuery(items.length > 0 ? { items, couponCode } : skipToken);
+  } = useGetQuoteQuery(items.length > 0 ? { items, couponCode } : skipToken, {
+    // a total cached by the chat may be out of date: always price the cart again here
+    refetchOnMountOrArgChange: true,
+  });
 
   // A rejected coupon makes the whole quote fail: report it and price without it.
   useEffect(() => {
@@ -233,6 +240,7 @@ const CheckoutForm = () => {
               id="checkout-coupon"
               className="field min-w-0 flex-1 border-transparent"
               ref={couponRef}
+              defaultValue={couponCode}
               type="text"
               placeholder="Coupon code"
             />

@@ -35,12 +35,23 @@ test("the hero search hands its text to Eco AI", async ({ page }) => {
   await expect(chat.getByRole("textbox")).toBeFocused();
 
   // scrolling over the chat leaves the page's section glide alone
+  // (clicking the animated button above may itself have scrolled the page a little)
   await chat.getByRole("log").hover();
+  const before = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 300);
   await page.waitForTimeout(600);
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
 
   await page.keyboard.press("Escape");
   await expect(chat).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Ask AI" })).toBeFocused();
+});
+
+test("scrolling over a short conversation leaves the page alone", async ({ page }) => {
+  await page.goto("/products");
+  await page.getByRole("button", { name: "Ask Eco AI" }).click();
+  await page.getByRole("log", { name: "Conversation" }).hover();
+  await page.mouse.wheel(0, 300);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });

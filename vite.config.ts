@@ -4,6 +4,9 @@ import react from '@vitejs/plugin-react'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // Only imported when Eco AI is first opened. Without this the dev server finds them then, and
+  // reloads the page, which closes the chat.
+  optimizeDeps: { include: ['ai', '@ai-sdk/react'] },
   build: {
     rollupOptions: {
       output: {

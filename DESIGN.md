@@ -68,6 +68,17 @@ On slate or moss, use `shell` for headings and `secondary` for body text, never 
 - **Section glide** (`usePoolScroll`, GSAP): on the home page, at 1024px and wider with a mouse or trackpad, one flick or Arrow/Page/Space glides about 1s to the next `data-pool` section. Taller sections scroll natively inside first. Every other page scrolls natively.
 - Everything collapses under `prefers-reduced-motion`: no intro, no glide, no parallax, plain headings and price.
 
+## Eco AI replies
+
+In the conversation the shopper's words sit in a moss bubble and the assistant's in a shell one, always as plain text. What a reply found or did is an `assistant-card`: a small shell stone the width of the conversation, never nested in another card (`components/assistant/cards`).
+
+- **Product row** (`ProductRow`, `ProductGrid`): pebble picture, name, price, stock, rating and one "Add to cart" `btn-stone`. Out of stock disables the button and says so. A missing or broken picture leaves a sandstone pebble (`ProductImage`).
+- **Comparison** (`ProductComparison`): a real table that scrolls sideways inside its card, by keyboard too.
+- **Cart** (`CartCard`): always the live cart, with the cart page's stepper and remove stones at 44px.
+- **Checkout summary** (`CheckoutCard`): the server's amounts and one `btn-moss`, "Go to checkout". It never offers to pay.
+- **Replace cart** (`ReplaceCart`): "Replace cart" is `btn-moss`, "Keep my cart" is `btn-ghost-stone`. Nothing changes until one is pressed.
+- Work in progress is one muted line of text. Nothing in the conversation moves except the small orb beside "One moment…", and that stops under `prefers-reduced-motion`.
+
 ## Accessibility
 
-Keyboard focus is a 2px moss ring. Every image-only link carries a label, and decorative stones are `aria-hidden`. Body text is 4.5:1 or better on every ground.
+Keyboard focus is a 2px moss ring. Every image-only link carries a label, and decorative stones are `aria-hidden`. Body text is 4.5:1 or better on every ground. Eco AI announces a finished reply once instead of every streamed piece.

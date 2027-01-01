@@ -896,6 +896,15 @@ html.pool-snap [data-pool] {
     color: theme('colors.shell');
   }
 
+  /* What a reply found or did: a small stone the width of the conversation. */
+  .assistant-card {
+    flex: none;
+    border-radius: 1.4rem 1.6rem 1.35rem 1.7rem / 1.5rem 1.35rem 1.65rem 1.4rem;
+    background-color: theme('colors.shell');
+    box-shadow: 0 10px 20px -16px rgb(23 32 26 / 0.5);
+    overflow-wrap: anywhere;
+  }
+
   /* The same assistant, inside the hero search. */
   .hero-ask {
     display: inline-flex;

@@ -7,8 +7,10 @@ import {
 } from "@reduxjs/toolkit/query/react";
 import { clearStoredAuth, sessionEvents } from "../../utils/auth";
 
+export const API_URL: string = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  baseUrl: API_URL,
   prepareHeaders: (headers) => {
     // Get the token from your state (e.g., Redux store)
     const token = localStorage.getItem("token") || "";

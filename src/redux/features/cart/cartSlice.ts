@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { TCartItem } from "../../../pages/products/SingleProduct";
+import { TCartItem } from "../../../utils/cartRules";
 
 // A corrupted cartItems value must not crash the app on load: start with an empty cart.
 const readStoredCart = (): TCartItem[] => {

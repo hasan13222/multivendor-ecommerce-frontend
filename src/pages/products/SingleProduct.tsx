@@ -7,13 +7,13 @@ import { Modal, Spin } from "antd";
 import LoadError from "../../components/ui/LoadError";
 import { content } from "../../components/ui/Loading";
 import { toast } from "sonner";
-import { useAppDispatch, useAppSelector } from "../../redux/hooks";
-import { setCart } from "../../redux/features/cart/cartSlice";
+import { useCart } from "../../hooks/useCart";
+import { TCartProduct } from "../../utils/cartRules";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 import { useRef, useState } from "react";
 import RelatedProducts from "../../components/page/SingleProduct/RelatedProducts";
 import ProductGallery from "../../components/page/SingleProduct/ProductGallery";
 import { useGetProductReviewQuery } from "../../redux/features/review/reviewApi";
-import { useGetCartProductsQuery } from "../../redux/features/cart/cartApi";
 import { TReview } from "../../types/models";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
 import StripReveal from "../../components/ui/StripReveal";
@@ -22,16 +22,13 @@ import PriceOdometer from "../../components/ui/PriceOdometer";
 // the details surface one after another, top to bottom
 const rise = (step: number) => ({ animationDelay: `${180 + step * 90}ms` });
 
-export type TCartItem = {
-  productId: string;
-  qty: number;
-};
+export type { TCartItem } from "../../utils/cartRules";
 
 const SingleProduct = () => {
   const { productId } = useParams();
   const { data, isLoading, isError, error, refetch } =
     useGetSingleProductQuery(productId ?? skipToken);
-  const dispatch = useAppDispatch();
+  const cart = useCart();
   const cartQtyRef = useRef<HTMLInputElement>(null);
 
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
@@ -40,15 +37,11 @@ const SingleProduct = () => {
     setIsWarningModalOpen(true);
   };
 
+  const chosenQty = () => Number(cartQtyRef?.current?.value);
+
   const handleOk = () => {
     setIsWarningModalOpen(false);
-    const newItem = {
-      productId: productId as string,
-      qty: Number(cartQtyRef?.current?.value),
-    };
-    localStorage.setItem("cartItems", JSON.stringify([newItem]));
-    dispatch(setCart([newItem]));
-    toast.success("The Item added to the cart", { position: "top-right" });
+    if (data?.data) report(cart.replaceWith(data.data, chosenQty()), data.data);
   };
 
   const handleCancel = () => {
@@ -56,47 +49,25 @@ const SingleProduct = () => {
     return;
   };
 
-  const { cartItemIds } = useAppSelector((state) => state.cart);
-  const { data: cartProducts } = useGetCartProductsQuery(cartItemIds);
-
-  const addToCartHandler = () => {
-    const newItem = {
-      productId: productId as string,
-      qty: Number(cartQtyRef?.current?.value),
-    };
-    const cartItems = localStorage.getItem("cartItems");
-    if (!cartItems) {
-      localStorage.setItem("cartItems", JSON.stringify([newItem]));
-      dispatch(setCart([newItem]));
+  const report = (change: ReturnType<typeof cart.replaceWith>, product: TCartProduct) => {
+    if (change.ok) {
       toast.success("The Item added to the cart", { position: "top-right" });
-    } else {
-      // check if shop is different. if different replace or cancel
-      const isProductVedorDifferent =
-        cartProducts?.data[0]?.shopId !== data?.data?.shopId;
-      if (isProductVedorDifferent) {
-        showModal();
-      } else {
-        const parsedPreviousCartItems = JSON.parse(cartItems as string);
-        const isItemAlreadyAdded = parsedPreviousCartItems.find(
-          (item: TCartItem) => item.productId === productId
-        );
+      return;
+    }
+    // a cart holds one shop's products: replace it or cancel
+    if (change.reason === "other_shop") showModal();
+    else if (change.reason === "already_in_cart") toast("The Item is Already In Your Cart");
+    else if (change.reason === "out_of_stock") toast.warning(`Only ${product.stock} in stock`);
+    else toast.warning("The quantity must be a whole number of at least 1");
+  };
 
-        if (isItemAlreadyAdded) {
-          toast("The Item is Already In Your Cart");
-          return;
-        } else {
-          parsedPreviousCartItems.push(newItem);
-
-          localStorage.setItem(
-            "cartItems",
-            JSON.stringify(parsedPreviousCartItems)
-          );
-          dispatch(setCart(parsedPreviousCartItems));
-          toast.success("The Item added to the cart", {
-            position: "top-right",
-          });
-        }
-      }
+  const addToCartHandler = async () => {
+    const product = data?.data;
+    if (!product) return;
+    try {
+      report(await cart.add(product, chosenQty()), product);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "The Item could not be added"));
     }
   };
 

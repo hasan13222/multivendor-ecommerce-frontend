@@ -16,3 +16,4 @@ const cartApi = baseApi.injectEndpoints({
 });
 
 export const { useGetCartProductsQuery } = cartApi;
+export default cartApi;

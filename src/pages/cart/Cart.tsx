@@ -5,8 +5,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { TCartItem } from "../products/SingleProduct";
 import { content } from "../../components/ui/Loading";
 import { TProductBase } from "../../types/productType";
-import { useDispatch } from "react-redux";
-import { setCart } from "../../redux/features/cart/cartSlice";
+import { useCart } from "../../hooks/useCart";
 import { toast } from "sonner";
 import { AiFillDelete } from "react-icons/ai";
 import { Link, useNavigate } from "react-router-dom";
@@ -27,15 +26,12 @@ const Cart = () => {
   } = useGetCartProductsQuery(cartItemIds);
 
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const cart = useCart();
 
   // cart item quantity increment handler
   const increaseCartHandler = (productId: string) => {
-    const increasedQtyItems = cartItems.map((item: TCartItem) =>
-      item.productId === productId ? { ...item, qty: item.qty + 1 } : item
-    );
-    localStorage.setItem("cartItems", JSON.stringify(increasedQtyItems));
-    dispatch(setCart(increasedQtyItems));
+    const current = cartItems.find((item: TCartItem) => item.productId === productId);
+    if (current) cart.setQty(productId, current.qty + 1);
   };
 
   // cart item quantity decrement handler
@@ -46,21 +42,12 @@ const Cart = () => {
       toast("Qty reached the minimum limit");
       return;
     }
-    const decreasedQtyItems = cartItems.map((item: TCartItem) =>
-      item.productId === productId ? { ...item, qty: item.qty - 1 } : item
-    );
-    localStorage.setItem("cartItems", JSON.stringify(decreasedQtyItems));
-    dispatch(setCart(decreasedQtyItems));
+    cart.setQty(productId, current.qty - 1);
   };
 
   // remove cart item handler
   const removeCartHandler = (id: string) => {
-    const FilterCartItems = cartItems.filter(
-      (item: TCartItem) => item.productId !== id
-    );
-
-    localStorage.setItem("cartItems", JSON.stringify(FilterCartItems));
-    dispatch(setCart(FilterCartItems));
+    cart.remove(id);
   };
 
   // calculate subtotal for items added to cart

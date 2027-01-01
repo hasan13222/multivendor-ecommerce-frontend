@@ -21,7 +21,7 @@ import { BsBox } from "react-icons/bs";
 import { GrDeliver } from "react-icons/gr";
 import { GoCreditCard } from "react-icons/go";
 import { TfiHeadphoneAlt } from "react-icons/tfi";
-import { FormEvent, PointerEvent, useCallback, useRef, useState } from "react";
+import { FormEvent, MouseEvent, PointerEvent, useCallback, useRef, useState } from "react";
 import CurrentEdge from "../../components/ui/CurrentEdge";
 import FeaturedStones from "../../components/page/Home/FeaturedStones";
 import { pebbleShape } from "../../utils/pebbleShape";
@@ -30,6 +30,8 @@ import { useParallax, useParallaxAll } from "../../hooks/useParallax";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { usePoolScroll } from "../../hooks/usePoolScroll";
 import { useSectionReveal } from "../../hooks/useSectionReveal";
+import EcoOrb from "../../components/assistant/EcoOrb";
+import { openAssistant } from "../../redux/features/assistant/assistantSlice";
 import Intro from "../../components/page/Home/Intro";
 import { shouldPlayIntro } from "../../utils/intro";
 
@@ -106,6 +108,12 @@ const Home = () => {
     navigate("/products");
   }
 
+  // whatever is typed in the search so far becomes the question
+  function askAssistant(e: MouseEvent<HTMLButtonElement>) {
+    const input = e.currentTarget.form?.elements.namedItem("searchText") as HTMLInputElement | null;
+    dispatch(openAssistant(input?.value));
+  }
+
   async function newsletterHandler(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -176,13 +184,24 @@ const Home = () => {
               <label htmlFor="home-search" className="sr-only">
                 Search products
               </label>
-              <input
-                id="home-search"
-                name="searchText"
-                type="search"
-                placeholder="Search products"
-                className="field sm:border-transparent sm:bg-transparent sm:shadow-none sm:focus:shadow-none flex-1"
-              />
+              <div className="relative flex-1">
+                <input
+                  id="home-search"
+                  name="searchText"
+                  type="search"
+                  placeholder="Search products"
+                  className="field pr-[6.75rem] sm:border-transparent sm:bg-transparent sm:shadow-none sm:focus:shadow-none"
+                />
+                <button
+                  type="button"
+                  onClick={askAssistant}
+                  aria-haspopup="dialog"
+                  className="hero-ask absolute right-1.5 top-1/2 -translate-y-1/2"
+                >
+                  <EcoOrb className="h-6 w-6" star={false} />
+                  Ask AI
+                </button>
+              </div>
               <button type="submit" className="btn-moss sm:px-7">
                 Search
               </button>

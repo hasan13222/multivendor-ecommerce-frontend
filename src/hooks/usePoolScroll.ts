@@ -98,6 +98,10 @@ function poolTarget(dir: 1 | -1, from = window.scrollY): number | null {
   return heights[prev] > view ? Math.max(tops[prev], tops[prev] + heights[prev] - view) : tops[prev];
 }
 
+// the Eco AI chat scrolls by itself, over the page
+const hasOwnScroll = (target: EventTarget | null) =>
+  target instanceof Element && target.closest("[data-own-scroll]") !== null;
+
 const isTyping = (el: Element | null) =>
   !!el &&
   (el instanceof HTMLInputElement ||
@@ -197,6 +201,7 @@ export function usePoolScroll() {
 
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.deltaY === 0) return;
+      if (hasOwnScroll(e.target)) return;
       const fresh = isFresh(e.deltaY, e.timeStamp || performance.now());
       const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1;
       if (fresh) consumed = false;
@@ -233,7 +238,7 @@ export function usePoolScroll() {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       const active = document.activeElement;
-      if (isTyping(active)) return;
+      if (isTyping(active) || hasOwnScroll(active)) return;
       let dir: 1 | -1 | 0 = 0;
       if (e.key === "ArrowDown" || e.key === "PageDown") dir = 1;
       else if (e.key === "ArrowUp" || e.key === "PageUp") dir = -1;

@@ -729,6 +729,191 @@ html.pool-snap [data-pool] {
   }
 }
 
+@layer components {
+  /* --- Eco AI (src/components/assistant) ---------------------------------
+     The orb: a drop of green light. Its outline and glow shift slowly; nothing
+     bounces or pulses. Size comes from the element's own classes. */
+  .eco-orb {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 54% 46% 49% 51% / 47% 52% 48% 53%;
+    background: theme('colors.slate');
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    animation: orb-outline 14s ease-in-out infinite;
+  }
+  @keyframes orb-outline {
+    33% { border-radius: 46% 54% 53% 47% / 53% 47% 53% 47%; }
+    66% { border-radius: 51% 49% 45% 55% / 46% 54% 47% 53%; }
+  }
+  .eco-orb__light {
+    position: absolute;
+    inset: -25%;
+    z-index: -1;
+    background:
+      radial-gradient(38% 38% at 36% 32%, #dcebb0 0%, rgb(190 214 142 / 0.75) 45%, transparent 100%),
+      radial-gradient(45% 45% at 72% 74%, theme('colors.primary') 0%, transparent 100%),
+      linear-gradient(145deg, #a9c583 15%, #5f8a66 48%, #24432f 85%);
+    animation: orb-light 16s ease-in-out infinite;
+  }
+  @keyframes orb-light {
+    50% { transform: rotate(38deg) scale(1.08); }
+  }
+  .eco-orb__star {
+    position: absolute;
+    inset: 22%;
+    width: 56%;
+    height: 56%;
+    transition:
+      opacity 400ms theme('transitionTimingFunction.settle'),
+      transform 700ms theme('transitionTimingFunction.settle');
+  }
+
+  /* The orb at rest in a soft halo; the pill is the same button unfolded. */
+  .assistant-launcher {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem;
+    border-radius: 2rem 1.85rem 2.05rem 1.9rem / 1.9rem 2.05rem 1.85rem 2rem;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: theme('colors.shell');
+    transition:
+      background-color 500ms theme('transitionTimingFunction.settle'),
+      box-shadow 500ms theme('transitionTimingFunction.settle');
+    animation: orb-arrive 1000ms ease-out var(--arrive-delay, 0ms) both;
+  }
+  /* one soft overshoot, then still */
+  @keyframes orb-arrive {
+    0% { opacity: 0; transform: translateY(28px) scale(0.5); }
+    55% { opacity: 1; transform: translateY(-4px) scale(1.05); }
+    80% { transform: translateY(1px) scale(0.99); }
+    100% { transform: none; }
+  }
+  .assistant-launcher__orb {
+    position: relative;
+    display: flex;
+  }
+  .assistant-launcher__orb::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem;
+    border-radius: 48% 52% 54% 46% / 52% 47% 53% 48%;
+    background-color: rgb(79 100 87 / 0.2);
+    transition: opacity 400ms theme('transitionTimingFunction.settle');
+    animation: orb-breathe 7s ease-in-out infinite;
+  }
+  @keyframes orb-breathe {
+    0%, 100% { transform: scale(0.94); }
+    50% { transform: scale(1.04); }
+  }
+  /* a 0fr to 1fr column lets the label unfold to its natural width */
+  .assistant-launcher__label {
+    display: grid;
+    grid-template-columns: 0fr;
+    opacity: 0;
+    white-space: nowrap;
+    transition:
+      grid-template-columns 750ms theme('transitionTimingFunction.settle'),
+      opacity 350ms ease;
+  }
+  .assistant-launcher__label > span {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .assistant-launcher:is([data-expanded="true"], :hover, :focus-visible) {
+    background-color: theme('colors.primary');
+    box-shadow: 0 18px 34px -16px rgb(23 32 26 / 0.75);
+  }
+  .assistant-launcher:is([data-expanded="true"], :hover, :focus-visible) .assistant-launcher__label {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+  .assistant-launcher:is([data-expanded="true"], :hover, :focus-visible) .assistant-launcher__orb::before {
+    opacity: 0;
+  }
+  .assistant-launcher:is([data-expanded="true"], :hover, :focus-visible) .eco-orb__star {
+    opacity: 0;
+    transform: rotate(60deg) scale(0.6);
+  }
+
+  /* The chat grows out of the orb's corner. */
+  .assistant-panel {
+    position: fixed;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 210;
+    display: flex;
+    flex-direction: column;
+    width: min(24.5rem, calc(100vw - 1.5rem));
+    height: min(36rem, calc(100dvh - 1.5rem));
+    overflow: hidden;
+    border-radius: 1.9rem 2.3rem 2rem 2.4rem / 2.1rem 1.9rem 2.3rem 2rem;
+    background-color: theme('colors.bgColor');
+    box-shadow:
+      0 0 0 1.5px rgb(47 74 46 / 0.45),
+      0 34px 60px -28px rgb(23 32 26 / 0.7);
+    transform-origin: calc(100% - 2rem) calc(100% - 2rem);
+    transition:
+      opacity 250ms ease,
+      transform 500ms theme('transitionTimingFunction.settle'),
+      visibility 0s;
+  }
+  .assistant-panel[data-open="false"] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+    pointer-events: none;
+    transition:
+      opacity 200ms ease,
+      transform 250ms ease,
+      visibility 0s 250ms;
+  }
+  /* nothing moves behind a closed panel */
+  .assistant-panel[data-open="false"] .eco-orb,
+  .assistant-panel[data-open="false"] .eco-orb__light { animation: none; }
+
+  .assistant-bubble {
+    max-width: 92%;
+    align-self: flex-start;
+    padding: 0.7rem 1rem;
+    border-radius: 1.2rem 1.35rem 1.25rem 0.5rem / 1.3rem 1.2rem 1.3rem 0.5rem;
+    background-color: rgb(79 100 87 / 0.17);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .assistant-bubble--shopper {
+    align-self: flex-end;
+    border-radius: 1.3rem 1.2rem 0.5rem 1.3rem / 1.2rem 1.3rem 0.5rem 1.25rem;
+    background-color: theme('colors.primary');
+    color: theme('colors.shell');
+  }
+
+  /* The same assistant, inside the hero search. */
+  .hero-ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.8rem 0.25rem 0.4rem;
+    border-radius: 1rem 0.9rem 1.1rem 0.95rem / 0.95rem 1.1rem 0.9rem 1rem;
+    background-color: rgb(47 74 46 / 0.1);
+    color: theme('colors.primary');
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 250ms ease;
+  }
+  .hero-ask:hover { background-color: rgb(47 74 46 / 0.18); }
+}
+
 @layer utilities {
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .settle-hover:hover,

@@ -4,6 +4,7 @@ import type { ReactElement, ReactNode } from "react";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { baseApi } from "../../src/redux/api/baseApi";
+import assistantReducer from "../../src/redux/features/assistant/assistantSlice";
 import cartReducer from "../../src/redux/features/cart/cartSlice";
 import productQueryReducer from "../../src/redux/features/product/productQuerySlice";
 import productReducer from "../../src/redux/features/product/productSlice";
@@ -16,6 +17,7 @@ export const makeStore = () =>
       product: productReducer,
       productQuery: productQueryReducer,
       cart: cartReducer,
+      assistant: assistantReducer,
     },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(baseApi.middleware),
   });

@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 import FooterSection from "./Footer";
 import { Suspense, useEffect } from "react";
 import { content } from "../ui/Loading";
+import EcoAssistant from "../assistant/EcoAssistant";
 import StoneClips from "../ui/StoneClips";
 import { markIntroSeen } from "../../utils/intro";
 
@@ -31,6 +32,7 @@ const MainLayout = () => {
         </Suspense>
       </main>
       <FooterSection />
+      <EcoAssistant />
     </div>
   );
 };

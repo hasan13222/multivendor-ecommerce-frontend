@@ -24,6 +24,7 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
 - **E2E tests** use Playwright and live in `tests/e2e/*.spec.ts` (Vitest ignores them). Run them with `npm run test:e2e`; first time only, `npx playwright install chromium`.
   - `playwright.config.ts` starts the Vite dev server on port 4173 and runs Chromium at a desktop viewport.
   - The backend is **mocked in the browser**: use the `api` fixture from `tests/e2e/fixtures.ts` (`api.on(method, path, bodyOrHandler)`, `api.waitFor(...)`, `api.requests`). Every off-site request is blocked, so e2e tests never call production or Stripe. Unmatched API calls get `{ success: true, data: [] }`.
+  - A handler can return `{ stream: chunks }` to answer like the Eco AI endpoint (`tests/e2e/assistant-agent.spec.ts`). In Vitest use `mockAgent` from `tests/mocks/agent.ts`.
   - Log in with the `loginAs(role)` fixture (seeds an unsigned JWT in `localStorage`), and build fake products with `makeProduct`.
   - Known bugs are recorded with `test.fail()`. When you fix one, remove it.
   - CI job `e2e` runs them on every PR and uploads the Playwright report when they fail.
@@ -46,7 +47,15 @@ Ecohub: a multi-vendor e-commerce SPA built with Vite, React 18 and TypeScript, 
   - `baseApi` refreshes the access token with `localStorage.refreshToken` on a 401 and retries once; if that fails it clears the session and calls `sessionEvents.onExpired()` (goes to `/login`). A 403 means wrong role and doesn't log out.
   - Logout clears both tokens, the cart and the RTK Query cache.
 - **Checkout:** the server prices orders. `CheckoutForm` shows totals from `POST /order/quote`, starts payment with `POST /order/checkout` (products and quantities only, never amounts), confirms the card with Stripe, then calls `POST /order/confirm-payment`.
-- **Cart** is kept both in Redux (`cartSlice`) and in `localStorage.cartItems`. Update both together.
+- **Cart** is kept both in Redux (`cartSlice`) and in `localStorage.cartItems`. Change it only through `src/hooks/useCart.ts`, which updates both; the rules (one shop per cart, stock, whole quantities) are pure functions in `src/utils/cartRules.ts`. Clearing it after an order or on logout is done where it happens.
+- **Eco AI** (`src/components/assistant/`) is a chat with tools, answered by the backend's `POST /assistant/chat` through the Vercel AI SDK (`useChat` in `useAssistantChat.ts`).
+  - `EcoAssistant` stays mounted in `MainLayout`, so the conversation survives navigation; it is hidden on checkout, sign-in and dashboard pages, and `resetAssistant` clears it on logout. The panel and the SDK load on first open: don't import `AssistantPanel`, `ai` or `@ai-sdk/react` from code in the entry bundle (types are fine).
+  - Search tools run on the server. Cart, checkout summary and navigation tools run here (`useBrowserTools.ts`, `useOpenPage.ts`), once per tool call id. The model can't replace a cart, pay, or open any page but the six in `useOpenPage`; keep it that way.
+  - Tool outputs are typed and checked in `toolOutputs.ts`. The backend has the same shapes, and `tests/fixtures/assistant-tool-outputs.json` is the same file in both repos: change them together, and deploy the backend first.
+  - Replies are drawn as plain text, never as HTML or Markdown.
+  - Limits: 1,000 characters a message, the latest 30 messages are sent, 12 steps a reply. Card numbers are never sent. The backend also limits requests per visitor and in total per day.
+  - When the backend answers 503 or 429, or can't be reached, `keywordAnswer.ts` answers with a plain product search.
+  - **Rollback:** remove `GEMINI_API_KEY` from the backend's environment and redeploy it. The chat then answers with the keyword search; the frontend needs no change.
 - **Navigation menus** in `Menu.tsx` and `DashboardLayout.tsx` are driven by `src/constants/menuItems.ts` (`access`: `"public"` or a role).
 - **Image uploads** go straight to the imgbb API, not through RTK Query. New code uses `src/utils/uploadToImgbb.ts`, which reads the key from `VITE_IMGBB_KEY`. Everything else uses RTK Query.
 

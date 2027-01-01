@@ -39,3 +39,5 @@ const categoryApi = baseApi.injectEndpoints({
 });
 
 export const { useGetCategoriesQuery, useCreateCategoryMutation, useUpdateCategoryMutation, useDeleteCategoryMutation } = categoryApi;
+
+export default categoryApi;

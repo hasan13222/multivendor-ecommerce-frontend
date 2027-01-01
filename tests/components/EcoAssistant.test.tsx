@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -46,11 +46,11 @@ describe("the floating orb", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("does not invite someone who has already opened the chat", () => {
-    vi.useFakeTimers();
+  it("does not invite someone who has already opened the chat", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     renderWithProviders(<EcoAssistant />);
     fireEvent.click(launcher());
-    fireEvent.click(screen.getByRole("button", { name: "Close Eco AI" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Close Eco AI" }));
     act(() => void vi.advanceTimersByTime(4500));
     expect(launcher()).toHaveAttribute("data-expanded", "false");
   });
@@ -61,12 +61,13 @@ describe("the floating orb", () => {
   });
 });
 
-describe("the chat", () => {
+describe("the chat without the language model", () => {
   it("opens with focus in the input; Escape closes it and returns focus", async () => {
     const user = userEvent.setup();
     renderWithProviders(<EcoAssistant />);
     await user.click(launcher());
-    expect(screen.getByRole("dialog", { name: "Eco AI" })).toBeVisible();
+    // the panel is downloaded on first open
+    expect(await screen.findByRole("dialog", { name: "Eco AI" })).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Ask Eco AI anything" })).toHaveFocus();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -80,7 +81,7 @@ describe("the chat", () => {
       extraRoutes: [{ path: "/products", element: <p>product page</p> }],
     });
     await user.click(launcher());
-    await user.type(screen.getByRole("textbox"), "bamboo brushes under $20{Enter}");
+    await user.type(await screen.findByRole("textbox"), "bamboo brushes under $20{Enter}");
 
     expect(await screen.findByRole("link", { name: /Bamboo Brush/ })).toHaveAttribute("href", "/products/p1");
     expect(searches[0].get("searchTerm")).toBe("bamboo brush");
@@ -96,8 +97,8 @@ describe("the chat", () => {
     mockSearch((params) => (params.get("searchTerm") === "brush" ? [brush] : []));
     renderWithProviders(<EcoAssistant />);
     await user.click(launcher());
-    await user.type(screen.getByRole("textbox"), "golden brush{Enter}");
-    expect(await screen.findByText(/nothing for “golden brush”/)).toBeInTheDocument();
+    await user.type(await screen.findByRole("textbox"), "golden brush{Enter}");
+    expect(await within(screen.getByRole("log")).findByText(/nothing for “golden brush”/)).toBeInTheDocument();
   });
 
   it("says so when the search fails, and can be asked again", async () => {
@@ -105,8 +106,8 @@ describe("the chat", () => {
     server.use(http.get(api("/product"), () => new HttpResponse(null, { status: 500 })));
     renderWithProviders(<EcoAssistant />);
     await user.click(launcher());
-    await user.type(screen.getByRole("textbox"), "soap{Enter}");
-    expect(await screen.findByText(/couldn’t reach the shops/)).toBeInTheDocument();
+    await user.type(await screen.findByRole("textbox"), "soap{Enter}");
+    expect(await within(screen.getByRole("log")).findByText(/couldn’t reach the shops/)).toBeInTheDocument();
     await user.type(screen.getByRole("textbox"), "soap");
     expect(screen.getByRole("button", { name: "Send" })).toBeEnabled();
   });

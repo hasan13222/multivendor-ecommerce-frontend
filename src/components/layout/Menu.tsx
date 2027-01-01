@@ -6,6 +6,7 @@ import { Dropdown, MenuProps } from "antd";
 import { toast } from "sonner";
 import { clearStoredAuth, getStoredAuth } from "../../utils/auth";
 import { setCart } from "../../redux/features/cart/cartSlice";
+import { resetAssistant } from "../../redux/features/assistant/assistantSlice";
 import { baseApi } from "../../redux/api/baseApi";
 import { useEffect, useState } from "react";
 import StoneMark from "../ui/StoneMark";
@@ -28,12 +29,13 @@ const MenuSection = () => {
     setMobileOpen(false);
   }, [pathname]);
 
-  // Forget the session, the cart and every cached response, so the next person
+  // Forget the session, the cart, the Eco AI conversation and every cached response, so the next person
   // using this browser sees none of it.
   function logoutHandler() {
     clearStoredAuth();
     localStorage.removeItem("cartItems");
     dispatch(setCart([]));
+    dispatch(resetAssistant());
     dispatch(baseApi.util.resetApiState());
     navigate("/login");
     toast("Logged out successfully");

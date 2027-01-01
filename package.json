@@ -15,9 +15,11 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@ai-sdk/react": "^4.0.219",
     "@reduxjs/toolkit": "^2.2.6",
     "@stripe/react-stripe-js": "^3.1.0",
     "@stripe/stripe-js": "^5.3.0",
+    "ai": "^7.1.23",
     "animate.css": "^4.1.1",
     "antd": "^5.19.1",
     "dompurify": "^3.5.1",

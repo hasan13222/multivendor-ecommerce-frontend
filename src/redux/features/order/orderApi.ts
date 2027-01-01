@@ -85,3 +85,5 @@ export const {
   useGetMyOrderQuery,
   useGetMyShopOrderQuery,
 } = orderApi;
+
+export default orderApi;

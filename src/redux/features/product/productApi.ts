@@ -115,3 +115,5 @@ export const {
   useGetSingleProductQuery,
   useUpdateProductMutation,
 } = productApi;
+
+export default productApi;
